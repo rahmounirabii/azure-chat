@@ -48,4 +48,12 @@ abstract final class AppConfig {
 
   /// Vrai quand l'audio réel est configuré → la DI injecte le service ZEGO.
   static bool get zegoConfigured => zegoAppId != 0 && zegoAppSign.isNotEmpty;
+
+  /// Base URL de l'API backend (App Service Azure), sans slash final.
+  /// Ex. `https://azurechat-api-dev.azurewebsites.net`.
+  static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  /// Vrai quand le backend est configuré → catalogues servis par l'API
+  /// (les mocks restent le mode démo, jamais supprimés).
+  static bool get apiConfigured => apiBaseUrl.isNotEmpty;
 }

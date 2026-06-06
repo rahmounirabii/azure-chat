@@ -159,8 +159,17 @@
       sièges/mute/kick autoritaires (Web PubSub), présence serveur
 
 ## Phase 6 — Économie & conformité
-- [ ] Coins, grand livre serveur, **IAP + validation reçus serveur**, catalogue de
-      cadeaux, envoi/réception ; traiter la conformité stores sérieusement
+- [x] 6.1 Backend déployé (06/06/2026) : **NestJS sur Azure App Service**
+      (`azurechat-api-dev`, F1 gratuit, Node 22, déploiement zip+Oryx) —
+      `/health`, **catalogues cadeaux/boutique/packs servis par l'API**
+      (consommés par l'app via Remote*Repository quand `API_BASE_URL` est
+      fourni ; mocks préservés = mode démo), **POST /rtc/token** (token04
+      ZEGO côté serveur, activable par appsettings) ; client HTTP app
+      (`ApiClient`) ; voir docs/BACKEND_SETUP.md
+- [ ] 6.2 Grand livre des coins (Azure SQL, double entrée), endpoints
+      portefeuille/envoi de cadeaux, auth Bearer (Entra) sur l'API
+- [ ] 6.3 IAP + validation des reçus côté serveur (conformité stores —
+      docs/MONETIZATION_COMPLIANCE.md)
 
 ## Phase 7 — Mini-jeux (intégration SDK)
 - [ ] Brancher les jeux du SDK dans les salons (pas de moteur maison)

@@ -9,10 +9,12 @@
 library;
 
 import 'package:azure_chat/core/config/app_config.dart';
+import 'package:azure_chat/core/network/api_client.dart';
 import 'package:azure_chat/features/auth/data/mock_auth_repository.dart';
 import 'package:azure_chat/features/auth/data/remote_auth_repository.dart';
 import 'package:azure_chat/features/auth/domain/auth_repository.dart';
 import 'package:azure_chat/features/gifts/data/mock_gift_repository.dart';
+import 'package:azure_chat/features/gifts/data/remote_gift_repository.dart';
 import 'package:azure_chat/features/gifts/domain/gift_repository.dart';
 import 'package:azure_chat/features/home/data/mock_home_repository.dart';
 import 'package:azure_chat/features/home/domain/home_repository.dart';
@@ -27,6 +29,7 @@ import 'package:azure_chat/features/room/data/zego_room_audio_service.dart';
 import 'package:azure_chat/features/room/domain/room_audio_service.dart';
 import 'package:azure_chat/features/room/domain/room_repository.dart';
 import 'package:azure_chat/features/wallet/data/mock_shop_repository.dart';
+import 'package:azure_chat/features/wallet/data/remote_shop_repository.dart';
 import 'package:azure_chat/features/wallet/domain/shop_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -61,14 +64,22 @@ final homeRepositoryProvider = Provider<HomeRepository>(
   (ref) => const MockHomeRepository(),
 );
 
-/// Catalogue de cadeaux (mock en phase maquette).
+/// Client HTTP de l'API backend (App Service Azure).
+final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
+
+/// Catalogue de cadeaux : **API backend** si `API_BASE_URL` est fourni,
+/// sinon mock (mode démo permanent — consigne client).
 final giftRepositoryProvider = Provider<GiftRepository>(
-  (ref) => const MockGiftRepository(),
+  (ref) => AppConfig.apiConfigured
+      ? RemoteGiftRepository(ref.watch(apiClientProvider))
+      : const MockGiftRepository(),
 );
 
-/// Boutique & packs de recharge (mock en phase maquette).
+/// Boutique & packs : **API backend** si configurée, sinon mock (démo).
 final shopRepositoryProvider = Provider<ShopRepository>(
-  (ref) => const MockShopRepository(),
+  (ref) => AppConfig.apiConfigured
+      ? RemoteShopRepository(ref.watch(apiClientProvider))
+      : const MockShopRepository(),
 );
 
 /// Profils (mock en phase maquette).
