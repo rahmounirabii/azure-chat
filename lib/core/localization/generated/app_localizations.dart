@@ -980,6 +980,24 @@ abstract class AppLocalizations {
   /// **'ابدأ اللعبة'**
   String get gameLaunch;
 
+  /// No description provided for @gameQuit.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروج من اللعبة'**
+  String get gameQuit;
+
+  /// No description provided for @gameWinnerLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفائز'**
+  String get gameWinnerLabel;
+
+  /// No description provided for @gameTableWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللاعبون ينضمون إلى الطاولة…'**
+  String get gameTableWaiting;
+
   /// No description provided for @createRoomTitle.
   ///
   /// In ar, this message translates to:

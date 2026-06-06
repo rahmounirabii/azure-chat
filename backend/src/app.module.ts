@@ -4,6 +4,7 @@ import { CatalogController } from './catalog/catalog.controller';
 import { ChatController } from './chat/chat.controller';
 import { ChatService } from './chat/chat.service';
 import { ChatEventsController } from './chat/chat_events.controller';
+import { GamesController } from './games/games.controller';
 import { HealthController } from './health.controller';
 import { IapController } from './iap/iap.controller';
 import { IapService } from './iap/iap.service';
@@ -37,6 +38,7 @@ import { StatsService } from './stats/stats.service';
     StatsController,
     IapController,
     RoomsController,
+    GamesController,
   ],
   providers: [
     LedgerService,

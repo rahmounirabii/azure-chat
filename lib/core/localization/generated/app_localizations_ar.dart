@@ -466,6 +466,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gameLaunch => 'ابدأ اللعبة';
 
   @override
+  String get gameQuit => 'خروج من اللعبة';
+
+  @override
+  String get gameWinnerLabel => 'الفائز';
+
+  @override
+  String get gameTableWaiting => 'اللاعبون ينضمون إلى الطاولة…';
+
+  @override
   String get createRoomTitle => 'أنشئ غرفتك';
 
   @override

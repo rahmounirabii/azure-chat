@@ -469,6 +469,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameLaunch => 'Launch game';
 
   @override
+  String get gameQuit => 'Leave game';
+
+  @override
+  String get gameWinnerLabel => 'Winner';
+
+  @override
+  String get gameTableWaiting => 'Players are joining the table…';
+
+  @override
   String get createRoomTitle => 'Create your room';
 
   @override

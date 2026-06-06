@@ -14,6 +14,8 @@ import 'package:azure_chat/features/auth/data/mock_auth_repository.dart';
 import 'package:azure_chat/features/auth/data/remote_auth_repository.dart';
 import 'package:azure_chat/features/auth/domain/auth_repository.dart';
 import 'package:azure_chat/features/auth/presentation/state/auth_session_provider.dart';
+import 'package:azure_chat/features/games/data/mock_mini_game_service.dart';
+import 'package:azure_chat/features/games/domain/mini_game_service.dart';
 import 'package:azure_chat/features/gifts/data/mock_gift_repository.dart';
 import 'package:azure_chat/features/gifts/data/remote_gift_repository.dart';
 import 'package:azure_chat/features/gifts/domain/gift_repository.dart';
@@ -76,6 +78,14 @@ final roomsApiProvider = Provider<RoomsApi?>(
   (ref) => AppConfig.apiConfigured
       ? RoomsApi(ref.watch(apiClientProvider))
       : null,
+);
+
+/// Mini-jeux : session **simulée** (bande-annonce du SDK) tant que les
+/// identifiants SUD MGP / ZEGO MiniGame ne sont pas fournis (bloquant
+/// externe) — l'adaptateur réel remplacera ce provider sans toucher l'UI ;
+/// le jeton de session est déjà servi par `/games/token`.
+final miniGameServiceProvider = Provider<MiniGameService>(
+  (ref) => MockMiniGameService(),
 );
 
 /// Accès au contenu de l'accueil (mock en phase maquette).

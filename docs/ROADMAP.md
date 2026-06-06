@@ -190,7 +190,18 @@
       `coins_p1…p6` + compte de service
 
 ## Phase 7 — Mini-jeux (intégration SDK)
-- [ ] Brancher les jeux du SDK dans les salons (pas de moteur maison)
+- [x] 7.1 (06/06/2026) **Architecture + scène de jeu** : interface
+      `MiniGameService` (catalogue, session, flux d'événements typés —
+      rejoint/tour/action/fin), session **simulée** vivante (aucun moteur
+      maison — bande-annonce du flux SDK), **scène de jeu** dans le salon
+      (zone = emplacement exact du canvas SDK, joueurs = occupants des
+      sièges, anneau or au tour, fil d'actions, podium du gagnant,
+      annonce dans le chat) ; backend `/games/token` (jeton signé
+      serveur, 501 tant que `GAME_APP_ID/SECRET` absents)
+- [ ] 7.2 Adaptateur réel (SUD MGP / ZEGO MiniGame) — **bloquant
+      externe : compte fournisseur** (SDK distribué hors pub.dev +
+      AppID/Secret) ; remplace `miniGameServiceProvider` sans toucher
+      l'UI, le format exact du jeton s'ajuste au fournisseur retenu
 
 ## Phase 8 — Social réel
 - [x] 8.1 (06/06/2026) **Moments réels** : tables moments/likes/comments
@@ -362,3 +373,10 @@
   2ᵉ client à côté de moi, son siège se libère seul à sa déconnexion.**
   Un bug de course WS/join trouvé sur device et corrigé (re-join
   périodique). 37 tests verts, lint zéro, mode démo inchangé.
+- **06/06/2026 — Phase 7.1 codée et vérifiée sur device.** Scène de jeu
+  dans le salon : session simulée du flux SDK (joueurs qui rejoignent,
+  anneau or au tour, fil d'actions, podium 👑 « الفائز : أنا 🏆 »),
+  annonce dans le chat du salon ; `/games/token` en prod (501 propre sans
+  identifiants). **Vu sur le S21 : partie de لودو complète.** 40 tests
+  verts, lint zéro. **Bloquant externe :** compte SUD MGP / ZEGO MiniGame
+  (AppID + Secret + SDK) pour l'adaptateur réel 7.2.

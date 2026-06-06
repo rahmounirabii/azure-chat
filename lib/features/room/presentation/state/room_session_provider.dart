@@ -888,6 +888,9 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
   }
 
   /// Message système utilitaire.
+  /// Annonce système publique (lancement de jeu, événements de salon).
+  void announce(String text) => _system(text);
+
   void _system(String text) {
     _append(
       ChatMessage(
