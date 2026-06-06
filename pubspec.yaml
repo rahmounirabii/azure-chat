@@ -41,8 +41,10 @@ dependencies:
   rive: ^0.14.8
   riverpod_annotation: ^4.0.2
   shimmer: ^3.0.0
-  # Audio temps réel des salons (Live Audio Room) — activé par dart-define.
+  # Mini-jeux SUD GIP (Ludo, UMO…) — activé par dart-define GAME_APP_*.
+  sud_gip_plugin: ^0.0.3
   web_socket_channel: ^3.0.3
+  # Audio temps réel des salons (Live Audio Room) — activé par dart-define.
   zego_express_engine: ^3.24.1
 
 # Rôles : codegen (build_runner + freezed + json_serializable +

@@ -198,10 +198,18 @@
       sièges, anneau or au tour, fil d'actions, podium du gagnant,
       annonce dans le chat) ; backend `/games/token` (jeton signé
       serveur, 501 tant que `GAME_APP_ID/SECRET` absents)
-- [ ] 7.2 Adaptateur réel (SUD MGP / ZEGO MiniGame) — **bloquant
-      externe : compte fournisseur** (SDK distribué hors pub.dev +
-      AppID/Secret) ; remplace `miniGameServiceProvider` sans toucher
-      l'UI, le format exact du jeton s'ajuste au fournisseur retenu
+- [x] 7.2 (06/06/2026) **Adaptateur réel SUD GIP** : plugin
+      `sud_gip_plugin`, `SudMiniGameService` (catalogue 4 jeux de test :
+      لودو/أونو/سهام/خمسة متتالية), `SudGameCanvas` (PlatformView native,
+      initSDK → code serveur → loadGame, re-signature à l'expiration),
+      backend `POST /games/code` (JWT HS256 signé serveur ; proxy démo
+      SUD en dev) ; **preuve sur device : vrai Ludo chargé et rejoint**
+      (voir journal) — voir docs/GAMES_SETUP.md
+- [ ] 7.3 Compte SUD de production — **bloquant externe client** :
+      formulaire <https://www.sud.tech>, obtenir AppID/Key/Secret +
+      gameIds licenciés + enregistrement du package
+      `com.azurechat.azure_chat` (les credentials de test sont liés au
+      package de démo SUD — erreur 10005 sinon)
 
 ## Phase 8 — Social réel
 - [x] 8.1 (06/06/2026) **Moments réels** : tables moments/likes/comments
@@ -380,3 +388,16 @@
   identifiants). **Vu sur le S21 : partie de لودو complète.** 40 tests
   verts, lint zéro. **Bloquant externe :** compte SUD MGP / ZEGO MiniGame
   (AppID + Secret + SDK) pour l'adaptateur réel 7.2.
+- **06/06/2026 — Phase 7.2 : VRAI Ludo SUD chargé sur device.** SDK SUD
+  GIP intégré (`sud_gip_plugin`) : canvas natif dans la scène de jeu,
+  `code` joueur signé par **notre** serveur (`/games/code`), credentials
+  publics de test SUD. Preuve de bout en bout sur le S21 (build temporaire
+  sous le package de démo SUD, car les credentials de test y sont liés —
+  erreur 10005 sinon) : `initSDK` → `loadGame` → `progress:100` →
+  `onGameStarted` dans logcat, **interface Ludo réelle en arabe à
+  l'écran (« سريع · 2 قطع · إعادة رمي النرد »), partie rejointe par tap
+  (« انضم إلى اللعبة »)**. Bug trouvé et corrigé : le plugin pose
+  `UniqueKey()` sur sa vue native → tout rebuild rechargeait le jeu en
+  boucle ; vue créée une seule fois dans le State. `applicationId`
+  reverté, app normale réinstallée (jeux en mode démo en attendant le
+  compte SUD de production — action client, voir docs/GAMES_SETUP.md).

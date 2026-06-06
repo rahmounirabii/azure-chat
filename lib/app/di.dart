@@ -15,6 +15,7 @@ import 'package:azure_chat/features/auth/data/remote_auth_repository.dart';
 import 'package:azure_chat/features/auth/domain/auth_repository.dart';
 import 'package:azure_chat/features/auth/presentation/state/auth_session_provider.dart';
 import 'package:azure_chat/features/games/data/mock_mini_game_service.dart';
+import 'package:azure_chat/features/games/data/sud_mini_game_service.dart';
 import 'package:azure_chat/features/games/domain/mini_game_service.dart';
 import 'package:azure_chat/features/gifts/data/mock_gift_repository.dart';
 import 'package:azure_chat/features/gifts/data/remote_gift_repository.dart';
@@ -80,12 +81,13 @@ final roomsApiProvider = Provider<RoomsApi?>(
       : null,
 );
 
-/// Mini-jeux : session **simulée** (bande-annonce du SDK) tant que les
-/// identifiants SUD MGP / ZEGO MiniGame ne sont pas fournis (bloquant
-/// externe) — l'adaptateur réel remplacera ce provider sans toucher l'UI ;
-/// le jeton de session est déjà servi par `/games/token`.
+/// Mini-jeux : **SDK SUD GIP réel** si configuré
+/// (`--dart-define=GAME_APP_ID/GAME_APP_KEY` + API pour `/games/code`,
+/// voir docs/GAMES_SETUP.md) ; sinon session simulée (mode démo).
 final miniGameServiceProvider = Provider<MiniGameService>(
-  (ref) => MockMiniGameService(),
+  (ref) => AppConfig.gamesConfigured
+      ? SudMiniGameService(ref.watch(apiClientProvider))
+      : MockMiniGameService(),
 );
 
 /// Accès au contenu de l'accueil (mock en phase maquette).

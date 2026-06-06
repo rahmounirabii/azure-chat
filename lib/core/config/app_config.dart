@@ -56,4 +56,20 @@ abstract final class AppConfig {
   /// Vrai quand le backend est configuré → catalogues servis par l'API
   /// (les mocks restent le mode démo, jamais supprimés).
   static bool get apiConfigured => apiBaseUrl.isNotEmpty;
+
+  /// AppID SUD GIP (mini-jeux). En attendant le compte business du
+  /// client, les identifiants de **test publics** de la démo officielle
+  /// SUD fonctionnent (docs/GAMES_SETUP.md).
+  static const String gameAppId = String.fromEnvironment('GAME_APP_ID');
+
+  /// AppKey SUD GIP (côté app — l'`appSecret`, lui, ne vit qu'au serveur).
+  static const String gameAppKey = String.fromEnvironment('GAME_APP_KEY');
+
+  /// Environnement de test SUD (`false` une fois le compte prod actif).
+  static const bool gameTestEnv =
+      bool.fromEnvironment('GAME_TEST_ENV', defaultValue: true);
+
+  /// Vrai quand les mini-jeux réels sont activés (SDK + backend requis).
+  static bool get gamesConfigured =>
+      gameAppId.isNotEmpty && gameAppKey.isNotEmpty && apiConfigured;
 }

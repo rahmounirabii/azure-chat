@@ -7,7 +7,9 @@ import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/utils/feel.dart';
 import 'package:azure_chat/core/widgets/app_avatar.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
+import 'package:azure_chat/features/games/data/sud_mini_game_service.dart';
 import 'package:azure_chat/features/games/domain/mini_game_service.dart';
+import 'package:azure_chat/features/games/presentation/widgets/sud_game_canvas.dart';
 import 'package:azure_chat/features/room/domain/mini_user.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -146,7 +148,7 @@ class _GameStageState extends State<_GameStage> {
 
             // ─── Surface du SDK (canvas du jeu) ───
             Container(
-              height: 320,
+              height: widget.session is SudGameSession ? 440 : 320,
               width: double.infinity,
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
@@ -154,7 +156,13 @@ class _GameStageState extends State<_GameStage> {
                 borderRadius: BorderRadius.circular(AppRadius.lg),
                 border: Border.all(color: AppColors.outline, width: 0.5),
               ),
-              child: _winner != null
+              // Session SUD : le VRAI jeu se charge dans la surface
+              // native ; sinon, la simulation de démo anime la zone.
+              child: widget.session is SudGameSession
+                  ? SudGameCanvas(
+                      session: widget.session as SudGameSession,
+                    )
+                  : _winner != null
                   ? _WinnerView(
                       winner: _winner!,
                       label: l10n.gameWinnerLabel,

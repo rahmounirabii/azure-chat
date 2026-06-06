@@ -1,0 +1,84 @@
+# Mini-jeux — SDK SUD GIP (Phase 7)
+
+> Comment l'app charge de **vrais mini-jeux** (Ludo, UMO, fléchettes, Gomoku…)
+> via le SDK [SUD GIP](https://www.sud.tech) (plugin Flutter `sud_gip_plugin`),
+> et ce qu'il faut faire pour passer du mode test au compte de production.
+
+## Architecture (résumé)
+
+```
+games_sheet (UI) ─► miniGameServiceProvider (di.dart)
+                       ├─ MockMiniGameService     (démo : session simulée)
+                       └─ SudMiniGameService      (réel : SDK SUD)
+                             └─ POST /games/code  (backend signe le `code`)
+game_stage_sheet ─► SudGameCanvas (PlatformView native)
+                       initSDKWithEnv → setFSMGame → loadGame
+                       onExpireCode  → re-signature serveur → updateCode
+```
+
+- **Le client ne détient jamais de secret** : le `code` d'authentification du
+  joueur est un JWT **HS256 `{uid, app_id, exp}` signé côté serveur** par
+  `GAME_APP_SECRET` (cf. `backend/src/games/games.controller.ts`). Le SDK
+  rappelle `onExpireCode` quand il expire ; l'app redemande au serveur.
+- L'UI ne dépend que de `MiniGameService` (interface) : sans configuration,
+  la **session simulée** (mode démo permanent) anime la scène de jeu.
+
+## Configuration
+
+### Côté app (dart-defines, au build)
+
+| Define          | Rôle                                            |
+| --------------- | ----------------------------------------------- |
+| `GAME_APP_ID`   | App ID SUD                                      |
+| `GAME_APP_KEY`  | App Key SUD (publique, requise par `initSDK`)   |
+| `GAME_TEST_ENV` | `true` (défaut) = serveurs de test SUD          |
+| `API_BASE_URL`  | requis aussi (le `code` vient de `/games/code`) |
+
+```bash
+flutter build apk --dart-define=API_BASE_URL=https://… \
+  --dart-define=GAME_APP_ID=… --dart-define=GAME_APP_KEY=… \
+  --dart-define=GAME_TEST_ENV=false   # prod uniquement
+```
+
+### Côté backend (App Service → appsettings)
+
+| Variable          | Rôle                                          |
+| ----------------- | --------------------------------------------- |
+| `GAME_APP_ID`     | même App ID (claim `app_id` du JWT)           |
+| `GAME_APP_SECRET` | **App Secret SUD — serveur uniquement, jamais dans l'app** |
+
+En dev (`DEV_ALLOW_ANON=true`) sans secret, le backend **proxifie le login de
+démo SUD** (`prod-hellosud-base.s00.tech/login/v3`) — voir « Mode test ».
+
+## Mode test actuel (credentials publics SUD)
+
+- APP_ID `1461564080052506636` / APP_KEY `03pNxK2lEXsKiiwrBQ9GbH541Fk2Sfnc`
+  (publiés dans les démos officielles hello-sud).
+- ⚠️ **Liés au package `tech.sud.mgp.hello`** : avec notre
+  `applicationId` (`com.azurechat.azure_chat`), `initSDK` répond
+  `retCode 10005 — invalid app platform`. La preuve de bout en bout a été
+  faite le 06/06/2026 avec un build temporaire sous le package de démo
+  (Ludo réel chargé sur device) ; **ne pas re-changer l'applicationId**.
+- Le `code` renvoyé par le login de démo porte un préfixe `1!@#$!` avant le
+  JWT : c'est normal, le SDK le consomme tel quel.
+- GameIDs de test : Ludo `1468180338417074177`, UMO `1472142559912517633`,
+  fléchettes `1461228379255603251`, Gomoku `1461297734886621238`.
+
+## Obtenir le compte de production (action client)
+
+1. Formulaire de contact sur <https://www.sud.tech/en-US> (vente assistée,
+   pas d'inscription self-service). Mentionner : app **Azure Chat**, Flutter
+   Android/iOS, salons vocaux + Ludo/UNO, marché **MENA**.
+2. Demander : `APP_ID`, `APP_KEY`, `APP_SECRET`, la liste des **gameIds
+   licenciés**, et l'**enregistrement du package** `com.azurechat.azure_chat`
+   (sinon erreur 10005 — voir ci-dessus).
+3. Câblage : `APP_SECRET` → appsettings App Service uniquement ;
+   `APP_ID`/`APP_KEY` → dart-defines + appsettings ; remplacer les gameIds
+   de test dans `lib/features/games/data/sud_mini_game_service.dart`.
+
+## Vérifiable vs. à juger à l'œil
+
+- **Auto** : logcat `SudGIP` — `initSDK` puis `onGameLoadingProgress
+  retCode:0 … progress:100` puis `onGameStarted` = le jeu réel tourne.
+- **À l'œil** : rendu du canvas dans la scène (cadre 440 dp), arabe natif du
+  jeu, fluidité — revue humaine sur device réel.

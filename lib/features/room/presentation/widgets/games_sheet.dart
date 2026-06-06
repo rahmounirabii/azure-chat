@@ -55,37 +55,37 @@ class _GamesSheet extends ConsumerWidget {
                 child: CircularProgressIndicator(),
               ),
               error: (_, _) => const SizedBox.shrink(),
-              data: (list) => Row(
-                children: [
-                  for (var i = 0; i < list.length; i++) ...[
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => unawaited(_launch(context, ref, i)),
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        child: Container(
-                          height: 110,
-                          decoration: BoxDecoration(
-                            gradient: _gradients[i % _gradients.length],
-                            borderRadius:
-                                BorderRadius.circular(AppRadius.lg),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                list[i].emoji,
-                                style: const TextStyle(fontSize: 40),
-                              ),
-                              Text(list[i].name, style: AppTypography.title),
-                            ],
-                          ),
-                        ),
-                      ),
+              data: (list) => GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: AppSpacing.md,
+                  crossAxisSpacing: AppSpacing.md,
+                  childAspectRatio: 1.6,
+                ),
+                itemCount: list.length,
+                itemBuilder: (context, i) => InkWell(
+                  onTap: () => unawaited(_launch(context, ref, i)),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: _gradients[i % _gradients.length],
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
-                    if (i != list.length - 1)
-                      const SizedBox(width: AppSpacing.md),
-                  ],
-                ],
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          list[i].emoji,
+                          style: const TextStyle(fontSize: 40),
+                        ),
+                        Text(list[i].name, style: AppTypography.title),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ],

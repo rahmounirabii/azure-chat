@@ -9,52 +9,91 @@ import {
 } from '@nestjs/common';
 import { AuthedRequest, BearerGuard } from '../auth/bearer.guard';
 
+/** AppID de TEST public de la démo officielle SUD (dev uniquement). */
+const SUD_TEST_APP_ID = '1461564080052506636';
+
+/** Backend d'auth public de la démo SUD (fournit le `code` de test). */
+const SUD_DEMO_LOGIN = 'https://prod-hellosud-base.s00.tech/login/v3';
+
 /**
- * Jetons de session mini-jeux générés **côté serveur** (Phase 7) : le
- * secret du fournisseur (SUD MGP « SSToken » / ZEGO MiniGame) ne doit
- * jamais être distribué dans l'app — même principe que `/rtc/token`.
+ * `code` d'authentification mini-jeux **SUD GIP** généré côté serveur
+ * (Phase 7) : format vérifié dans `sud-gip-auth-nodejs` = **JWT HS256
+ * `{uid, app_id, exp}`** signé par l'`appSecret` — qui ne doit jamais
+ * être distribué dans l'app (même principe que `/rtc/token`).
  *
- * Activation : `GAME_APP_ID` + `GAME_APP_SECRET` (console du fournisseur)
- * sur l'App Service. Le format émis ici est un JWT HS256 `{uid, app_id,
- * exp}` — à ajuster au format exact du fournisseur retenu à la signature
- * du compte (SUD documente son SSToken dans son SDK serveur).
+ * - **Production** : `GAME_APP_ID` + `GAME_APP_SECRET` (compte SUD du
+ *   client) sur l'App Service → signature locale.
+ * - **Dev** (`DEV_ALLOW_ANON=true`, pas de secret) : proxy du backend de
+ *   démo SUD avec l'AppID de test public — permet de jouer aux vrais
+ *   jeux (Ludo, UMO) en environnement de test sans compte.
  */
 @Controller('games')
 @UseGuards(BearerGuard)
 export class GamesController {
-  @Post('token')
-  token(@Req() request: AuthedRequest): {
-    token: string;
+  @Post('code')
+  async code(@Req() request: AuthedRequest): Promise<{
+    code: string;
     appId: string;
     expiresInSeconds: number;
-  } {
-    const appId = process.env.GAME_APP_ID ?? '';
+  }> {
     const secret = process.env.GAME_APP_SECRET ?? '';
-    if (!appId || !secret) {
-      throw new HttpException(
-        'Mini-jeux non configurés : définir GAME_APP_ID et ' +
-          'GAME_APP_SECRET sur l’App Service (compte SUD/ZEGO requis).',
-        HttpStatus.NOT_IMPLEMENTED,
-      );
-    }
+    const appId = process.env.GAME_APP_ID ?? '';
     const expiresInSeconds = 3600;
-    const header = Buffer.from(
-      JSON.stringify({ alg: 'HS256', typ: 'JWT' }),
-    ).toString('base64url');
-    const payload = Buffer.from(
-      JSON.stringify({
-        uid: request.userId, // identité du jeton Bearer, jamais du corps.
-        app_id: appId,
-        exp: Math.floor(Date.now() / 1000) + expiresInSeconds,
-      }),
-    ).toString('base64url');
-    const signature = createHmac('sha256', secret)
-      .update(`${header}.${payload}`)
-      .digest('base64url');
-    return {
-      token: `${header}.${payload}.${signature}`,
-      appId,
-      expiresInSeconds,
-    };
+
+    // Production : signature locale (compte SUD du client).
+    if (appId && secret) {
+      const header = Buffer.from(
+        JSON.stringify({ alg: 'HS256', typ: 'JWT' }),
+      ).toString('base64url');
+      const payload = Buffer.from(
+        JSON.stringify({
+          uid: request.userId, // identité du Bearer, jamais du corps.
+          app_id: appId,
+          exp: Math.floor(Date.now() / 1000) + expiresInSeconds,
+        }),
+      ).toString('base64url');
+      const signature = createHmac('sha256', secret)
+        .update(`${header}.${payload}`)
+        .digest('base64url');
+      return {
+        code: `${header}.${payload}.${signature}`,
+        appId,
+        expiresInSeconds,
+      };
+    }
+
+    // Dev : proxy du backend de démo SUD (AppID de test public).
+    if (process.env.DEV_ALLOW_ANON === 'true') {
+      const testAppId = appId || SUD_TEST_APP_ID;
+      const response = await fetch(SUD_DEMO_LOGIN, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: request.userId,
+          app_id: testAppId,
+        }),
+      });
+      const json = (await response.json()) as {
+        ret_code: number;
+        data?: { code?: string };
+      };
+      if (json.ret_code !== 0 || !json.data?.code) {
+        throw new HttpException(
+          'Backend de démo SUD indisponible.',
+          HttpStatus.BAD_GATEWAY,
+        );
+      }
+      return {
+        code: json.data.code,
+        appId: testAppId,
+        expiresInSeconds,
+      };
+    }
+
+    throw new HttpException(
+      'Mini-jeux non configurés : définir GAME_APP_ID et GAME_APP_SECRET ' +
+        'sur l’App Service (compte SUD requis — docs/GAMES_SETUP.md).',
+      HttpStatus.NOT_IMPLEMENTED,
+    );
   }
 }
