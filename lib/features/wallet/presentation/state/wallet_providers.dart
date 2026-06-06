@@ -62,7 +62,7 @@ final diamondsBalanceProvider =
 final walletSyncProvider = FutureProvider<bool>((ref) async {
   final api = ref.watch(walletApiProvider);
   if (api == null) return false;
-  final server = await api.balance('me');
+  final server = await api.balance();
   ref.read(coinsBalanceProvider.notifier).syncFromServer(server.coins);
   ref
       .read(diamondsBalanceProvider.notifier)

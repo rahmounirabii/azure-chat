@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GiftsController = void 0;
 const common_1 = require("@nestjs/common");
+const bearer_guard_1 = require("../auth/bearer.guard");
 const catalog_data_1 = require("../catalog/catalog.data");
 const ledger_service_1 = require("./ledger.service");
 /** Part de la valeur d'un cadeau reversée à l'hôte (en diamants). */
@@ -29,14 +30,16 @@ let GiftsController = class GiftsController {
     constructor(ledger) {
         this.ledger = ledger;
     }
-    async send(body) {
+    async send(request, body) {
         if (!this.ledger.configured) {
             throw new common_1.HttpException('Grand livre non configuré (SQL_*).', common_1.HttpStatus.NOT_IMPLEMENTED);
         }
-        const { fromUserId, toUserId, giftId } = body;
+        // L'expéditeur est TOUJOURS l'utilisateur du jeton (jamais le corps).
+        const fromUserId = request.userId;
+        const { toUserId, giftId } = body;
         const qty = Number(body.qty ?? 1);
-        if (!fromUserId || !toUserId || !giftId) {
-            throw new common_1.HttpException('fromUserId, toUserId et giftId requis.', common_1.HttpStatus.BAD_REQUEST);
+        if (!toUserId || !giftId) {
+            throw new common_1.HttpException('toUserId et giftId requis.', common_1.HttpStatus.BAD_REQUEST);
         }
         if (!Number.isInteger(qty) || qty <= 0 || qty > 999) {
             throw new common_1.HttpException('qty invalide.', common_1.HttpStatus.BAD_REQUEST);
@@ -67,9 +70,11 @@ let GiftsController = class GiftsController {
 exports.GiftsController = GiftsController;
 __decorate([
     (0, common_1.Post)('send'),
-    __param(0, (0, common_1.Body)()),
+    (0, common_1.UseGuards)(bearer_guard_1.BearerGuard),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", Promise)
 ], GiftsController.prototype, "send", null);
 exports.GiftsController = GiftsController = __decorate([

@@ -8,6 +8,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AppModule = void 0;
 const common_1 = require("@nestjs/common");
+const bearer_guard_1 = require("./auth/bearer.guard");
 const catalog_controller_1 = require("./catalog/catalog.controller");
 const health_controller_1 = require("./health.controller");
 const gifts_controller_1 = require("./ledger/gifts.controller");
@@ -31,6 +32,6 @@ exports.AppModule = AppModule = __decorate([
             wallet_controller_1.WalletController,
             gifts_controller_1.GiftsController,
         ],
-        providers: [ledger_service_1.LedgerService],
+        providers: [ledger_service_1.LedgerService, bearer_guard_1.BearerGuard],
     })
 ], AppModule);

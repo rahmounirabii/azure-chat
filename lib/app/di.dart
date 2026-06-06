@@ -13,6 +13,7 @@ import 'package:azure_chat/core/network/api_client.dart';
 import 'package:azure_chat/features/auth/data/mock_auth_repository.dart';
 import 'package:azure_chat/features/auth/data/remote_auth_repository.dart';
 import 'package:azure_chat/features/auth/domain/auth_repository.dart';
+import 'package:azure_chat/features/auth/presentation/state/auth_session_provider.dart';
 import 'package:azure_chat/features/gifts/data/mock_gift_repository.dart';
 import 'package:azure_chat/features/gifts/data/remote_gift_repository.dart';
 import 'package:azure_chat/features/gifts/domain/gift_repository.dart';
@@ -65,8 +66,18 @@ final homeRepositoryProvider = Provider<HomeRepository>(
   (ref) => const MockHomeRepository(),
 );
 
-/// Client HTTP de l'API backend (App Service Azure).
-final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
+/// Client HTTP de l'API backend (App Service Azure) — attache le jeton
+/// Bearer de la session Entra quand elle existe (sinon requête anonyme,
+/// acceptée par l'API uniquement en dev).
+final apiClientProvider = Provider<ApiClient>((ref) {
+  return ApiClient(
+    tokenProvider: () async {
+      final session = await ref.read(authSessionProvider.future);
+      final token = session?.idToken ?? '';
+      return token.isEmpty ? null : token;
+    },
+  );
+});
 
 /// Grand livre serveur (`null` hors mode API → tout reste local/démo).
 final walletApiProvider = Provider<WalletApi?>(

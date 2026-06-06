@@ -84,7 +84,6 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
       // Mode API : le serveur fait autorité (débit conditionnel sur le
       // grand livre Azure SQL) ; le solde local est réaligné.
       final newBalance = await api.sendGift(
-        fromUserId: 'me',
         toUserId: session.room.ownerId,
         giftId: request.gift.id,
         qty: request.qty,

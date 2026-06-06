@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { BearerGuard } from './auth/bearer.guard';
 import { CatalogController } from './catalog/catalog.controller';
 import { HealthController } from './health.controller';
 import { GiftsController } from './ledger/gifts.controller';
@@ -19,6 +20,6 @@ import { RtcController } from './rtc/rtc.controller';
     WalletController,
     GiftsController,
   ],
-  providers: [LedgerService],
+  providers: [LedgerService, BearerGuard],
 })
 export class AppModule {}

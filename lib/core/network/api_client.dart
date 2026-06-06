@@ -9,15 +9,37 @@ import 'package:http/http.dart' as http;
 /// Bearer (jeton Entra) et le retry arriveront avec les endpoints protégés.
 class ApiClient {
   /// Crée le client (la base vient de [AppConfig.apiBaseUrl]).
-  ApiClient({http.Client? inner}) : _inner = inner ?? http.Client();
+  ///
+  /// [tokenProvider] fournit le jeton Bearer de la session courante
+  /// (`null` = requête anonyme — acceptée par l'API seulement en dev).
+  ApiClient({
+    Future<String?> Function()? tokenProvider,
+    http.Client? inner,
+  })  :
+        // ignore: prefer_initializing_formals — champ privé ≠ nom du param.
+        _tokenProvider = tokenProvider,
+        _inner = inner ?? http.Client();
 
   final http.Client _inner;
+  final Future<String?> Function()? _tokenProvider;
   static const _timeout = Duration(seconds: 12);
+
+  Future<Map<String, String>> _headers({bool json = false}) async {
+    final token = await _tokenProvider?.call();
+    return {
+      if (json) 'Content-Type': 'application/json',
+      if (token != null && token.isNotEmpty)
+        'Authorization': 'Bearer $token',
+    };
+  }
 
   /// GET [path] (ex. `/catalog/gifts`) et décode la liste JSON.
   Future<List<dynamic>> getList(String path) async {
     final response = await _inner
-        .get(Uri.parse('${AppConfig.apiBaseUrl}$path'))
+        .get(
+          Uri.parse('${AppConfig.apiBaseUrl}$path'),
+          headers: await _headers(),
+        )
         .timeout(_timeout);
     if (response.statusCode != 200) {
       throw http.ClientException(
@@ -30,7 +52,10 @@ class ApiClient {
   /// GET [path] et décode l'objet JSON.
   Future<Map<String, dynamic>> getJson(String path) async {
     final response = await _inner
-        .get(Uri.parse('${AppConfig.apiBaseUrl}$path'))
+        .get(
+          Uri.parse('${AppConfig.apiBaseUrl}$path'),
+          headers: await _headers(),
+        )
         .timeout(_timeout);
     if (response.statusCode != 200) {
       throw http.ClientException(
@@ -49,7 +74,7 @@ class ApiClient {
     final response = await _inner
         .post(
           Uri.parse('${AppConfig.apiBaseUrl}$path'),
-          headers: {'Content-Type': 'application/json'},
+          headers: await _headers(json: true),
           body: jsonEncode(body),
         )
         .timeout(_timeout);

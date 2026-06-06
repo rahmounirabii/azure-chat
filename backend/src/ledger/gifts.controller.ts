@@ -4,7 +4,10 @@ import {
   HttpException,
   HttpStatus,
   Post,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
+import { AuthedRequest, BearerGuard } from '../auth/bearer.guard';
 import { gifts } from '../catalog/catalog.data';
 import { LedgerService } from './ledger.service';
 
@@ -22,10 +25,11 @@ export class GiftsController {
   constructor(private readonly ledger: LedgerService) {}
 
   @Post('send')
+  @UseGuards(BearerGuard)
   async send(
+    @Req() request: AuthedRequest,
     @Body()
     body: {
-      fromUserId?: string;
       toUserId?: string;
       giftId?: string;
       qty?: number;
@@ -38,11 +42,13 @@ export class GiftsController {
         HttpStatus.NOT_IMPLEMENTED,
       );
     }
-    const { fromUserId, toUserId, giftId } = body;
+    // L'expéditeur est TOUJOURS l'utilisateur du jeton (jamais le corps).
+    const fromUserId = request.userId;
+    const { toUserId, giftId } = body;
     const qty = Number(body.qty ?? 1);
-    if (!fromUserId || !toUserId || !giftId) {
+    if (!toUserId || !giftId) {
       throw new HttpException(
-        'fromUserId, toUserId et giftId requis.',
+        'toUserId et giftId requis.',
         HttpStatus.BAD_REQUEST,
       );
     }

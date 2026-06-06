@@ -8,16 +8,19 @@ import {
   Param,
   Post,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
+import { AuthedRequest, BearerGuard } from '../auth/bearer.guard';
 import { LedgerEntry, LedgerService } from './ledger.service';
 
 /**
- * Portefeuille adossé au grand livre.
+ * Portefeuille adossé au grand livre. **L'identité vient du jeton Bearer**
+ * (garde Entra) — jamais d'un paramètre client.
  *
- * `POST /wallet/:id/grant` simule une recharge validée tant que l'IAP
- * réel (6.3) n'est pas branché — protégé par l'en-tête `x-admin-key`
- * (appsetting `ADMIN_KEY`). L'authentification Bearer (Entra) des
- * endpoints utilisateurs arrive avec 6.3.
+ * `POST /wallet/admin/:userId/grant` reste une opération d'administration
+ * (en-tête `x-admin-key`) qui simule une recharge validée tant que l'IAP
+ * réel (6.3) n'est pas branché.
  */
 @Controller('wallet')
 export class WalletController {
@@ -32,27 +35,32 @@ export class WalletController {
     }
   }
 
-  @Get(':userId/balance')
+  @Get('balance')
+  @UseGuards(BearerGuard)
   async balance(
-    @Param('userId') userId: string,
+    @Req() request: AuthedRequest,
   ): Promise<{ coins: number; diamonds: number }> {
     this.ensureConfigured();
     return {
-      coins: await this.ledger.balance(userId, 'coins'),
-      diamonds: await this.ledger.balance(userId, 'diamonds'),
+      coins: await this.ledger.balance(request.userId, 'coins'),
+      diamonds: await this.ledger.balance(request.userId, 'diamonds'),
     };
   }
 
-  @Get(':userId/entries')
+  @Get('entries')
+  @UseGuards(BearerGuard)
   async entries(
-    @Param('userId') userId: string,
+    @Req() request: AuthedRequest,
     @Query('limit') limit?: string,
   ): Promise<LedgerEntry[]> {
     this.ensureConfigured();
-    return this.ledger.entries(userId, Math.min(Number(limit ?? 20), 100));
+    return this.ledger.entries(
+      request.userId,
+      Math.min(Number(limit ?? 20), 100),
+    );
   }
 
-  @Post(':userId/grant')
+  @Post('admin/:userId/grant')
   async grant(
     @Param('userId') userId: string,
     @Body() body: { amount?: number; refId?: string },
