@@ -23,6 +23,8 @@ import 'package:azure_chat/features/moments/domain/moments_repository.dart';
 import 'package:azure_chat/features/profile/data/mock_profile_repository.dart';
 import 'package:azure_chat/features/profile/domain/profile_repository.dart';
 import 'package:azure_chat/features/room/data/mock_room_repository.dart';
+import 'package:azure_chat/features/room/data/zego_room_audio_service.dart';
+import 'package:azure_chat/features/room/domain/room_audio_service.dart';
 import 'package:azure_chat/features/room/domain/room_repository.dart';
 import 'package:azure_chat/features/wallet/data/mock_shop_repository.dart';
 import 'package:azure_chat/features/wallet/domain/shop_repository.dart';
@@ -41,6 +43,18 @@ final authRepositoryProvider = Provider<AuthRepository>(
 final roomRepositoryProvider = Provider<RoomRepository>(
   (ref) => const MockRoomRepository(),
 );
+
+/// Audio temps réel des salons : **ZEGOCLOUD** si configuré
+/// (`--dart-define=ZEGO_APP_ID/ZEGO_APP_SIGN`, voir docs/AUDIO_SETUP.md),
+/// sinon service muet (la simulation reste seule).
+final roomAudioServiceProvider = Provider<RoomAudioService>((ref) {
+  if (AppConfig.zegoConfigured) {
+    final service = ZegoRoomAudioService();
+    ref.onDispose(service.dispose);
+    return service;
+  }
+  return const MockRoomAudioService();
+});
 
 /// Accès au contenu de l'accueil (mock en phase maquette).
 final homeRepositoryProvider = Provider<HomeRepository>(

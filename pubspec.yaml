@@ -33,9 +33,13 @@ dependencies:
   intl: ^0.20.2
   json_annotation: ^4.12.0
   lottie: ^3.3.3
+  # Permissions runtime (micro, notifications) — priming D1-8 réel.
+  permission_handler: ^12.0.3
   rive: ^0.14.8
   riverpod_annotation: ^4.0.2
   shimmer: ^3.0.0
+  # Audio temps réel des salons (Live Audio Room) — activé par dart-define.
+  zego_express_engine: ^3.24.1
 
 # Rôles : codegen (build_runner + freezed + json_serializable +
 # riverpod_generator), tests (flutter_test), lint strict (very_good_analysis).

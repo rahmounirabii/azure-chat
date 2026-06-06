@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:azure_chat/app/di.dart';
 import 'package:azure_chat/app/router.dart';
@@ -11,9 +12,11 @@ import 'package:azure_chat/core/widgets/az_button.dart';
 import 'package:azure_chat/features/auth/data/remote_auth_repository.dart';
 import 'package:azure_chat/features/auth/domain/auth_session.dart';
 import 'package:azure_chat/features/auth/presentation/state/auth_session_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 /// Priming des permissions (D1-8) : on **explique** micro et notifications
 /// AVANT la demande système (meilleur taux d'acceptation, exigence stores).
@@ -25,7 +28,22 @@ class PermissionsScreen extends ConsumerWidget {
   /// Crée l'écran de priming.
   const PermissionsScreen({super.key});
 
-  Future<void> _finish(BuildContext context, WidgetRef ref) async {
+  Future<void> _finish(
+    BuildContext context,
+    WidgetRef ref, {
+    bool requestPermissions = false,
+  }) async {
+    // Vraies demandes système (le priming vient d'expliquer pourquoi).
+    // Mobile uniquement : pas de plugin en test (hôte Linux) ni sur web.
+    if (requestPermissions &&
+        !kIsWeb &&
+        (Platform.isAndroid || Platform.isIOS)) {
+      try {
+        await [Permission.microphone, Permission.notification].request();
+      } on Exception {
+        // Refus/échec de plateforme : on continue sans bloquer le flux.
+      }
+    }
     final remote = ref.read(authRepositoryProvider);
     // En réel : persiste les jetons OIDC obtenus ; en mock : session locale.
     final session = remote is RemoteAuthRepository
@@ -79,7 +97,9 @@ class PermissionsScreen extends ConsumerWidget {
                 AzButton(
                   label: l10n.allowAndContinue,
                   expand: true,
-                  onPressed: () => unawaited(_finish(context, ref)),
+                  onPressed: () => unawaited(
+                    _finish(context, ref, requestPermissions: true),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AzButton(

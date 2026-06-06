@@ -35,4 +35,17 @@ abstract final class AppConfig {
   static String get entraDiscoveryUrl =>
       'https://$entraTenant.ciamlogin.com/$entraTenant.onmicrosoft.com/'
       'v2.0/.well-known/openid-configuration';
+
+  /// AppID ZEGOCLOUD (console.zegocloud.com — projet Live Audio Room).
+  static const int zegoAppId = int.fromEnvironment('ZEGO_APP_ID');
+
+  /// AppSign ZEGOCLOUD.
+  ///
+  /// ⚠️ Mode **développement uniquement** : en production les jetons RTC
+  /// doivent être générés côté serveur (docs/ARCHITECTURE.md §sécurité) —
+  /// le backend (Phase 6+) remplacera l'AppSign par un token serveur.
+  static const String zegoAppSign = String.fromEnvironment('ZEGO_APP_SIGN');
+
+  /// Vrai quand l'audio réel est configuré → la DI injecte le service ZEGO.
+  static bool get zegoConfigured => zegoAppId != 0 && zegoAppSign.isNotEmpty;
 }

@@ -145,8 +145,18 @@
       device)
 
 ## Phase 5 — Salons audio réels
-- [ ] Intégration SDK (ZEGOCLOUD/Agora), tokens RTC côté serveur, sièges/mute/kick
-      pilotés par le backend, présence temps réel
+- [x] Côté app (06/06/2026) : `RoomAudioService` (interface) +
+      `ZegoRoomAudioService` (zego_express_engine 3.24, High-Quality
+      Chatroom) — join/leave réels du canal, micro publié au toggle,
+      **onde de MON siège pilotée par mon vrai niveau de voix**, présence
+      réelle d'autres devices dans le chat ; permissions micro/notifs
+      réellement demandées au priming ; manifeste Android complété ;
+      compileSdk des plugins aligné (fix build ZEGO) ; activation par
+      `--dart-define=ZEGO_APP_ID/ZEGO_APP_SIGN` (docs/AUDIO_SETUP.md)
+- [ ] **Prérequis externe** : compte console.zegocloud.com → AppID/AppSign
+      (gratuit, 10 000 min/mois) puis test voix réel sur device
+- [ ] Phase backend : tokens RTC côté serveur (AppSign = dev uniquement),
+      sièges/mute/kick autoritaires (Web PubSub), présence serveur
 
 ## Phase 6 — Économie & conformité
 - [ ] Coins, grand livre serveur, **IAP + validation reçus serveur**, catalogue de
@@ -222,10 +232,14 @@
   35 tests verts, lint zéro.
 - **Bloquant externe :** création du tenant Entra + app registration +
   fédérations sociales (accès Azure/Google/Apple du client requis).
-- Prochaine étape : fournir ENTRA_TENANT + ENTRA_CLIENT_ID pour tester le
-  flux réel de bout en bout, ou avancer en parallèle sur la **Phase 5
-  (salons audio réels — SDK ZEGOCLOUD/Agora)** qui a les mêmes prérequis
-  d'inscription (compte ZEGOCLOUD + AppID).
+- **06/06/2026 — Phase 4 complétée** (tenant Entra provisionné par CLI,
+  page de connexion réelle vérifiée sur device).
+- **06/06/2026 — Phase 5 codée côté app.** SDK ZEGO embarqué (APK vert),
+  35 tests verts, mock inchangé. **Bloquant externe :** créer le compte
+  console.zegocloud.com → AppID/AppSign, puis test voix réel.
+- Prochaines options : tester l'audio réel dès identifiants ZEGO fournis ;
+  finaliser l'inscription e-mail Entra de bout en bout ; ou démarrer la
+  **Phase 6 (backend NestJS sur Azure : économie + tokens RTC)**.
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches

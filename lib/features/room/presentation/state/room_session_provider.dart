@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:azure_chat/app/di.dart';
 import 'package:azure_chat/features/room/domain/chat_message.dart';
 import 'package:azure_chat/features/room/domain/mini_user.dart';
 import 'package:azure_chat/features/room/domain/room.dart';
+import 'package:azure_chat/features/room/domain/room_audio_service.dart';
 import 'package:azure_chat/features/room/domain/seat.dart';
 import 'package:azure_chat/mock/mock_users.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -206,6 +208,8 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
   Timer? _eventTimer;
   Timer? _pkTimer;
   Timer? _bagTimer;
+  StreamSubscription<Map<String, double>>? _levelsSub;
+  StreamSubscription<RoomAudioUserEvent>? _audioUsersSub;
   final _random = Random(7); // déterministe : démos reproductibles.
   var _messageId = 0;
   var _eventId = 0;
@@ -303,11 +307,41 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
       const Duration(seconds: 9),
       (_) => _pushVipEntry(),
     );
+
+    // ─── Audio réel (ZEGOCLOUD) quand configuré ───
+    final audio = ref.read(roomAudioServiceProvider);
+    unawaited(audio.join(roomId: room.id, userId: 'me', userName: 'أنا'));
+    // Mon vrai niveau de voix anime mon siège (remplace la simulation
+    // pour MOI ; les utilisateurs fictifs gardent leurs timers).
+    _levelsSub = audio.soundLevels.listen((levels) {
+      final myLevel = levels['me'];
+      if (myLevel == null) return;
+      final s = state;
+      if (s == null) return;
+      state = s.copyWith(
+        seats: [
+          for (final seat in s.seats)
+            if (seat.user?.id == 'me' && !seat.isMuted)
+              seat.copyWith(isSpeaking: myLevel > 8)
+            else
+              seat,
+        ],
+      );
+    });
+    // Présence réelle d'autres devices dans le canal.
+    _audioUsersSub = audio.userEvents.listen((event) {
+      _system(
+        event.joined
+            ? '${event.userName} انضم إلى الغرفة (صوت مباشر) 🎧'
+            : '${event.userName} غادر الغرفة 🎧',
+      );
+    });
   }
 
-  /// Quitte le salon (stoppe la simulation, masque le PiP).
+  /// Quitte le salon (stoppe la simulation et l'audio, masque le PiP).
   void leave() {
     _cancelTimers();
+    unawaited(ref.read(roomAudioServiceProvider).leave());
     state = null;
   }
 
@@ -317,6 +351,8 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
     _eventTimer?.cancel();
     _pkTimer?.cancel();
     _bagTimer?.cancel();
+    unawaited(_levelsSub?.cancel());
+    unawaited(_audioUsersSub?.cancel());
   }
 
   void _toggleRandomSpeaker() {
@@ -390,10 +426,14 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
 
   // ─── Actions utilisateur ───
 
-  /// Bascule mon micro.
+  /// Bascule mon micro (publie/arrête réellement le flux quand l'audio
+  /// ZEGOCLOUD est actif).
   void toggleMic() {
     final s = state;
-    if (s != null) state = s.copyWith(isMicOn: !s.isMicOn);
+    if (s == null) return;
+    final on = !s.isMicOn;
+    state = s.copyWith(isMicOn: on);
+    unawaited(ref.read(roomAudioServiceProvider).setMicOn(on: on));
   }
 
   /// Suivre / ne plus suivre l'hôte.
