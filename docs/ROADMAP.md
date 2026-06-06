@@ -28,8 +28,11 @@
       `Mock*Repository` ; salons/utilisateurs arabes, bannières, podiums)
 - [x] D2 Coquille + OrnateBottomNav (5 onglets, bouton central or) +
       mini-lecteur salon (PiP) avec onde animée
-- [ ] D1 Auth complète (langue, onboarding, téléphone/Google/Apple, OTP, profil,
-      priming permissions)
+- [x] D1 Auth complète : splash animé, langue (bascule AR/EN à chaud),
+      onboarding 3 slides, connexion (téléphone/Google/Apple/invité), saisie
+      téléphone + indicatifs pays, OTP 6 cases (minuteur, renvoi, erreur —
+      code démo 123456), création profil (pseudo/genre/naissance/pays),
+      priming permissions micro+notifs
 - [x] D3 **Accueil** (onglets, bannières auto-défilantes, RankingCards
       CP/Club/Wealth, filtres pays+catégorie, RoomCards liste + grille,
       pull-to-refresh, scroll infini, skeleton/vide/erreur)
@@ -97,11 +100,14 @@
 ### Où on en est (mis à jour chaque fin de session)
 - **06/06/2026 — Phase 0 terminée et validée.**
 - **06/06/2026 — Phase 1 validée** (revue visuelle sur Galaxy S21 ✅).
-- **06/06/2026 — Phase 2, étape 2.1 codée, en attente de validation.** Couche mock
-  (freezed + repositories), coquille D2 (OrnateBottomNav + PiP), Accueil D3 complet
-  (bannières, podiums CP/Club/Wealth, filtres, liste/grille, refresh, scroll infini,
-  états). 10 tests verts, lint zéro, déployé sur device. Le catalogue reste
-  accessible via l'icône palette du header (route `/dev/catalog`).
+- **06/06/2026 — Phase 2.1 validée** (coquille + accueil, revue device ✅).
+- **06/06/2026 — Phase 2.2 codée (Auth D1), en attente de validation.** Flux complet
+  splash→langue→onboarding→connexion→téléphone→OTP→profil→permissions, en mock
+  (OTP démo : 123456 ; invité court-circuite vers l'accueil). La maquette rejoue
+  l'auth à chaque lancement (pas de persistance en phase maquette — voulu).
+  12 tests verts (dont flux complet + OTP erreur/succès), lint zéro, déployé.
+- Prochaine étape (2.3) : **D4 Salon audio** — le cœur (sièges, chat, contrôles,
+  GiftDrawer + animations de cadeaux).
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches

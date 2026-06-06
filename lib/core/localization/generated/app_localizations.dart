@@ -277,6 +277,306 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تستمع الآن'**
   String get pipListening;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر لغتك'**
+  String get languageTitle;
+
+  /// No description provided for @languageSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك تغييرها لاحقاً من الإعدادات'**
+  String get languageSubtitle;
+
+  /// No description provided for @languageArabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get languageArabic;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In ar, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get continueLabel;
+
+  /// No description provided for @skip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي'**
+  String get skip;
+
+  /// No description provided for @onboarding1Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالونات صوتية حيّة'**
+  String get onboarding1Title;
+
+  /// No description provided for @onboarding1Subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضم إلى غرف الدردشة الصوتية والتقِ بأصدقاء جدد من كل مكان'**
+  String get onboarding1Subtitle;
+
+  /// No description provided for @onboarding2Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدايا تخطف الأنظار'**
+  String get onboarding2Title;
+
+  /// No description provided for @onboarding2Subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل هدايا متحركة مبهرة وتألّق في قوائم الصدارة'**
+  String get onboarding2Subtitle;
+
+  /// No description provided for @onboarding3Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'العب وتسلَّ مع أصدقائك'**
+  String get onboarding3Title;
+
+  /// No description provided for @onboarding3Subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألعاب جماعية ممتعة داخل الغرف مباشرة'**
+  String get onboarding3Subtitle;
+
+  /// No description provided for @loginWelcome.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بك في أزور شات'**
+  String get loginWelcome;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول للمتابعة'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginWithPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة برقم الهاتف'**
+  String get loginWithPhone;
+
+  /// No description provided for @loginWithGoogle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة عبر Google'**
+  String get loginWithGoogle;
+
+  /// No description provided for @loginWithApple.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة عبر Apple'**
+  String get loginWithApple;
+
+  /// No description provided for @loginAsGuest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدخول كزائر'**
+  String get loginAsGuest;
+
+  /// No description provided for @loginTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'بمتابعتك فأنت توافق على شروط الاستخدام وسياسة الخصوصية'**
+  String get loginTerms;
+
+  /// No description provided for @phoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم هاتفك'**
+  String get phoneTitle;
+
+  /// No description provided for @phoneSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنرسل لك رمز تحقق لتأكيد رقمك'**
+  String get phoneSubtitle;
+
+  /// No description provided for @phoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'5X XXX XXXX'**
+  String get phoneHint;
+
+  /// No description provided for @phoneInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف غير صحيح'**
+  String get phoneInvalid;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الرمز'**
+  String get sendCode;
+
+  /// No description provided for @otpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق'**
+  String get otpTitle;
+
+  /// No description provided for @otpSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الرمز المُرسل إلى {phone}'**
+  String otpSubtitle(String phone);
+
+  /// No description provided for @otpHintMock.
+  ///
+  /// In ar, this message translates to:
+  /// **'للمعاينة: الرمز هو 123456'**
+  String get otpHintMock;
+
+  /// No description provided for @otpWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز غير صحيح، حاول مجدداً'**
+  String get otpWrong;
+
+  /// No description provided for @otpResend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال'**
+  String get otpResend;
+
+  /// No description provided for @otpResendIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال خلال {seconds} ث'**
+  String otpResendIn(int seconds);
+
+  /// No description provided for @verify.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get verify;
+
+  /// No description provided for @profileSetupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ ملفك الشخصي'**
+  String get profileSetupTitle;
+
+  /// No description provided for @profileSetupSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرّف عن نفسك للآخرين'**
+  String get profileSetupSubtitle;
+
+  /// No description provided for @nicknameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم المستعار'**
+  String get nicknameLabel;
+
+  /// No description provided for @nicknameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: نور'**
+  String get nicknameHint;
+
+  /// No description provided for @nicknameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم المستعار مطلوب'**
+  String get nicknameRequired;
+
+  /// No description provided for @genderLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنس'**
+  String get genderLabel;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر'**
+  String get genderMale;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنثى'**
+  String get genderFemale;
+
+  /// No description provided for @birthDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد'**
+  String get birthDateLabel;
+
+  /// No description provided for @birthDatePick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر تاريخ ميلادك'**
+  String get birthDatePick;
+
+  /// No description provided for @countryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدولة'**
+  String get countryLabel;
+
+  /// No description provided for @permissionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل أن نبدأ'**
+  String get permissionsTitle;
+
+  /// No description provided for @permissionsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحتاج بعض الأذونات لتجربة كاملة'**
+  String get permissionsSubtitle;
+
+  /// No description provided for @permissionMicTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميكروفون'**
+  String get permissionMicTitle;
+
+  /// No description provided for @permissionMicSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'للتحدث في الغرف الصوتية مع أصدقائك'**
+  String get permissionMicSubtitle;
+
+  /// No description provided for @permissionNotifTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get permissionNotifTitle;
+
+  /// No description provided for @permissionNotifSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لتصلك دعوات الغرف ورسائل أصدقائك'**
+  String get permissionNotifSubtitle;
+
+  /// No description provided for @allowAndContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح والمتابعة'**
+  String get allowAndContinue;
+
+  /// No description provided for @later.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقاً'**
+  String get later;
 }
 
 class _AppLocalizationsDelegate

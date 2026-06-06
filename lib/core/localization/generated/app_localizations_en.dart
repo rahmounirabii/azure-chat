@@ -100,4 +100,164 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pipListening => 'Now listening';
+
+  @override
+  String get languageTitle => 'Choose your language';
+
+  @override
+  String get languageSubtitle => 'You can change it later in settings';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get onboarding1Title => 'Live audio rooms';
+
+  @override
+  String get onboarding1Subtitle =>
+      'Join voice chat rooms and meet new friends from everywhere';
+
+  @override
+  String get onboarding2Title => 'Stunning gifts';
+
+  @override
+  String get onboarding2Subtitle =>
+      'Send dazzling animated gifts and shine on the leaderboards';
+
+  @override
+  String get onboarding3Title => 'Play with your friends';
+
+  @override
+  String get onboarding3Subtitle => 'Fun group games right inside the rooms';
+
+  @override
+  String get loginWelcome => 'Welcome to Azure Chat';
+
+  @override
+  String get loginSubtitle => 'Sign in to continue';
+
+  @override
+  String get loginWithPhone => 'Continue with phone';
+
+  @override
+  String get loginWithGoogle => 'Continue with Google';
+
+  @override
+  String get loginWithApple => 'Continue with Apple';
+
+  @override
+  String get loginAsGuest => 'Continue as guest';
+
+  @override
+  String get loginTerms =>
+      'By continuing you agree to our Terms of Use and Privacy Policy';
+
+  @override
+  String get phoneTitle => 'Your phone number';
+
+  @override
+  String get phoneSubtitle => 'We will send you a verification code';
+
+  @override
+  String get phoneHint => '5X XXX XXXX';
+
+  @override
+  String get phoneInvalid => 'Invalid phone number';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get otpTitle => 'Verification code';
+
+  @override
+  String otpSubtitle(String phone) {
+    return 'Enter the code sent to $phone';
+  }
+
+  @override
+  String get otpHintMock => 'Preview: the code is 123456';
+
+  @override
+  String get otpWrong => 'Wrong code, try again';
+
+  @override
+  String get otpResend => 'Resend';
+
+  @override
+  String otpResendIn(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get verify => 'Verify';
+
+  @override
+  String get profileSetupTitle => 'Create your profile';
+
+  @override
+  String get profileSetupSubtitle => 'Tell others about yourself';
+
+  @override
+  String get nicknameLabel => 'Nickname';
+
+  @override
+  String get nicknameHint => 'e.g. Nour';
+
+  @override
+  String get nicknameRequired => 'Nickname is required';
+
+  @override
+  String get genderLabel => 'Gender';
+
+  @override
+  String get genderMale => 'Male';
+
+  @override
+  String get genderFemale => 'Female';
+
+  @override
+  String get birthDateLabel => 'Birth date';
+
+  @override
+  String get birthDatePick => 'Pick your birth date';
+
+  @override
+  String get countryLabel => 'Country';
+
+  @override
+  String get permissionsTitle => 'Before we start';
+
+  @override
+  String get permissionsSubtitle =>
+      'We need a few permissions for the full experience';
+
+  @override
+  String get permissionMicTitle => 'Microphone';
+
+  @override
+  String get permissionMicSubtitle =>
+      'To talk in audio rooms with your friends';
+
+  @override
+  String get permissionNotifTitle => 'Notifications';
+
+  @override
+  String get permissionNotifSubtitle =>
+      'To receive room invites and friend messages';
+
+  @override
+  String get allowAndContinue => 'Allow and continue';
+
+  @override
+  String get later => 'Later';
 }

@@ -1,5 +1,13 @@
 import 'package:azure_chat/app/shell/main_shell.dart';
 import 'package:azure_chat/app/shell/placeholder_tab_screen.dart';
+import 'package:azure_chat/features/auth/presentation/screens/language_screen.dart';
+import 'package:azure_chat/features/auth/presentation/screens/login_screen.dart';
+import 'package:azure_chat/features/auth/presentation/screens/onboarding_screen.dart';
+import 'package:azure_chat/features/auth/presentation/screens/otp_screen.dart';
+import 'package:azure_chat/features/auth/presentation/screens/permissions_screen.dart';
+import 'package:azure_chat/features/auth/presentation/screens/phone_screen.dart';
+import 'package:azure_chat/features/auth/presentation/screens/profile_setup_screen.dart';
+import 'package:azure_chat/features/auth/presentation/screens/splash_screen.dart';
 import 'package:azure_chat/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:azure_chat/features/home/presentation/screens/home_screen.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +20,30 @@ import 'package:go_router/go_router.dart';
 /// à mesure des phases ; chaque feature déclare ses écrans, le routeur les
 /// assemble ici.
 abstract final class AppRoutes {
+  /// Splash (point d'entrée de l'app).
+  static const String splash = '/splash';
+
+  /// Choix de langue (premier lancement).
+  static const String authLanguage = '/auth/language';
+
+  /// Onboarding (3 slides).
+  static const String authOnboarding = '/auth/onboarding';
+
+  /// Connexion (téléphone / Google / Apple / invité).
+  static const String authLogin = '/auth/login';
+
+  /// Saisie du numéro de téléphone.
+  static const String authPhone = '/auth/phone';
+
+  /// Vérification OTP.
+  static const String authOtp = '/auth/otp';
+
+  /// Création de profil.
+  static const String authProfile = '/auth/profile';
+
+  /// Priming des permissions (micro, notifications).
+  static const String authPermissions = '/auth/permissions';
+
   /// Accueil & découverte (onglet 1).
   static const String home = '/';
 
@@ -34,8 +66,42 @@ abstract final class AppRoutes {
 /// pile indépendante ; le catalogue reste accessible hors coquille.
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: AppRoutes.home,
+    // La maquette rejoue le flux d'auth à chaque lancement (pas de
+    // persistance en phase maquette) ; « الدخول كزائر » court-circuite.
+    initialLocation: AppRoutes.splash,
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.authLanguage,
+        builder: (context, state) => const LanguageScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.authOnboarding,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.authLogin,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.authPhone,
+        builder: (context, state) => const PhoneScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.authOtp,
+        builder: (context, state) => const OtpScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.authProfile,
+        builder: (context, state) => const ProfileSetupScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.authPermissions,
+        builder: (context, state) => const PermissionsScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             MainShell(navigationShell: navigationShell),

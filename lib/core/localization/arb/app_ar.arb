@@ -43,5 +43,69 @@
   "emptyRoomsSubtitle": "جرّب فلاتر أو دولة أخرى",
   "comingSoon": "قريباً…",
   "comingSoonSubtitle": "هذه الشاشة قيد البناء في المراحل القادمة",
-  "pipListening": "تستمع الآن"
+  "pipListening": "تستمع الآن",
+  "languageTitle": "اختر لغتك",
+  "languageSubtitle": "يمكنك تغييرها لاحقاً من الإعدادات",
+  "languageArabic": "العربية",
+  "languageEnglish": "English",
+  "continueLabel": "متابعة",
+  "skip": "تخطي",
+  "onboarding1Title": "صالونات صوتية حيّة",
+  "onboarding1Subtitle": "انضم إلى غرف الدردشة الصوتية والتقِ بأصدقاء جدد من كل مكان",
+  "onboarding2Title": "هدايا تخطف الأنظار",
+  "onboarding2Subtitle": "أرسل هدايا متحركة مبهرة وتألّق في قوائم الصدارة",
+  "onboarding3Title": "العب وتسلَّ مع أصدقائك",
+  "onboarding3Subtitle": "ألعاب جماعية ممتعة داخل الغرف مباشرة",
+  "loginWelcome": "أهلاً بك في أزور شات",
+  "loginSubtitle": "سجّل الدخول للمتابعة",
+  "loginWithPhone": "المتابعة برقم الهاتف",
+  "loginWithGoogle": "المتابعة عبر Google",
+  "loginWithApple": "المتابعة عبر Apple",
+  "loginAsGuest": "الدخول كزائر",
+  "loginTerms": "بمتابعتك فأنت توافق على شروط الاستخدام وسياسة الخصوصية",
+  "phoneTitle": "رقم هاتفك",
+  "phoneSubtitle": "سنرسل لك رمز تحقق لتأكيد رقمك",
+  "phoneHint": "5X XXX XXXX",
+  "phoneInvalid": "رقم الهاتف غير صحيح",
+  "sendCode": "إرسال الرمز",
+  "otpTitle": "رمز التحقق",
+  "otpSubtitle": "أدخل الرمز المُرسل إلى {phone}",
+  "@otpSubtitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpHintMock": "للمعاينة: الرمز هو 123456",
+  "otpWrong": "الرمز غير صحيح، حاول مجدداً",
+  "otpResend": "إعادة الإرسال",
+  "otpResendIn": "إعادة الإرسال خلال {seconds} ث",
+  "@otpResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verify": "تأكيد",
+  "profileSetupTitle": "أنشئ ملفك الشخصي",
+  "profileSetupSubtitle": "عرّف عن نفسك للآخرين",
+  "nicknameLabel": "الاسم المستعار",
+  "nicknameHint": "مثال: نور",
+  "nicknameRequired": "الاسم المستعار مطلوب",
+  "genderLabel": "الجنس",
+  "genderMale": "ذكر",
+  "genderFemale": "أنثى",
+  "birthDateLabel": "تاريخ الميلاد",
+  "birthDatePick": "اختر تاريخ ميلادك",
+  "countryLabel": "الدولة",
+  "permissionsTitle": "قبل أن نبدأ",
+  "permissionsSubtitle": "نحتاج بعض الأذونات لتجربة كاملة",
+  "permissionMicTitle": "الميكروفون",
+  "permissionMicSubtitle": "للتحدث في الغرف الصوتية مع أصدقائك",
+  "permissionNotifTitle": "الإشعارات",
+  "permissionNotifSubtitle": "لتصلك دعوات الغرف ورسائل أصدقائك",
+  "allowAndContinue": "السماح والمتابعة",
+  "later": "لاحقاً"
 }

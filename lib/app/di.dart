@@ -8,11 +8,18 @@
 ///   l'UI ni au domaine.
 library;
 
+import 'package:azure_chat/features/auth/data/mock_auth_repository.dart';
+import 'package:azure_chat/features/auth/domain/auth_repository.dart';
 import 'package:azure_chat/features/home/data/mock_home_repository.dart';
 import 'package:azure_chat/features/home/domain/home_repository.dart';
 import 'package:azure_chat/features/room/data/mock_room_repository.dart';
 import 'package:azure_chat/features/room/domain/room_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Authentification (mock en phase maquette — OTP de démo : 123456).
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => const MockAuthRepository(),
+);
 
 /// Accès aux salons (mock en phase maquette).
 final roomRepositoryProvider = Provider<RoomRepository>(

@@ -1,5 +1,6 @@
 import 'package:azure_chat/app/router.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
+import 'package:azure_chat/core/localization/locale_provider.dart';
 import 'package:azure_chat/core/theme/app_theme.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin_provider.dart';
 import 'package:flutter/material.dart';
@@ -35,8 +36,9 @@ class AzureChatApp extends ConsumerWidget {
       darkTheme: theme,
       themeMode: ThemeMode.dark,
 
-      // Arabe principal (RTL), anglais secondaire.
-      locale: const Locale('ar'),
+      // Arabe principal (RTL), anglais secondaire — modifiable au premier
+      // lancement (écran de langue) puis dans les réglages.
+      locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

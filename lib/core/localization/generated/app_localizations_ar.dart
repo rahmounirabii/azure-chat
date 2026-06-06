@@ -99,4 +99,161 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pipListening => 'تستمع الآن';
+
+  @override
+  String get languageTitle => 'اختر لغتك';
+
+  @override
+  String get languageSubtitle => 'يمكنك تغييرها لاحقاً من الإعدادات';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get continueLabel => 'متابعة';
+
+  @override
+  String get skip => 'تخطي';
+
+  @override
+  String get onboarding1Title => 'صالونات صوتية حيّة';
+
+  @override
+  String get onboarding1Subtitle =>
+      'انضم إلى غرف الدردشة الصوتية والتقِ بأصدقاء جدد من كل مكان';
+
+  @override
+  String get onboarding2Title => 'هدايا تخطف الأنظار';
+
+  @override
+  String get onboarding2Subtitle =>
+      'أرسل هدايا متحركة مبهرة وتألّق في قوائم الصدارة';
+
+  @override
+  String get onboarding3Title => 'العب وتسلَّ مع أصدقائك';
+
+  @override
+  String get onboarding3Subtitle => 'ألعاب جماعية ممتعة داخل الغرف مباشرة';
+
+  @override
+  String get loginWelcome => 'أهلاً بك في أزور شات';
+
+  @override
+  String get loginSubtitle => 'سجّل الدخول للمتابعة';
+
+  @override
+  String get loginWithPhone => 'المتابعة برقم الهاتف';
+
+  @override
+  String get loginWithGoogle => 'المتابعة عبر Google';
+
+  @override
+  String get loginWithApple => 'المتابعة عبر Apple';
+
+  @override
+  String get loginAsGuest => 'الدخول كزائر';
+
+  @override
+  String get loginTerms =>
+      'بمتابعتك فأنت توافق على شروط الاستخدام وسياسة الخصوصية';
+
+  @override
+  String get phoneTitle => 'رقم هاتفك';
+
+  @override
+  String get phoneSubtitle => 'سنرسل لك رمز تحقق لتأكيد رقمك';
+
+  @override
+  String get phoneHint => '5X XXX XXXX';
+
+  @override
+  String get phoneInvalid => 'رقم الهاتف غير صحيح';
+
+  @override
+  String get sendCode => 'إرسال الرمز';
+
+  @override
+  String get otpTitle => 'رمز التحقق';
+
+  @override
+  String otpSubtitle(String phone) {
+    return 'أدخل الرمز المُرسل إلى $phone';
+  }
+
+  @override
+  String get otpHintMock => 'للمعاينة: الرمز هو 123456';
+
+  @override
+  String get otpWrong => 'الرمز غير صحيح، حاول مجدداً';
+
+  @override
+  String get otpResend => 'إعادة الإرسال';
+
+  @override
+  String otpResendIn(int seconds) {
+    return 'إعادة الإرسال خلال $seconds ث';
+  }
+
+  @override
+  String get verify => 'تأكيد';
+
+  @override
+  String get profileSetupTitle => 'أنشئ ملفك الشخصي';
+
+  @override
+  String get profileSetupSubtitle => 'عرّف عن نفسك للآخرين';
+
+  @override
+  String get nicknameLabel => 'الاسم المستعار';
+
+  @override
+  String get nicknameHint => 'مثال: نور';
+
+  @override
+  String get nicknameRequired => 'الاسم المستعار مطلوب';
+
+  @override
+  String get genderLabel => 'الجنس';
+
+  @override
+  String get genderMale => 'ذكر';
+
+  @override
+  String get genderFemale => 'أنثى';
+
+  @override
+  String get birthDateLabel => 'تاريخ الميلاد';
+
+  @override
+  String get birthDatePick => 'اختر تاريخ ميلادك';
+
+  @override
+  String get countryLabel => 'الدولة';
+
+  @override
+  String get permissionsTitle => 'قبل أن نبدأ';
+
+  @override
+  String get permissionsSubtitle => 'نحتاج بعض الأذونات لتجربة كاملة';
+
+  @override
+  String get permissionMicTitle => 'الميكروفون';
+
+  @override
+  String get permissionMicSubtitle => 'للتحدث في الغرف الصوتية مع أصدقائك';
+
+  @override
+  String get permissionNotifTitle => 'الإشعارات';
+
+  @override
+  String get permissionNotifSubtitle => 'لتصلك دعوات الغرف ورسائل أصدقائك';
+
+  @override
+  String get allowAndContinue => 'السماح والمتابعة';
+
+  @override
+  String get later => 'لاحقاً';
 }
