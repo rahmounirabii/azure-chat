@@ -206,5 +206,45 @@
   "categoryParty": "حفلة",
   "categoryMusic": "موسيقى",
   "categoryGames": "ألعاب",
-  "passwordLabel": "كلمة المرور"
+  "passwordLabel": "كلمة المرور",
+  "walletTitle": "محفظتي",
+  "coinsLabel": "العملات الذهبية",
+  "diamondsLabel": "الماس",
+  "rechargeTitle": "شحن العملات",
+  "exchange": "تبادل",
+  "withdraw": "سحب",
+  "transactionsTitle": "السجل",
+  "firstRechargeBonus": "بونص أول شحنة ×٢ 🎁",
+  "payWithStore": "الدفع عبر متجر التطبيقات",
+  "confirmPurchase": "تأكيد الشراء",
+  "purchaseSuccess": "تمت العملية بنجاح! 🎉",
+  "shopTitle": "المتجر",
+  "shopFrames": "إطارات",
+  "shopEntry": "دخول",
+  "shopVehicles": "مركبات",
+  "shopBubbles": "فقاعات",
+  "shopThemes": "ثيمات",
+  "shopCards": "بطاقات",
+  "shopIds": "ID مميز",
+  "shopPlates": "لوحات",
+  "buy": "شراء",
+  "owned": "مملوك",
+  "permanent": "دائم",
+  "durationDays": "{days} يوماً",
+  "@durationDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bagTitle": "حقيبتي",
+  "equip": "ارتداء",
+  "unequip": "خلع",
+  "equipped": "مُرتدى",
+  "exchangeTitle": "تبادل الماس",
+  "exchangeRate": "كل ١٠٠ ماسة = ٨٠ عملة ذهبية",
+  "exchangeNow": "تبديل الآن",
+  "withdrawNote": "السحب متاح للمضيفين الموثّقين عبر الوكالة — قريباً",
+  "insufficientDiamonds": "رصيد الماس لا يكفي"
 }

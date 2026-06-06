@@ -56,8 +56,14 @@
       marquent + fin avec verdict), **créer un salon** (bouton central nav →
       formulaire → tu es hôte), **mini-jeu** (sélecteur Ludo/Uno + overlay
       d'intégration SDK)
-- [ ] D5 Économie : Portefeuille (Coins/Diamants), Recharge, **Boutique** (frames,
-      effets, véhicules, bulles, thèmes, ID spéciaux, plaques), Mon sac
+- [x] D5 Économie (2.5) : **Portefeuille** (cartes Coins or / Diamants cyan,
+      historique signé, échange 💎→🪙 taux affiché, retrait « hôtes via
+      agence »), **Recharge** (6 packs + bonus, bannière 1ʳᵉ recharge,
+      célébration, mention paiement store), **Boutique** 8 rayons (20 articles,
+      achat → célébration 🎞️, solde insuffisant → action recharger,
+      durées 30 j / permanent), **Mon sac** (équiper/retirer exclusif par
+      rayon, état vide) ; onglet « أنا » lite (identité + accès) ; le شحن du
+      GiftDrawer ouvre la vraie recharge
 - [ ] D6 Profil (mien + autre), Édition, **Centre niveaux** (richesse/charme), **VIP**,
       **CP/relation**, Noblesse (option), Fans/Suivis/Visiteurs, Médailles
 - [ ] D7 Moments (fil, création, détail)
@@ -130,9 +136,14 @@
   Panneau hôte, annonce, musique, lucky bag, PK, création de salon, mini-jeu
   SDK. 20 tests verts, lint zéro, vérifié sur device (panneau, sac 🧧 largué
   et réclamé +112 🪙, PK lancé avec barre + minuteur).
-- Prochaine étape (2.5) : **D5 Économie** — portefeuille (Coins/Diamants),
-  recharge (packs), boutique (cadres, effets, véhicules, bulles, thèmes, ID,
-  plaques), mon sac.
+- **06/06/2026 — Phase 2.4 validée.**
+- **06/06/2026 — Phase 2.5 codée (Économie D5), en attente de validation.**
+  24 tests verts, lint zéro ; vérifié sur device (3 débordements attrapés et
+  corrigés : boutons portefeuille, cartes boutique, signe − historique ;
+  AzButton a gagné un mode `dense` + libellés anti-débordement). Achat réel
+  testé : إطار الملاك acheté (66K→65K), visible « مملوك », équipable au sac.
+- Prochaine étape (2.6) : **D6 Profil** — mon profil complet, profil d'un
+  autre, édition, centre des niveaux, centre VIP, CP, listes, médailles.
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches

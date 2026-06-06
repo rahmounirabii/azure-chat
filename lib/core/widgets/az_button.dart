@@ -30,8 +30,12 @@ class AzButton extends StatefulWidget {
     this.variant = AzButtonVariant.primary,
     this.icon,
     this.expand = false,
+    this.dense = false,
     super.key,
   });
+
+  /// Variante compacte (hauteur 36, padding réduit) pour les cartes/grilles.
+  final bool dense;
 
   /// Libellé du bouton.
   final String label;
@@ -101,17 +105,27 @@ class _AzButtonState extends State<AzButton> {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppRadius.pill);
 
+    final textStyle = (widget.dense
+            ? AppTypography.caption.copyWith(fontWeight: FontWeight.w700)
+            : AppTypography.bodyStrong)
+        .copyWith(color: _foreground);
+
     final content = Row(
       mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (widget.icon != null) ...[
-          Icon(widget.icon, size: 18, color: _foreground),
-          const SizedBox(width: AppSpacing.sm),
+          Icon(widget.icon, size: widget.dense ? 15 : 18, color: _foreground),
+          const SizedBox(width: AppSpacing.xs),
         ],
-        Text(
-          widget.label,
-          style: AppTypography.bodyStrong.copyWith(color: _foreground),
+        // Flexible + ellipsis : un libellé long ne déborde jamais.
+        Flexible(
+          child: Text(
+            widget.label,
+            style: textStyle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ],
     );
@@ -136,9 +150,9 @@ class _AzButtonState extends State<AzButton> {
             borderRadius: radius,
             onHighlightChanged: (value) => setState(() => _pressed = value),
             child: Container(
-              height: 48,
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: AppSpacing.xl,
+              height: widget.dense ? 36 : 48,
+              padding: EdgeInsetsDirectional.symmetric(
+                horizontal: widget.dense ? AppSpacing.md : AppSpacing.xl,
               ),
               alignment: Alignment.center,
               child: content,

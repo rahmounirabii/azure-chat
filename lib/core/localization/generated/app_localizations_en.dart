@@ -491,4 +491,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordLabel => 'Password';
+
+  @override
+  String get walletTitle => 'My wallet';
+
+  @override
+  String get coinsLabel => 'Gold coins';
+
+  @override
+  String get diamondsLabel => 'Diamonds';
+
+  @override
+  String get rechargeTitle => 'Top up coins';
+
+  @override
+  String get exchange => 'Exchange';
+
+  @override
+  String get withdraw => 'Withdraw';
+
+  @override
+  String get transactionsTitle => 'History';
+
+  @override
+  String get firstRechargeBonus => 'First top-up bonus ×2 🎁';
+
+  @override
+  String get payWithStore => 'Pay via the app store';
+
+  @override
+  String get confirmPurchase => 'Confirm purchase';
+
+  @override
+  String get purchaseSuccess => 'Success! 🎉';
+
+  @override
+  String get shopTitle => 'Shop';
+
+  @override
+  String get shopFrames => 'Frames';
+
+  @override
+  String get shopEntry => 'Entry';
+
+  @override
+  String get shopVehicles => 'Vehicles';
+
+  @override
+  String get shopBubbles => 'Bubbles';
+
+  @override
+  String get shopThemes => 'Themes';
+
+  @override
+  String get shopCards => 'Cards';
+
+  @override
+  String get shopIds => 'Special ID';
+
+  @override
+  String get shopPlates => 'Plates';
+
+  @override
+  String get buy => 'Buy';
+
+  @override
+  String get owned => 'Owned';
+
+  @override
+  String get permanent => 'Permanent';
+
+  @override
+  String durationDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get bagTitle => 'My bag';
+
+  @override
+  String get equip => 'Equip';
+
+  @override
+  String get unequip => 'Unequip';
+
+  @override
+  String get equipped => 'Equipped';
+
+  @override
+  String get exchangeTitle => 'Exchange diamonds';
+
+  @override
+  String get exchangeRate => 'Every 100 diamonds = 80 gold coins';
+
+  @override
+  String get exchangeNow => 'Exchange now';
+
+  @override
+  String get withdrawNote =>
+      'Withdrawals are for verified hosts via agencies — coming soon';
+
+  @override
+  String get insufficientDiamonds => 'Not enough diamonds';
 }

@@ -1027,6 +1027,204 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كلمة المرور'**
   String get passwordLabel;
+
+  /// No description provided for @walletTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفظتي'**
+  String get walletTitle;
+
+  /// No description provided for @coinsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملات الذهبية'**
+  String get coinsLabel;
+
+  /// No description provided for @diamondsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الماس'**
+  String get diamondsLabel;
+
+  /// No description provided for @rechargeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحن العملات'**
+  String get rechargeTitle;
+
+  /// No description provided for @exchange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبادل'**
+  String get exchange;
+
+  /// No description provided for @withdraw.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب'**
+  String get withdraw;
+
+  /// No description provided for @transactionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل'**
+  String get transactionsTitle;
+
+  /// No description provided for @firstRechargeBonus.
+  ///
+  /// In ar, this message translates to:
+  /// **'بونص أول شحنة ×٢ 🎁'**
+  String get firstRechargeBonus;
+
+  /// No description provided for @payWithStore.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عبر متجر التطبيقات'**
+  String get payWithStore;
+
+  /// No description provided for @confirmPurchase.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الشراء'**
+  String get confirmPurchase;
+
+  /// No description provided for @purchaseSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت العملية بنجاح! 🎉'**
+  String get purchaseSuccess;
+
+  /// No description provided for @shopTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتجر'**
+  String get shopTitle;
+
+  /// No description provided for @shopFrames.
+  ///
+  /// In ar, this message translates to:
+  /// **'إطارات'**
+  String get shopFrames;
+
+  /// No description provided for @shopEntry.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول'**
+  String get shopEntry;
+
+  /// No description provided for @shopVehicles.
+  ///
+  /// In ar, this message translates to:
+  /// **'مركبات'**
+  String get shopVehicles;
+
+  /// No description provided for @shopBubbles.
+  ///
+  /// In ar, this message translates to:
+  /// **'فقاعات'**
+  String get shopBubbles;
+
+  /// No description provided for @shopThemes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثيمات'**
+  String get shopThemes;
+
+  /// No description provided for @shopCards.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقات'**
+  String get shopCards;
+
+  /// No description provided for @shopIds.
+  ///
+  /// In ar, this message translates to:
+  /// **'ID مميز'**
+  String get shopIds;
+
+  /// No description provided for @shopPlates.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحات'**
+  String get shopPlates;
+
+  /// No description provided for @buy.
+  ///
+  /// In ar, this message translates to:
+  /// **'شراء'**
+  String get buy;
+
+  /// No description provided for @owned.
+  ///
+  /// In ar, this message translates to:
+  /// **'مملوك'**
+  String get owned;
+
+  /// No description provided for @permanent.
+  ///
+  /// In ar, this message translates to:
+  /// **'دائم'**
+  String get permanent;
+
+  /// No description provided for @durationDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوماً'**
+  String durationDays(int days);
+
+  /// No description provided for @bagTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حقيبتي'**
+  String get bagTitle;
+
+  /// No description provided for @equip.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارتداء'**
+  String get equip;
+
+  /// No description provided for @unequip.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلع'**
+  String get unequip;
+
+  /// No description provided for @equipped.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُرتدى'**
+  String get equipped;
+
+  /// No description provided for @exchangeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبادل الماس'**
+  String get exchangeTitle;
+
+  /// No description provided for @exchangeRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ١٠٠ ماسة = ٨٠ عملة ذهبية'**
+  String get exchangeRate;
+
+  /// No description provided for @exchangeNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل الآن'**
+  String get exchangeNow;
+
+  /// No description provided for @withdrawNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'السحب متاح للمضيفين الموثّقين عبر الوكالة — قريباً'**
+  String get withdrawNote;
+
+  /// No description provided for @insufficientDiamonds.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد الماس لا يكفي'**
+  String get insufficientDiamonds;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:azure_chat/app/di.dart';
+import 'package:azure_chat/app/router.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
@@ -11,6 +14,7 @@ import 'package:azure_chat/features/room/domain/seat.dart';
 import 'package:azure_chat/features/wallet/presentation/state/wallet_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Résultat d'un envoi depuis le tiroir.
 class GiftSendRequest {
@@ -249,7 +253,7 @@ class _GiftDrawerState extends ConsumerState<_GiftDrawer> {
                   const SizedBox(width: AppSpacing.xs),
                   InkWell(
                     onTap: () =>
-                        ref.read(coinsBalanceProvider.notifier).add(10000),
+                        unawaited(context.push(AppRoutes.recharge)),
                     borderRadius: BorderRadius.circular(AppRadius.pill),
                     child: Text(
                       l10n.recharge,

@@ -16,6 +16,8 @@ import 'package:azure_chat/features/home/data/mock_home_repository.dart';
 import 'package:azure_chat/features/home/domain/home_repository.dart';
 import 'package:azure_chat/features/room/data/mock_room_repository.dart';
 import 'package:azure_chat/features/room/domain/room_repository.dart';
+import 'package:azure_chat/features/wallet/data/mock_shop_repository.dart';
+import 'package:azure_chat/features/wallet/domain/shop_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Authentification (mock en phase maquette — OTP de démo : 123456).
@@ -36,4 +38,9 @@ final homeRepositoryProvider = Provider<HomeRepository>(
 /// Catalogue de cadeaux (mock en phase maquette).
 final giftRepositoryProvider = Provider<GiftRepository>(
   (ref) => const MockGiftRepository(),
+);
+
+/// Boutique & packs de recharge (mock en phase maquette).
+final shopRepositoryProvider = Provider<ShopRepository>(
+  (ref) => const MockShopRepository(),
 );

@@ -10,7 +10,12 @@ import 'package:azure_chat/features/auth/presentation/screens/profile_setup_scre
 import 'package:azure_chat/features/auth/presentation/screens/splash_screen.dart';
 import 'package:azure_chat/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:azure_chat/features/home/presentation/screens/home_screen.dart';
+import 'package:azure_chat/features/profile/presentation/screens/me_lite_screen.dart';
 import 'package:azure_chat/features/room/presentation/screens/room_screen.dart';
+import 'package:azure_chat/features/wallet/presentation/screens/bag_screen.dart';
+import 'package:azure_chat/features/wallet/presentation/screens/recharge_screen.dart';
+import 'package:azure_chat/features/wallet/presentation/screens/shop_screen.dart';
+import 'package:azure_chat/features/wallet/presentation/screens/wallet_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -59,6 +64,18 @@ abstract final class AppRoutes {
 
   /// Salon audio en cours (plein écran, au-dessus de la coquille).
   static const String room = '/room';
+
+  /// Portefeuille (Coins/Diamants + historique).
+  static const String wallet = '/wallet';
+
+  /// Recharge de coins (packs).
+  static const String recharge = '/wallet/recharge';
+
+  /// Boutique de cosmétiques.
+  static const String shop = '/shop';
+
+  /// Mon sac (cosmétiques possédés).
+  static const String bag = '/bag';
 
   /// Catalogue interne du design system (storybook de dev).
   static const String catalog = '/dev/catalog';
@@ -142,8 +159,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.me,
-                builder: (context, state) =>
-                    const PlaceholderTabScreen(icon: Icons.person_outline),
+                builder: (context, state) => const MeLiteScreen(),
               ),
             ],
           ),
@@ -152,6 +168,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.room,
         builder: (context, state) => const RoomScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.wallet,
+        builder: (context, state) => const WalletScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.recharge,
+        builder: (context, state) => const RechargeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.shop,
+        builder: (context, state) => const ShopScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.bag,
+        builder: (context, state) => const BagScreen(),
       ),
       GoRoute(
         path: AppRoutes.catalog,

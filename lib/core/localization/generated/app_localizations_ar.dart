@@ -488,4 +488,106 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get passwordLabel => 'كلمة المرور';
+
+  @override
+  String get walletTitle => 'محفظتي';
+
+  @override
+  String get coinsLabel => 'العملات الذهبية';
+
+  @override
+  String get diamondsLabel => 'الماس';
+
+  @override
+  String get rechargeTitle => 'شحن العملات';
+
+  @override
+  String get exchange => 'تبادل';
+
+  @override
+  String get withdraw => 'سحب';
+
+  @override
+  String get transactionsTitle => 'السجل';
+
+  @override
+  String get firstRechargeBonus => 'بونص أول شحنة ×٢ 🎁';
+
+  @override
+  String get payWithStore => 'الدفع عبر متجر التطبيقات';
+
+  @override
+  String get confirmPurchase => 'تأكيد الشراء';
+
+  @override
+  String get purchaseSuccess => 'تمت العملية بنجاح! 🎉';
+
+  @override
+  String get shopTitle => 'المتجر';
+
+  @override
+  String get shopFrames => 'إطارات';
+
+  @override
+  String get shopEntry => 'دخول';
+
+  @override
+  String get shopVehicles => 'مركبات';
+
+  @override
+  String get shopBubbles => 'فقاعات';
+
+  @override
+  String get shopThemes => 'ثيمات';
+
+  @override
+  String get shopCards => 'بطاقات';
+
+  @override
+  String get shopIds => 'ID مميز';
+
+  @override
+  String get shopPlates => 'لوحات';
+
+  @override
+  String get buy => 'شراء';
+
+  @override
+  String get owned => 'مملوك';
+
+  @override
+  String get permanent => 'دائم';
+
+  @override
+  String durationDays(int days) {
+    return '$days يوماً';
+  }
+
+  @override
+  String get bagTitle => 'حقيبتي';
+
+  @override
+  String get equip => 'ارتداء';
+
+  @override
+  String get unequip => 'خلع';
+
+  @override
+  String get equipped => 'مُرتدى';
+
+  @override
+  String get exchangeTitle => 'تبادل الماس';
+
+  @override
+  String get exchangeRate => 'كل ١٠٠ ماسة = ٨٠ عملة ذهبية';
+
+  @override
+  String get exchangeNow => 'تبديل الآن';
+
+  @override
+  String get withdrawNote =>
+      'السحب متاح للمضيفين الموثّقين عبر الوكالة — قريباً';
+
+  @override
+  String get insufficientDiamonds => 'رصيد الماس لا يكفي';
 }
