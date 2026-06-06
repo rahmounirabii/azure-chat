@@ -35,6 +35,7 @@ import 'package:azure_chat/features/room/data/mock_room_repository.dart';
 import 'package:azure_chat/features/room/data/zego_room_audio_service.dart';
 import 'package:azure_chat/features/room/domain/room_audio_service.dart';
 import 'package:azure_chat/features/room/domain/room_repository.dart';
+import 'package:azure_chat/features/wallet/data/iap_purchase_service.dart';
 import 'package:azure_chat/features/wallet/data/mock_shop_repository.dart';
 import 'package:azure_chat/features/wallet/data/remote_shop_repository.dart';
 import 'package:azure_chat/features/wallet/data/wallet_api.dart';
@@ -91,6 +92,14 @@ final walletApiProvider = Provider<WalletApi?>(
       ? WalletApi(ref.watch(apiClientProvider))
       : null,
 );
+
+/// Achats intégrés (`null` hors mode API → recharge locale de démo) :
+/// store réel si disponible, sinon bac à sable dev — dans les deux cas le
+/// crédit n'existe que validé par le serveur (reçu + anti-rejeu + ledger).
+final iapServiceProvider = Provider<IapPurchaseService?>((ref) {
+  final api = ref.watch(walletApiProvider);
+  return api == null ? null : IapPurchaseService(api);
+});
 
 /// Catalogue de cadeaux : **API backend** si `API_BASE_URL` est fourni,
 /// sinon mock (mode démo permanent — consigne client).

@@ -219,6 +219,7 @@
   "payWithStore": "الدفع عبر متجر التطبيقات",
   "confirmPurchase": "تأكيد الشراء",
   "purchaseSuccess": "تمت العملية بنجاح! 🎉",
+  "doneLabel": "تم",
   "shopTitle": "المتجر",
   "shopFrames": "إطارات",
   "shopEntry": "دخول",

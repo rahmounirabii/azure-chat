@@ -1,11 +1,17 @@
+import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
+import 'package:azure_chat/core/utils/feel.dart';
+import 'package:azure_chat/core/widgets/az_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-/// Célébration d'achat/recharge réussie 🎞️ : médaillon qui pope, shimmer,
-/// auto-fermeture (~1,4 s).
+/// Célébration d'achat/recharge réussie 🎞️ : médaillon qui pope + shimmer.
+///
+/// Consigne UX (client, 06/06/2026) : message **important** → l'utilisateur
+/// doit **cliquer pour fermer** (bouton « تم ») — jamais d'auto-fermeture,
+/// pour garantir que la confirmation est bien lue.
 Future<void> showPurchaseCelebration(
   BuildContext context, {
   required String emoji,
@@ -17,10 +23,7 @@ Future<void> showPurchaseCelebration(
     barrierDismissible: false,
     barrierColor: const Color(0x99000000),
     builder: (context) {
-      // Fermeture automatique après la célébration.
-      Future<void>.delayed(const Duration(milliseconds: 1400), () {
-        if (context.mounted) Navigator.of(context).pop();
-      });
+      final l10n = AppLocalizations.of(context);
       return Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -57,6 +60,15 @@ Future<void> showPurchaseCelebration(
                 style: AppTypography.title
                     .copyWith(color: AppColors.gold400),
               ).animate().fadeIn(delay: 350.ms),
+            const SizedBox(height: AppSpacing.lg),
+            // Fermeture explicite uniquement (lecture garantie).
+            AzButton(
+              label: l10n.doneLabel,
+              onPressed: () {
+                Feel.tap();
+                Navigator.of(context).pop();
+              },
+            ).animate().fadeIn(delay: 500.ms),
           ],
         ),
       );

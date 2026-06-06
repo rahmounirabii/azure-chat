@@ -526,6 +526,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get purchaseSuccess => 'تمت العملية بنجاح! 🎉';
 
   @override
+  String get doneLabel => 'تم';
+
+  @override
   String get shopTitle => 'المتجر';
 
   @override

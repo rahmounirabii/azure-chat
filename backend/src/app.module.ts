@@ -4,6 +4,8 @@ import { CatalogController } from './catalog/catalog.controller';
 import { ChatController } from './chat/chat.controller';
 import { ChatService } from './chat/chat.service';
 import { HealthController } from './health.controller';
+import { IapController } from './iap/iap.controller';
+import { IapService } from './iap/iap.service';
 import { GiftsController } from './ledger/gifts.controller';
 import { LedgerService } from './ledger/ledger.service';
 import { WalletController } from './ledger/wallet.controller';
@@ -29,12 +31,14 @@ import { StatsService } from './stats/stats.service';
     MomentsController,
     ChatController,
     StatsController,
+    IapController,
   ],
   providers: [
     LedgerService,
     MomentsService,
     ChatService,
     StatsService,
+    IapService,
     BearerGuard,
   ],
 })

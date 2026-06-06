@@ -128,8 +128,21 @@ class _PackCard extends ConsumerWidget {
       borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
         onTap: () async {
-          final total = pack.coins + pack.bonusCoins;
-          ref.read(coinsBalanceProvider.notifier).add(total);
+          final iap = ref.read(iapServiceProvider);
+          var total = pack.coins + pack.bonusCoins;
+          if (iap == null) {
+            // Mode démo : crédit local d'affichage (aucune autorité).
+            ref.read(coinsBalanceProvider.notifier).add(total);
+          } else {
+            // Mode API : achat (store ou bac à sable) validé serveur —
+            // le solde affiché est celui renvoyé par le grand livre.
+            final result = await iap.buy(pack);
+            if (result == null || !context.mounted) return;
+            total = result.credited;
+            ref
+                .read(coinsBalanceProvider.notifier)
+                .syncFromServer(result.coins);
+          }
           ref.read(walletTxProvider.notifier).log(
                 WalletTx(
                   type: WalletTxType.recharge,

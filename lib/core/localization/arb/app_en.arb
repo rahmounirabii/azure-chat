@@ -167,6 +167,7 @@
   "payWithStore": "Pay via the app store",
   "confirmPurchase": "Confirm purchase",
   "purchaseSuccess": "Success! 🎉",
+  "doneLabel": "Done",
   "shopTitle": "Shop",
   "shopFrames": "Frames",
   "shopEntry": "Entry",

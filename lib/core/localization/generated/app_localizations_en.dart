@@ -529,6 +529,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purchaseSuccess => 'Success! 🎉';
 
   @override
+  String get doneLabel => 'Done';
+
+  @override
   String get shopTitle => 'Shop';
 
   @override

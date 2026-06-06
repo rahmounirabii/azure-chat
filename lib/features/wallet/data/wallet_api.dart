@@ -21,6 +21,28 @@ class WalletApi {
     );
   }
 
+  /// Validation d'un reçu d'achat (6.3) : le serveur vérifie le reçu
+  /// auprès du store, crédite **une seule fois** (anti-rejeu) le montant
+  /// du **catalogue serveur**, et renvoie (crédité, nouveau solde).
+  Future<({int credited, int coins})> validateIap({
+    required String platform,
+    required String productId,
+    required String token,
+  }) async {
+    final (status, json) = await _client.postJson('/iap/validate', {
+      'platform': platform,
+      'productId': productId,
+      'token': token,
+    });
+    if (status != 200 && status != 201) {
+      throw StateError('iap/validate → HTTP $status : ${json['message']}');
+    }
+    return (
+      credited: (json['credited'] as num).toInt(),
+      coins: (json['coins'] as num).toInt(),
+    );
+  }
+
   /// Envoi de cadeau côté serveur. Renvoie le nouveau solde coins, ou
   /// `null` si le serveur a refusé (solde insuffisant — HTTP 402).
   Future<int?> sendGift({

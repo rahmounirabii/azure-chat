@@ -179,8 +179,15 @@
       sous /wallet/admin (x-admin-key) ; bascule dev DEV_ALLOW_ANON
       (OFF en prod) ; app : ApiClient attache le Bearer de la session —
       vérifié en prod (anon-dev ✓, jeton bidon → 401 ✓)
-- [ ] 6.3 IAP + validation des reçus côté serveur (conformité stores —
-      docs/MONETIZATION_COMPLIANCE.md)
+- [x] 6.3 (06/06/2026) **IAP + validation des reçus** : `/iap/validate`
+      (pack au catalogue serveur, reçu vérifié par plateforme, anti-rejeu
+      UNIQUE sur le jeton, crédit `iap_credit` au ledger) ; Google Play
+      Developer API implémentée (s'active avec `GOOGLE_PLAY_SA`), Apple
+      501 jusqu'aux identifiants, bac à sable `dev` (`DEV_FAKE_IAP`, OFF
+      en prod) ; app : plugin `in_app_purchase` (achat consommable, reçu
+      validé avant complétion) avec repli bac à sable — **jamais de crédit
+      local en mode API**. Bloquant externe : comptes stores + produits
+      `coins_p1…p6` + compte de service
 
 ## Phase 7 — Mini-jeux (intégration SDK)
 - [ ] Brancher les jeux du SDK dans les salons (pas de moteur maison)
@@ -311,3 +318,16 @@
   profil avec niveaux réels (3/0) et mur de cadeaux honnêtement vide.
   37 tests verts, lint zéro, mocks intacts (CP/salons/étoiles/agences
   restent maquette jusqu'à leurs systèmes).
+- **06/06/2026 — Phase 6.3 codée et vérifiée sur device.** IAP : reçu
+  validé côté serveur, anti-rejeu (UNIQUE), crédit `iap_credit` au
+  ledger ; Google Play Developer API implémentée (dormante jusqu'aux
+  identifiants), Apple 501, bac à sable dev. **Vu sur le S21 :** achat
+  600 depuis l'écran de recharge → `iap_credit 600 iap:dev:p1` au grand
+  livre, solde serveur synchronisé. **Quota F1 épuisé en cours de route →
+  plan scalé en B1 (validé client, ~13 $/mois) + Always On** : plus de
+  démarrages à froid. **Consigne UX mémorisée :** les confirmations
+  importantes (célébration d'achat) ne s'auto-ferment plus — bouton
+  « تم » obligatoire (appliqué aux 6 points d'appel).
+- **Bloquant externe (activation IAP réelle) :** Play Console (produits
+  `coins_p1…p6` + compte de service → `GOOGLE_PLAY_SA`,
+  `ANDROID_PACKAGE`) ; App Store Connect (produits + clé API).

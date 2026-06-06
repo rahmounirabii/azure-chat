@@ -104,6 +104,30 @@ tableaux vivent en dev. Côté app : `RemoteRankingsRepository`
 système serveur — CP, salons, étoiles, agences — restent maquette) et
 `RemoteProfileRepository` (niveaux + mur réels, cosmétique maquette).
 
+## ✅ 6.3 — IAP + validation des reçus (06/06/2026)
+
+Le serveur **ne crédite jamais sur parole du client** : pack lu au
+catalogue serveur, reçu vérifié auprès du store, **anti-rejeu** par
+contrainte UNIQUE sur le jeton (`iap_receipts`), crédit = écriture
+`iap_credit` du grand livre.
+
+| Méthode | Chemin | Rôle |
+|---|---|---|
+| POST | `/iap/validate` `{platform, productId, token}` | Vérifie le reçu (`google` : Play Developer API **implémentée**, s'active avec `GOOGLE_PLAY_SA` + `ANDROID_PACKAGE` ; `apple` : 501 jusqu'aux identifiants App Store Connect ; `dev` : bac à sable si `DEV_FAKE_IAP=true`, **OFF en production**) puis crédite une seule fois |
+
+Côté app : plugin `in_app_purchase` (produits `coins_<pack>`, achat
+consommable, reçu envoyé en validation avant `completePurchase`) ; si le
+store est indisponible (APK hors store — bloquant externe), le bac à
+sable dev exerce le même pipeline. En mode démo, la recharge reste un
+crédit local d'affichage.
+
+Vérifié : crédit serveur (+3 400 = montant catalogue), **rejeu du même
+reçu → 0 crédit**, pack inconnu → 404, google non configuré → 501.
+
+**Activation réelle (à faire par le client)** : Play Console → produits
+intégrés `coins_p1…p6` + compte de service (JSON dans `GOOGLE_PLAY_SA`) ;
+App Store Connect → produits + clé API (puis implémenter la vérif JWS).
+
 ## Suite (6.3+)
 
 - **IAP + validation des reçus** côté serveur (remplace `/grant`).

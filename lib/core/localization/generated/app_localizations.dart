@@ -1100,6 +1100,12 @@ abstract class AppLocalizations {
   /// **'تمت العملية بنجاح! 🎉'**
   String get purchaseSuccess;
 
+  /// No description provided for @doneLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get doneLabel;
+
   /// No description provided for @shopTitle.
   ///
   /// In ar, this message translates to:
