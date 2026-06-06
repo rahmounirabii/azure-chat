@@ -8,6 +8,8 @@ import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
+import 'package:azure_chat/features/auth/domain/auth_session.dart';
+import 'package:azure_chat/features/auth/presentation/state/auth_session_provider.dart';
 import 'package:azure_chat/features/auth/presentation/widgets/social_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -135,8 +137,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     label: l10n.loginAsGuest,
                     variant: AzButtonVariant.ghost,
                     expand: true,
-                    onPressed: () =>
-                        unawaited(_run(auth.signInAsGuest, AppRoutes.home)),
+                    onPressed: () => unawaited(
+                      _run(() async {
+                        await auth.signInAsGuest();
+                        // L'invité a aussi une session persistée.
+                        await ref
+                            .read(authSessionProvider.notifier)
+                            .signIn(const AuthSession(provider: 'guest'));
+                      }, AppRoutes.home),
+                    ),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.xl),

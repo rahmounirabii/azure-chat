@@ -20,9 +20,13 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_animate: ^4.5.2
+  # OIDC (Entra External ID) — flux code d'autorisation + PKCE.
+  flutter_appauth: ^12.0.1
   flutter_localizations:
     sdk: flutter
   flutter_riverpod: ^3.3.1
+  # Stockage chiffré des sessions (Keystore/Keychain).
+  flutter_secure_storage: ^10.3.1
   flutter_svg: ^2.3.0
   freezed_annotation: ^3.1.0
   go_router: ^17.3.0

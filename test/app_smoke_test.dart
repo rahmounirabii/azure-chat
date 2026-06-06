@@ -1,7 +1,17 @@
 import 'package:azure_chat/app/app.dart';
+import 'package:azure_chat/core/storage/secure_store.dart';
+import 'package:azure_chat/features/auth/presentation/state/auth_session_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// App de test : stockage sécurisé en mémoire (pas de Keystore en test).
+Widget testApp() => ProviderScope(
+      overrides: [
+        secureStoreProvider.overrideWithValue(InMemorySecureStore()),
+      ],
+      child: const AzureChatApp(),
+    );
 
 /// Termine une transition de route (pumpAndSettle est inutilisable : l'UI
 /// contient des animations infinies voulues — ondes, shimmer).
@@ -15,14 +25,14 @@ Future<void> settle(WidgetTester tester) async {
 
 /// Passe le splash (1,9 s) et la transition vers le choix de langue.
 Future<void> passSplash(WidgetTester tester) async {
-  await tester.pumpWidget(const ProviderScope(child: AzureChatApp()));
+  await tester.pumpWidget(testApp());
   await tester.pump(const Duration(milliseconds: 2000));
   await settle(tester);
 }
 
 void main() {
   testWidgets('splash → langue, en arabe RTL et Dark Mode', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: AzureChatApp()));
+    await tester.pumpWidget(testApp());
     await tester.pump();
 
     // Splash : logo + nom de l'app.

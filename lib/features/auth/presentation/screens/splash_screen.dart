@@ -6,29 +6,37 @@ import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
+import 'package:azure_chat/features/auth/presentation/state/auth_session_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Splash (D1-1) : logo animé sur fond saisonnier, puis transition vers le
-/// choix de langue. Le contrôle version/maintenance se branchera ici en
-/// phase backend.
-class SplashScreen extends StatefulWidget {
+/// Splash (D1-1) : logo animé sur fond saisonnier, puis routage selon la
+/// **session persistée** : connecté → accueil directement ; sinon → choix
+/// de langue. Le contrôle version/maintenance se branchera ici aussi.
+class SplashScreen extends ConsumerStatefulWidget {
   /// Crée le splash.
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 1900), () {
-      if (mounted) context.go(AppRoutes.authLanguage);
+    _timer = Timer(const Duration(milliseconds: 1900), () async {
+      if (!mounted) return;
+      // Attend le chargement de la session (Keystore) avant de router.
+      final session = await ref.read(authSessionProvider.future);
+      if (!mounted) return;
+      context.go(
+        session != null ? AppRoutes.home : AppRoutes.authLanguage,
+      );
     });
   }
 

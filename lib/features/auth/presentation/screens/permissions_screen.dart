@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:azure_chat/app/di.dart';
 import 'package:azure_chat/app/router.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/theme/app_colors.dart';
@@ -5,20 +8,35 @@ import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
+import 'package:azure_chat/features/auth/data/remote_auth_repository.dart';
+import 'package:azure_chat/features/auth/domain/auth_session.dart';
+import 'package:azure_chat/features/auth/presentation/state/auth_session_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Priming des permissions (D1-8) : on **explique** micro et notifications
 /// AVANT la demande système (meilleur taux d'acceptation, exigence stores).
 ///
-/// Maquette : « السماح والمتابعة » mène à l'accueil ; la vraie demande
-/// système se branchera ici (permission_handler) au câblage.
-class PermissionsScreen extends StatelessWidget {
+/// Fin du flux d'auth : la **session est persistée ici** (les prochains
+/// lancements iront droit à l'accueil). La vraie demande système se
+/// branchera ici (permission_handler) plus tard.
+class PermissionsScreen extends ConsumerWidget {
   /// Crée l'écran de priming.
   const PermissionsScreen({super.key});
 
+  Future<void> _finish(BuildContext context, WidgetRef ref) async {
+    final remote = ref.read(authRepositoryProvider);
+    // En réel : persiste les jetons OIDC obtenus ; en mock : session locale.
+    final session = remote is RemoteAuthRepository
+        ? (remote.lastSession ?? const AuthSession(provider: 'mock'))
+        : const AuthSession(provider: 'mock');
+    await ref.read(authSessionProvider.notifier).signIn(session);
+    if (context.mounted) context.go(AppRoutes.home);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final skin = Theme.of(context).extension<SeasonalSkin>()!;
 
@@ -61,14 +79,14 @@ class PermissionsScreen extends StatelessWidget {
                 AzButton(
                   label: l10n.allowAndContinue,
                   expand: true,
-                  onPressed: () => context.go(AppRoutes.home),
+                  onPressed: () => unawaited(_finish(context, ref)),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AzButton(
                   label: l10n.later,
                   variant: AzButtonVariant.ghost,
                   expand: true,
-                  onPressed: () => context.go(AppRoutes.home),
+                  onPressed: () => unawaited(_finish(context, ref)),
                 ),
               ],
             ),

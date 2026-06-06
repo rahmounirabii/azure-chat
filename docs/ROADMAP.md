@@ -127,7 +127,18 @@
 > 🎉 Fin de Phase 3 = **maquette réelle complète et démontrable** de toute l'app.
 
 ## Phase 4 — Câblage : Auth réelle
-- [ ] Entra External ID (téléphone/Google/Apple), remplace l'auth mock
+- [x] Côté app (06/06/2026) : `RemoteAuthRepository` (OIDC code+PKCE via
+      flutter_appauth vers Entra External ID, domain_hint Google/Apple/
+      Facebook), **session persistée chiffrée** (Keystore/Keychain) — splash
+      route selon la session (vérifié sur device : force-stop → relance →
+      accueil direct), déconnexion/suppression effacent la session, config
+      par `--dart-define` (zéro secret), bascule DI Mock⇄Réel automatique,
+      schéma de redirection Android déclaré
+- [ ] Côté client ⬅️ **prérequis externes** (voir `docs/AUTH_SETUP.md`) :
+      tenant Entra External ID + app registration (→ ENTRA_TENANT,
+      ENTRA_CLIENT_ID), fédérations Google/Facebook (consoles fournisseurs)
+      et Apple (compte développeur payant), API Native Authentication pour
+      l'OTP téléphone in-app
 
 ## Phase 5 — Salons audio réels
 - [ ] Intégration SDK (ZEGOCLOUD/Agora), tokens RTC côté serveur, sièges/mute/kick
@@ -199,11 +210,18 @@
 - **06/06/2026 — Phase 2.9 codée (D11 + D12) → 🎉 PHASE 2 COMPLÈTE, en
   attente de validation finale.** Tout le périmètre D1→D12 de UX_UI_SPEC
   est navigable en données fictives : ~45 écrans, 30 tests verts, lint zéro.
-- **06/06/2026 — Phase 2 validée intégralement.**
-- **06/06/2026 — Phase 3 codée (polish & feel), en attente de la REVUE
-  COMPLÈTE humaine sur device.** 31 tests verts (dont 1 golden), lint zéro.
-- Après validation : 🎉 **maquette complète et démontrable** — prête pour la
-  démo client, puis Phase 4 (câblage auth réelle).
+- **06/06/2026 — Phases 2 et 3 validées : maquette complète et démontrable.**
+- **06/06/2026 — Phase 4 codée côté app.** Auth réelle prête à activer avec
+  2 dart-defines (guide : `docs/AUTH_SETUP.md`) ; en attendant les
+  identifiants Azure du client, l'app tourne en mock avec **session
+  persistée** (plus de re-auth à chaque lancement — vérifié sur device).
+  35 tests verts, lint zéro.
+- **Bloquant externe :** création du tenant Entra + app registration +
+  fédérations sociales (accès Azure/Google/Apple du client requis).
+- Prochaine étape : fournir ENTRA_TENANT + ENTRA_CLIENT_ID pour tester le
+  flux réel de bout en bout, ou avancer en parallèle sur la **Phase 5
+  (salons audio réels — SDK ZEGOCLOUD/Agora)** qui a les mêmes prérequis
+  d'inscription (compte ZEGOCLOUD + AppID).
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches

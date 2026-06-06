@@ -15,14 +15,15 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.azurechat.azure_chat"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Schéma de redirection OAuth (flutter_appauth) — doit correspondre
+        // à AUTH_REDIRECT_URI (AppConfig) et à l'app registration Entra.
+        manifestPlaceholders["appAuthRedirectScheme"] =
+            "com.azurechat.azurechat"
     }
 
     buildTypes {

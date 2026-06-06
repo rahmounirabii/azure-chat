@@ -8,7 +8,9 @@
 ///   l'UI ni au domaine.
 library;
 
+import 'package:azure_chat/core/config/app_config.dart';
 import 'package:azure_chat/features/auth/data/mock_auth_repository.dart';
+import 'package:azure_chat/features/auth/data/remote_auth_repository.dart';
 import 'package:azure_chat/features/auth/domain/auth_repository.dart';
 import 'package:azure_chat/features/gifts/data/mock_gift_repository.dart';
 import 'package:azure_chat/features/gifts/domain/gift_repository.dart';
@@ -26,9 +28,13 @@ import 'package:azure_chat/features/wallet/data/mock_shop_repository.dart';
 import 'package:azure_chat/features/wallet/domain/shop_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Authentification (mock en phase maquette — OTP de démo : 123456).
+/// Authentification : **réelle (Entra External ID)** si l'environnement est
+/// configuré (`--dart-define`, voir docs/AUTH_SETUP.md), sinon **mock**
+/// (OTP de démo : 123456). L'UI ne voit jamais la différence.
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => const MockAuthRepository(),
+  (ref) => AppConfig.entraConfigured
+      ? RemoteAuthRepository()
+      : const MockAuthRepository(),
 );
 
 /// Accès aux salons (mock en phase maquette).

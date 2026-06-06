@@ -11,6 +11,7 @@ import 'package:azure_chat/core/theme/seasonal/seasonal_skin_provider.dart';
 import 'package:azure_chat/core/widgets/app_avatar.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
 import 'package:azure_chat/core/widgets/state_views.dart';
+import 'package:azure_chat/features/auth/presentation/state/auth_session_provider.dart';
 import 'package:azure_chat/features/room/domain/mini_user.dart';
 import 'package:azure_chat/mock/mock_users.dart';
 import 'package:flutter/material.dart';
@@ -268,6 +269,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
     if (ok ?? false) {
+      // Déconnexion réelle : efface la session persistée.
+      await ref.read(authSessionProvider.notifier).signOut();
       if (!mounted) return;
       context.go(route);
     }
