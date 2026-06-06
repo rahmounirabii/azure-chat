@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:azure_chat/features/room/domain/chat_message.dart';
+import 'package:azure_chat/features/room/domain/mini_user.dart';
 import 'package:azure_chat/features/room/domain/room.dart';
 import 'package:azure_chat/features/room/domain/seat.dart';
 import 'package:azure_chat/mock/mock_users.dart';
@@ -53,6 +54,48 @@ class GiftEvent {
   final int priceCoins;
 }
 
+/// Sac de la chance largué dans le salon (distribution de coins).
+class LuckyBagState {
+  /// Crée l'état du sac.
+  const LuckyBagState({
+    required this.fromName,
+    required this.totalCoins,
+    required this.remainingClaims,
+    required this.claimedByMe,
+  });
+
+  /// Qui l'a envoyé.
+  final String fromName;
+
+  /// Cagnotte totale.
+  final int totalCoins;
+
+  /// Réclamations restantes.
+  final int remainingClaims;
+
+  /// Je l'ai déjà réclamé.
+  final bool claimedByMe;
+}
+
+/// Bataille PK (salon vs salon) en cours.
+class PkState {
+  /// Crée l'état PK.
+  const PkState({
+    required this.myScore,
+    required this.rivalScore,
+    required this.secondsLeft,
+  });
+
+  /// Score de notre salon.
+  final int myScore;
+
+  /// Score du salon adverse.
+  final int rivalScore;
+
+  /// Secondes restantes.
+  final int secondsLeft;
+}
+
 /// État complet d'une session de salon.
 class RoomSessionState {
   /// Crée l'état de session.
@@ -63,6 +106,11 @@ class RoomSessionState {
     required this.onlineCount,
     required this.isMicOn,
     required this.isFollowingHost,
+    required this.announcement,
+    this.isMicModeFree = true,
+    this.currentTrack,
+    this.luckyBag,
+    this.pk,
     this.entryEvent,
     this.giftEvent,
   });
@@ -85,29 +133,58 @@ class RoomSessionState {
   /// Est-ce que je suis l'hôte (bouton suivre du header).
   final bool isFollowingHost;
 
+  /// Annonce épinglée en haut du chat.
+  final String announcement;
+
+  /// Mode micro : libre (vrai) ou sur invitation (faux).
+  final bool isMicModeFree;
+
+  /// Musique de fond en cours (`null` = silence).
+  final String? currentTrack;
+
+  /// Sac de la chance actif.
+  final LuckyBagState? luckyBag;
+
+  /// Bataille PK en cours.
+  final PkState? pk;
+
   /// Dernière entrée VIP (l'UI ne rejoue chaque id qu'une fois).
   final EntryEvent? entryEvent;
 
   /// Dernier cadeau envoyé.
   final GiftEvent? giftEvent;
 
-  /// Copie modifiée.
+  /// Copie modifiée. Les drapeaux `clear*` remettent les champs nuls.
   RoomSessionState copyWith({
+    Room? room,
     List<Seat>? seats,
     List<ChatMessage>? messages,
     int? onlineCount,
     bool? isMicOn,
     bool? isFollowingHost,
+    String? announcement,
+    bool? isMicModeFree,
+    String? currentTrack,
+    bool clearTrack = false,
+    LuckyBagState? luckyBag,
+    bool clearLuckyBag = false,
+    PkState? pk,
+    bool clearPk = false,
     EntryEvent? entryEvent,
     GiftEvent? giftEvent,
   }) {
     return RoomSessionState(
-      room: room,
+      room: room ?? this.room,
       seats: seats ?? this.seats,
       messages: messages ?? this.messages,
       onlineCount: onlineCount ?? this.onlineCount,
       isMicOn: isMicOn ?? this.isMicOn,
       isFollowingHost: isFollowingHost ?? this.isFollowingHost,
+      announcement: announcement ?? this.announcement,
+      isMicModeFree: isMicModeFree ?? this.isMicModeFree,
+      currentTrack: clearTrack ? null : (currentTrack ?? this.currentTrack),
+      luckyBag: clearLuckyBag ? null : (luckyBag ?? this.luckyBag),
+      pk: clearPk ? null : (pk ?? this.pk),
       entryEvent: entryEvent ?? this.entryEvent,
       giftEvent: giftEvent ?? this.giftEvent,
     );
@@ -127,6 +204,8 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
   Timer? _speakTimer;
   Timer? _chatTimer;
   Timer? _eventTimer;
+  Timer? _pkTimer;
+  Timer? _bagTimer;
   final _random = Random(7); // déterministe : démos reproductibles.
   var _messageId = 0;
   var _eventId = 0;
@@ -153,15 +232,21 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
   }
 
   /// Entre dans [room] : construit les sièges mock et lance la simulation.
-  void enter(Room room) {
+  ///
+  /// [asOwner] : vrai quand c'est **mon** salon (création) — je prends le
+  /// siège d'hôte.
+  void enter(Room room, {bool asOwner = false}) {
     _cancelTimers();
     final users = MockUsers.pick(room.name.hashCode.abs() % 10, 6);
+    final host = asOwner
+        ? const MiniUser(id: 'me', name: 'أنا', initials: 'أ')
+        : users[0];
 
     final seats = <Seat>[
       // Hôte (siège 0) — cadre du tier du salon.
       Seat(
         index: 0,
-        user: users[0],
+        user: host,
         frameTier:
             room.tier == RoomTier.none ? RoomTier.gold : room.tier,
         charmLevel: 28,
@@ -200,6 +285,7 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
       onlineCount: room.participantCount,
       isMicOn: false,
       isFollowingHost: false,
+      announcement: 'أهلاً وسهلاً في ${room.name} — احترم الجميع واستمتع 🌙',
     );
 
     // Qui parle : bascule aléatoire toutes les 1,2 s.
@@ -229,6 +315,8 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
     _speakTimer?.cancel();
     _chatTimer?.cancel();
     _eventTimer?.cancel();
+    _pkTimer?.cancel();
+    _bagTimer?.cancel();
   }
 
   void _toggleRandomSpeaker() {
@@ -359,6 +447,7 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
         giftQty: qty,
       ),
     );
+    final pk = state!.pk;
     state = state!.copyWith(
       giftEvent: GiftEvent(
         id: _eventId++,
@@ -366,6 +455,14 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
         qty: qty,
         priceCoins: priceCoins,
       ),
+      // En PK, chaque cadeau soutient notre salon.
+      pk: pk == null
+          ? null
+          : PkState(
+              myScore: pk.myScore + (priceCoins * qty) ~/ 10,
+              rivalScore: pk.rivalScore,
+              secondsLeft: pk.secondsLeft,
+            ),
     );
   }
 
@@ -422,6 +519,167 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
       (seat) => seat.user == null
           ? seat.copyWith(isLocked: !seat.isLocked)
           : seat,
+    );
+  }
+
+  /// Coupe le micro de tous les sièges occupés (sauf l'hôte).
+  void hostMuteAll() {
+    final s = state;
+    if (s == null) return;
+    state = s.copyWith(
+      seats: [
+        for (final seat in s.seats)
+          if (seat.index > 0 && seat.user != null)
+            seat.copyWith(isMuted: true, isSpeaking: false)
+          else
+            seat,
+      ],
+    );
+    _system('قام المضيف بكتم جميع المقاعد 🔇');
+  }
+
+  /// Bascule le mode micro : libre ⇆ sur invitation.
+  void hostToggleMicMode() {
+    final s = state;
+    if (s == null) return;
+    final free = !s.isMicModeFree;
+    state = s.copyWith(isMicModeFree: free);
+    _system(free ? 'المايك أصبح حراً للجميع 🎙️' : 'المايك أصبح بدعوة فقط ✋');
+  }
+
+  /// Met à jour les paramètres du salon (nom, annonce, bienvenue, verrou…).
+  void hostUpdateSettings({
+    String? name,
+    String? announcement,
+    bool? isLocked,
+    List<String>? tags,
+  }) {
+    final s = state;
+    if (s == null) return;
+    state = s.copyWith(
+      room: s.room.copyWith(
+        name: name ?? s.room.name,
+        isLocked: isLocked ?? s.room.isLocked,
+        tags: tags ?? s.room.tags,
+      ),
+      announcement: announcement,
+    );
+    _system('تم تحديث إعدادات الغرفة ⚙️');
+  }
+
+  /// Lance/change la musique de fond.
+  void setTrack(String track) {
+    final s = state;
+    if (s == null) return;
+    state = s.copyWith(currentTrack: track);
+    _system('المضيف شغّل « $track » 🎵');
+  }
+
+  /// Coupe la musique.
+  void stopMusic() {
+    final s = state;
+    if (s == null) return;
+    state = s.copyWith(clearTrack: true);
+  }
+
+  /// Largue un sac de la chance ([totalCoins] répartis sur [claims] parts).
+  void dropLuckyBag({required int totalCoins, required int claims}) {
+    final s = state;
+    if (s == null) return;
+    state = s.copyWith(
+      luckyBag: LuckyBagState(
+        fromName: 'أنا',
+        totalCoins: totalCoins,
+        remainingClaims: claims,
+        claimedByMe: false,
+      ),
+    );
+    _system('أنا أرسل حقيبة حظ بقيمة $totalCoins 🧧 — اضغطوا بسرعة!');
+    // Le sac expire après 45 s.
+    _bagTimer?.cancel();
+    _bagTimer = Timer(const Duration(seconds: 45), () {
+      final cur = state;
+      if (cur?.luckyBag != null) {
+        state = cur!.copyWith(clearLuckyBag: true);
+      }
+    });
+  }
+
+  /// Réclame ma part du sac. Renvoie le gain (0 si déjà pris/épuisé).
+  int claimLuckyBag() {
+    final s = state;
+    final bag = s?.luckyBag;
+    if (s == null || bag == null) return 0;
+    if (bag.claimedByMe || bag.remainingClaims <= 0) return 0;
+    final share = bag.totalCoins ~/ (bag.remainingClaims + 1);
+    final gain = share + _random.nextInt(share + 1);
+    final remaining = bag.remainingClaims - 1;
+    state = s.copyWith(
+      luckyBag: remaining <= 0
+          ? null
+          : LuckyBagState(
+              fromName: bag.fromName,
+              totalCoins: bag.totalCoins - gain,
+              remainingClaims: remaining,
+              claimedByMe: true,
+            ),
+      clearLuckyBag: remaining <= 0,
+    );
+    _system('ربحت $gain 🪙 من حقيبة ${bag.fromName} 🎉');
+    return gain;
+  }
+
+  /// Démarre une bataille PK de [durationSeconds].
+  void startPk({int durationSeconds = 180}) {
+    final s = state;
+    if (s == null) return;
+    state = s.copyWith(
+      pk: PkState(myScore: 0, rivalScore: 0, secondsLeft: durationSeconds),
+    );
+    _system('بدأت معركة PK ⚔️ — ادعموا غرفتكم بالهدايا!');
+    _pkTimer?.cancel();
+    _pkTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final cur = state;
+      final pk = cur?.pk;
+      if (cur == null || pk == null) return;
+      if (pk.secondsLeft <= 1) {
+        _pkTimer?.cancel();
+        final won = pk.myScore >= pk.rivalScore;
+        state = cur.copyWith(clearPk: true);
+        _system(
+          won ? 'فزنا بالـ PK! 🏆🎉' : 'خسرنا هذه الجولة 😤 — الثأر قريب',
+        );
+        return;
+      }
+      // L'adversaire marque aléatoirement.
+      final rivalGain =
+          _random.nextInt(10) > 6 ? _random.nextInt(60) : 0;
+      state = cur.copyWith(
+        pk: PkState(
+          myScore: pk.myScore,
+          rivalScore: pk.rivalScore + rivalGain,
+          secondsLeft: pk.secondsLeft - 1,
+        ),
+      );
+    });
+  }
+
+  /// Arrête la bataille PK.
+  void stopPk() {
+    final s = state;
+    if (s == null) return;
+    _pkTimer?.cancel();
+    state = s.copyWith(clearPk: true);
+  }
+
+  /// Message système utilitaire.
+  void _system(String text) {
+    _append(
+      ChatMessage(
+        id: _messageId++,
+        type: ChatMessageType.system,
+        text: text,
+      ),
     );
   }
 }

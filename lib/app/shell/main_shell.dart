@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:azure_chat/app/router.dart';
 import 'package:azure_chat/app/shell/ornate_bottom_nav.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/features/room/presentation/state/room_session_provider.dart';
+import 'package:azure_chat/features/room/presentation/widgets/create_room_sheet.dart';
 import 'package:azure_chat/features/room/presentation/widgets/room_pip_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,10 +75,8 @@ class MainShell extends ConsumerWidget {
             ],
             onTap: (index) {
               if (index == 2) {
-                // D4 : ouvrira « mon salon » / création de salon.
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.comingSoon)),
-                );
+                // Créer mon salon (je deviens hôte).
+                unawaited(showCreateRoomSheet(context));
                 return;
               }
               // Les branches du shell ignorent l'emplacement central.

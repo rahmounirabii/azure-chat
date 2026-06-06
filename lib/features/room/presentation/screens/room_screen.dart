@@ -8,8 +8,12 @@ import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
 import 'package:azure_chat/features/room/domain/seat.dart';
 import 'package:azure_chat/features/room/presentation/state/room_session_provider.dart';
+import 'package:azure_chat/features/room/presentation/widgets/games_sheet.dart';
 import 'package:azure_chat/features/room/presentation/widgets/gift_drawer.dart';
+import 'package:azure_chat/features/room/presentation/widgets/host_panel.dart';
+import 'package:azure_chat/features/room/presentation/widgets/pk_battle_bar.dart';
 import 'package:azure_chat/features/room/presentation/widgets/room_action_bar.dart';
+import 'package:azure_chat/features/room/presentation/widgets/room_banners.dart';
 import 'package:azure_chat/features/room/presentation/widgets/room_chat.dart';
 import 'package:azure_chat/features/room/presentation/widgets/room_overlays.dart';
 import 'package:azure_chat/features/room/presentation/widgets/seat_grid.dart';
@@ -226,6 +230,13 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                           onPressed: notifier.toggleFollowHost,
                         ),
                         const SizedBox(width: AppSpacing.xs),
+                        // Panneau hôte 🔒 (menu ⋯).
+                        AzIconButton(
+                          icon: Icons.more_horiz,
+                          onPressed: () =>
+                              unawaited(showHostPanel(context)),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
                         // Quitter pour de bon.
                         AzIconButton(
                           icon: Icons.logout,
@@ -255,7 +266,13 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  const Divider(height: 1),
+
+                  // ─── PK / musique / annonce ───
+                  if (session.pk != null) PkBattleBar(pk: session.pk!),
+                  if (session.currentTrack != null)
+                    NowPlayingChip(track: session.currentTrack!),
+                  const Divider(height: AppSpacing.sm),
+                  AnnouncementBanner(text: session.announcement),
 
                   // ─── Chat ───
                   Expanded(child: RoomChatList(messages: session.messages)),
@@ -267,13 +284,24 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                     onSendMessage: notifier.sendMessage,
                     onGift: () => unawaited(_openGiftDrawer()),
                     onEmoji: _showEmojiBar,
-                    onGames: () =>
-                        ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.comingSoon)),
-                    ),
+                    onGames: () => unawaited(showGamesSheet(context)),
                   ),
                 ],
               ),
+
+              // ─── Sac de la chance flottant 🧧 ───
+              if (session.luckyBag != null)
+                LuckyBagFloat(
+                  remainingClaims: session.luckyBag!.remainingClaims,
+                  onClaim: () {
+                    final gain = notifier.claimLuckyBag();
+                    if (gain > 0) {
+                      ref
+                          .read(coinsBalanceProvider.notifier)
+                          .add(gain);
+                    }
+                  },
+                ),
 
               // ─── Overlays 🎞️ ───
               for (final (id, emoji) in _reactions)

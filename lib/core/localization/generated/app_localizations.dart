@@ -787,6 +787,246 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مضيف'**
   String get hostBadge;
+
+  /// No description provided for @hostPanelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الغرفة'**
+  String get hostPanelTitle;
+
+  /// No description provided for @roomSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات الغرفة'**
+  String get roomSettings;
+
+  /// No description provided for @announcement.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلان'**
+  String get announcement;
+
+  /// No description provided for @music.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموسيقى'**
+  String get music;
+
+  /// No description provided for @luckyBag.
+  ///
+  /// In ar, this message translates to:
+  /// **'حقيبة الحظ'**
+  String get luckyBag;
+
+  /// No description provided for @muteAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتم الجميع'**
+  String get muteAll;
+
+  /// No description provided for @micModeFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'مايك حر'**
+  String get micModeFree;
+
+  /// No description provided for @micModeInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'مايك بدعوة'**
+  String get micModeInvite;
+
+  /// No description provided for @pkStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدء PK'**
+  String get pkStart;
+
+  /// No description provided for @pkStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف PK'**
+  String get pkStop;
+
+  /// No description provided for @roomNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الغرفة'**
+  String get roomNameLabel;
+
+  /// No description provided for @roomNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الغرفة مطلوب'**
+  String get roomNameRequired;
+
+  /// No description provided for @welcomeMessageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة الترحيب'**
+  String get welcomeMessageLabel;
+
+  /// No description provided for @announcementLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص الإعلان'**
+  String get announcementLabel;
+
+  /// No description provided for @lockRoomLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفة مقفلة'**
+  String get lockRoomLabel;
+
+  /// No description provided for @tagsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوسوم'**
+  String get tagsLabel;
+
+  /// No description provided for @save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
+
+  /// No description provided for @stopMusic.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الموسيقى'**
+  String get stopMusic;
+
+  /// No description provided for @nowPlaying.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُشغَّل الآن'**
+  String get nowPlaying;
+
+  /// No description provided for @luckyBagAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة الحقيبة'**
+  String get luckyBagAmount;
+
+  /// No description provided for @luckyBagClaims.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الحصص'**
+  String get luckyBagClaims;
+
+  /// No description provided for @dropBag.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الحقيبة'**
+  String get dropBag;
+
+  /// No description provided for @claimBag.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لتحصل على نصيبك!'**
+  String get claimBag;
+
+  /// No description provided for @pkOurRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفتنا'**
+  String get pkOurRoom;
+
+  /// No description provided for @pkRivalRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم'**
+  String get pkRivalRoom;
+
+  /// No description provided for @gamesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألعاب'**
+  String get gamesTitle;
+
+  /// No description provided for @gameLudo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لودو'**
+  String get gameLudo;
+
+  /// No description provided for @gameUno.
+  ///
+  /// In ar, this message translates to:
+  /// **'أونو'**
+  String get gameUno;
+
+  /// No description provided for @gameSdkNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكامل عبر SDK — هذه معاينة الواجهة فقط'**
+  String get gameSdkNote;
+
+  /// No description provided for @gameLaunch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ اللعبة'**
+  String get gameLaunch;
+
+  /// No description provided for @createRoomTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ غرفتك'**
+  String get createRoomTitle;
+
+  /// No description provided for @createRoomSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كن مضيفاً وادعُ أصدقاءك'**
+  String get createRoomSubtitle;
+
+  /// No description provided for @createRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الغرفة'**
+  String get createRoom;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفئة'**
+  String get categoryLabel;
+
+  /// No description provided for @categoryFriends.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصدقاء'**
+  String get categoryFriends;
+
+  /// No description provided for @categoryParty.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفلة'**
+  String get categoryParty;
+
+  /// No description provided for @categoryMusic.
+  ///
+  /// In ar, this message translates to:
+  /// **'موسيقى'**
+  String get categoryMusic;
+
+  /// No description provided for @categoryGames.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألعاب'**
+  String get categoryGames;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get passwordLabel;
 }
 
 class _AppLocalizationsDelegate

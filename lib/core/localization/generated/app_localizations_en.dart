@@ -371,4 +371,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hostBadge => 'Host';
+
+  @override
+  String get hostPanelTitle => 'Room management';
+
+  @override
+  String get roomSettings => 'Room settings';
+
+  @override
+  String get announcement => 'Announcement';
+
+  @override
+  String get music => 'Music';
+
+  @override
+  String get luckyBag => 'Lucky bag';
+
+  @override
+  String get muteAll => 'Mute all';
+
+  @override
+  String get micModeFree => 'Open mic';
+
+  @override
+  String get micModeInvite => 'Invite only';
+
+  @override
+  String get pkStart => 'Start PK';
+
+  @override
+  String get pkStop => 'Stop PK';
+
+  @override
+  String get roomNameLabel => 'Room name';
+
+  @override
+  String get roomNameRequired => 'Room name is required';
+
+  @override
+  String get welcomeMessageLabel => 'Welcome message';
+
+  @override
+  String get announcementLabel => 'Announcement text';
+
+  @override
+  String get lockRoomLabel => 'Locked room';
+
+  @override
+  String get tagsLabel => 'Tags';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get stopMusic => 'Stop music';
+
+  @override
+  String get nowPlaying => 'Now playing';
+
+  @override
+  String get luckyBagAmount => 'Bag amount';
+
+  @override
+  String get luckyBagClaims => 'Number of shares';
+
+  @override
+  String get dropBag => 'Drop the bag';
+
+  @override
+  String get claimBag => 'Tap to claim your share!';
+
+  @override
+  String get pkOurRoom => 'Our room';
+
+  @override
+  String get pkRivalRoom => 'Rival';
+
+  @override
+  String get gamesTitle => 'Games';
+
+  @override
+  String get gameLudo => 'Ludo';
+
+  @override
+  String get gameUno => 'Uno';
+
+  @override
+  String get gameSdkNote => 'SDK integration — UI preview only';
+
+  @override
+  String get gameLaunch => 'Launch game';
+
+  @override
+  String get createRoomTitle => 'Create your room';
+
+  @override
+  String get createRoomSubtitle => 'Become a host and invite your friends';
+
+  @override
+  String get createRoom => 'Create room';
+
+  @override
+  String get categoryLabel => 'Category';
+
+  @override
+  String get categoryFriends => 'Friends';
+
+  @override
+  String get categoryParty => 'Party';
+
+  @override
+  String get categoryMusic => 'Music';
+
+  @override
+  String get categoryGames => 'Games';
+
+  @override
+  String get passwordLabel => 'Password';
 }

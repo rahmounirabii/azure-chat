@@ -70,6 +70,78 @@ void main() {
       expect(state.giftEvent!.priceCoins, 1000);
     });
 
+    test('mute all + paramètres + annonce', () {
+      final notifier = container.read(roomSessionProvider.notifier)
+        ..enter(MockRooms.all.first);
+
+      notifier.hostMuteAll();
+      var state = container.read(roomSessionProvider)!;
+      expect(
+        state.seats.where((s) => s.index > 0 && s.user != null).every(
+              (s) => s.isMuted,
+            ),
+        isTrue,
+      );
+
+      notifier.hostUpdateSettings(
+        name: 'غرفتي الجديدة',
+        announcement: 'أهلاً بالجميع',
+        isLocked: true,
+      );
+      state = container.read(roomSessionProvider)!;
+      expect(state.room.name, 'غرفتي الجديدة');
+      expect(state.announcement, 'أهلاً بالجميع');
+      expect(state.room.isLocked, isTrue);
+    });
+
+    test('lucky bag : largage, réclamation unique, épuisement', () {
+      final notifier = container.read(roomSessionProvider.notifier)
+        ..enter(MockRooms.all.first)
+        ..dropLuckyBag(totalCoins: 1000, claims: 2);
+
+      expect(container.read(roomSessionProvider)!.luckyBag, isNotNull);
+
+      final gain = notifier.claimLuckyBag();
+      expect(gain, greaterThan(0));
+      final bag = container.read(roomSessionProvider)!.luckyBag!;
+      expect(bag.claimedByMe, isTrue);
+      expect(bag.remainingClaims, 1);
+
+      // Une seule réclamation par personne.
+      expect(notifier.claimLuckyBag(), 0);
+    });
+
+    test('PK : démarrage, les cadeaux marquent, arrêt', () {
+      final notifier = container.read(roomSessionProvider.notifier)
+        ..enter(MockRooms.all.first)
+        ..startPk();
+
+      expect(container.read(roomSessionProvider)!.pk, isNotNull);
+
+      notifier.sendGift(
+        emoji: '👑',
+        giftName: 'تاج',
+        qty: 10,
+        priceCoins: 1000,
+        recipientName: 'المضيف',
+      );
+      expect(
+        container.read(roomSessionProvider)!.pk!.myScore,
+        1000, // (1000 × 10) ÷ 10
+      );
+
+      notifier.stopPk();
+      expect(container.read(roomSessionProvider)!.pk, isNull);
+    });
+
+    test("enter asOwner : je prends le siège d'hôte", () {
+      container
+          .read(roomSessionProvider.notifier)
+          .enter(MockRooms.all.first, asOwner: true);
+      final host = container.read(roomSessionProvider)!.seats.first;
+      expect(host.user!.id, 'me');
+    });
+
     test('leave remet la session à null (PiP masqué)', () {
       final notifier = container.read(roomSessionProvider.notifier)
         ..enter(MockRooms.all.first)

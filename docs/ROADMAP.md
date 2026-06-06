@@ -48,8 +48,14 @@
       siège, **lucky + probabilités affichées**, solde + recharge mock, solde
       insuffisant) + **GiftAnimationOverlay proportionné à la valeur** (pop /
       moyen / spectaculaire avec halo + secousse)
-- [ ] D4 (suite 2.4) : gestion salon hôte (panneau), annonce, musique, lucky bag,
-      PK, créer/éditer salon, mini-jeu (écran d'intégration maquette)
+- [x] D4 (2.4) : **panneau hôte** ⋯ (réglages, annonce, musique, lucky bag,
+      mute all, mode micro libre/invitation, PK), **annonce épinglée** 📌
+      repliable, **musique de fond** (pistes mock + pastille « يُشغَّل الآن »),
+      **lucky bag** 🧧 (largage paramétré + sac flottant pulsant + réclamation
+      → coins), **PK battle** ⚔️ (barre or/cyan animée + minuteur + les cadeaux
+      marquent + fin avec verdict), **créer un salon** (bouton central nav →
+      formulaire → tu es hôte), **mini-jeu** (sélecteur Ludo/Uno + overlay
+      d'intégration SDK)
 - [ ] D5 Économie : Portefeuille (Coins/Diamants), Recharge, **Boutique** (frames,
       effets, véhicules, bulles, thèmes, ID spéciaux, plaques), Mon sac
 - [ ] D6 Profil (mien + autre), Édition, **Centre niveaux** (richesse/charme), **VIP**,
@@ -119,8 +125,14 @@
   toucher l'UI), GiftDrawer complet, animations cadeau/entrée VIP/réactions,
   PiP fonctionnel. 16 tests verts, lint zéro, parcours complet vérifié sur device
   (overflow clavier détecté et corrigé). En maquette tu as le **rôle hôte**.
-- Prochaine étape (2.4) : compléments D4 (panneau hôte, annonce, créer/éditer
-  salon, mini-jeu) ou D5 Économie (portefeuille, recharge, boutique).
+- **06/06/2026 — Phase 2.3 + composer flottant validés.**
+- **06/06/2026 — Phase 2.4 codée (D4 complet), en attente de validation.**
+  Panneau hôte, annonce, musique, lucky bag, PK, création de salon, mini-jeu
+  SDK. 20 tests verts, lint zéro, vérifié sur device (panneau, sac 🧧 largué
+  et réclamé +112 🪙, PK lancé avec barre + minuteur).
+- Prochaine étape (2.5) : **D5 Économie** — portefeuille (Coins/Diamants),
+  recharge (packs), boutique (cadres, effets, véhicules, bulles, thèmes, ID,
+  plaques), mon sac.
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches

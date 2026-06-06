@@ -368,4 +368,124 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hostBadge => 'مضيف';
+
+  @override
+  String get hostPanelTitle => 'إدارة الغرفة';
+
+  @override
+  String get roomSettings => 'إعدادات الغرفة';
+
+  @override
+  String get announcement => 'الإعلان';
+
+  @override
+  String get music => 'الموسيقى';
+
+  @override
+  String get luckyBag => 'حقيبة الحظ';
+
+  @override
+  String get muteAll => 'كتم الجميع';
+
+  @override
+  String get micModeFree => 'مايك حر';
+
+  @override
+  String get micModeInvite => 'مايك بدعوة';
+
+  @override
+  String get pkStart => 'بدء PK';
+
+  @override
+  String get pkStop => 'إيقاف PK';
+
+  @override
+  String get roomNameLabel => 'اسم الغرفة';
+
+  @override
+  String get roomNameRequired => 'اسم الغرفة مطلوب';
+
+  @override
+  String get welcomeMessageLabel => 'رسالة الترحيب';
+
+  @override
+  String get announcementLabel => 'نص الإعلان';
+
+  @override
+  String get lockRoomLabel => 'غرفة مقفلة';
+
+  @override
+  String get tagsLabel => 'الوسوم';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get stopMusic => 'إيقاف الموسيقى';
+
+  @override
+  String get nowPlaying => 'يُشغَّل الآن';
+
+  @override
+  String get luckyBagAmount => 'قيمة الحقيبة';
+
+  @override
+  String get luckyBagClaims => 'عدد الحصص';
+
+  @override
+  String get dropBag => 'إرسال الحقيبة';
+
+  @override
+  String get claimBag => 'اضغط لتحصل على نصيبك!';
+
+  @override
+  String get pkOurRoom => 'غرفتنا';
+
+  @override
+  String get pkRivalRoom => 'الخصم';
+
+  @override
+  String get gamesTitle => 'الألعاب';
+
+  @override
+  String get gameLudo => 'لودو';
+
+  @override
+  String get gameUno => 'أونو';
+
+  @override
+  String get gameSdkNote => 'تكامل عبر SDK — هذه معاينة الواجهة فقط';
+
+  @override
+  String get gameLaunch => 'ابدأ اللعبة';
+
+  @override
+  String get createRoomTitle => 'أنشئ غرفتك';
+
+  @override
+  String get createRoomSubtitle => 'كن مضيفاً وادعُ أصدقاءك';
+
+  @override
+  String get createRoom => 'إنشاء الغرفة';
+
+  @override
+  String get categoryLabel => 'الفئة';
+
+  @override
+  String get categoryFriends => 'أصدقاء';
+
+  @override
+  String get categoryParty => 'حفلة';
+
+  @override
+  String get categoryMusic => 'موسيقى';
+
+  @override
+  String get categoryGames => 'ألعاب';
+
+  @override
+  String get passwordLabel => 'كلمة المرور';
 }
