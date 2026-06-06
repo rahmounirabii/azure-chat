@@ -522,6 +522,21 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
     );
   }
 
+  /// Monter sur scène 🎤 : je m'assois sur un siège vide non verrouillé.
+  void takeSeat(int index) {
+    final seat = _seatAt(index);
+    if (seat == null || seat.user != null || seat.isLocked) return;
+    _updateSeat(
+      index,
+      (s) => s.copyWith(
+        user: const MiniUser(id: 'me', name: 'أنا', initials: 'أ'),
+        charmLevel: 24,
+        isSpeaking: true,
+      ),
+    );
+    _system('أنا صعد إلى المسرح 🎤');
+  }
+
   /// Coupe le micro de tous les sièges occupés (sauf l'hôte).
   void hostMuteAll() {
     final s = state;

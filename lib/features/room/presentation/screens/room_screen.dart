@@ -6,6 +6,7 @@ import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
+import 'package:azure_chat/core/utils/feel.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
 import 'package:azure_chat/features/room/domain/seat.dart';
 import 'package:azure_chat/features/room/presentation/state/room_session_provider.dart';
@@ -95,9 +96,44 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
 
   Future<void> _onSeatTap(Seat seat) async {
     final notifier = ref.read(roomSessionProvider.notifier);
+    final l10n = AppLocalizations.of(context);
     if (seat.user == null) {
-      // Siège vide : l'hôte (toi, en maquette) le verrouille/déverrouille.
-      notifier.hostToggleLock(seat.index);
+      // Siège vide : monter sur scène 🎤 ou (hôte) verrouiller.
+      Feel.select();
+      final action = await showModalBottomSheet<String>(
+        context: context,
+        backgroundColor: AppColors.surfaceElevated,
+        builder: (context) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!seat.isLocked)
+                ListTile(
+                  leading: const Icon(Icons.mic, color: AppColors.gold400),
+                  title: Text(l10n.sitHere, style: AppTypography.body),
+                  onTap: () => Navigator.of(context).pop('sit'),
+                ),
+              ListTile(
+                leading: Icon(
+                  seat.isLocked ? Icons.lock_open : Icons.lock,
+                  color: AppColors.warning,
+                ),
+                title: Text(
+                  seat.isLocked ? l10n.hostUnlock : l10n.hostLock,
+                  style: AppTypography.body,
+                ),
+                onTap: () => Navigator.of(context).pop('lock'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (action == 'sit') {
+        Feel.success();
+        notifier.takeSeat(seat.index);
+      } else if (action == 'lock') {
+        notifier.hostToggleLock(seat.index);
+      }
       return;
     }
     final action = await showUserMiniCard(context, seat: seat);
@@ -169,6 +205,12 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
       })
       ..listen(roomSessionProvider.select((s) => s?.giftEvent), (_, event) {
         if (event != null && event.id != _gift?.id) {
+          // Le gros cadeau « claque » aussi dans la main 🎞️.
+          if (event.priceCoins >= 1000) {
+            Feel.heavy();
+          } else {
+            Feel.success();
+          }
           setState(() => _gift = event);
           _clearGiftLater(event);
         }

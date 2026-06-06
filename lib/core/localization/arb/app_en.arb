@@ -312,5 +312,6 @@
   "offlineBanner": "No internet connection 📡",
   "maintenanceTitle": "Scheduled maintenance",
   "maintenanceBody": "We'll be back soon with a better experience 🛠️",
-  "statesSection": "Global states"
+  "statesSection": "Global states",
+  "sitHere": "Sit here 🎤"
 }

@@ -6,6 +6,7 @@ import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
+import 'package:azure_chat/core/widgets/pressable_scale.dart';
 import 'package:azure_chat/core/widgets/state_views.dart';
 import 'package:azure_chat/features/home/domain/home_models.dart';
 import 'package:azure_chat/features/home/presentation/state/home_providers.dart';
@@ -254,9 +255,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   crossAxisSpacing: AppSpacing.md,
                 ),
                 itemCount: value.length,
-                itemBuilder: (context, i) => RoomGridCard(
-                  room: value[i],
-                  onTap: () => _enterRoom(context, l10n, value[i]),
+                itemBuilder: (context, i) => PressableScale(
+                  child: RoomGridCard(
+                    room: value[i],
+                    onTap: () => _enterRoom(context, l10n, value[i]),
+                  ),
                 ),
               ),
             )
@@ -267,9 +270,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 itemCount: value.length,
                 separatorBuilder: (_, _) =>
                     const SizedBox(height: AppSpacing.md),
-                itemBuilder: (context, i) => RoomListCard(
-                  room: value[i],
-                  onTap: () => _enterRoom(context, l10n, value[i]),
+                itemBuilder: (context, i) => PressableScale(
+                  child: RoomListCard(
+                    room: value[i],
+                    onTap: () => _enterRoom(context, l10n, value[i]),
+                  ),
                 ),
               ),
             ),

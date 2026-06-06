@@ -2,6 +2,7 @@ import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
+import 'package:azure_chat/core/utils/feel.dart';
 import 'package:flutter/material.dart';
 
 /// Élément de la barre de navigation ornée.
@@ -104,11 +105,24 @@ class _NavTab extends StatelessWidget {
     final color = isActive ? accent : AppColors.textMedium;
 
     return InkWell(
-      onTap: onTap,
+      onTap: () {
+        Feel.select();
+        onTap();
+      },
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(isActive ? item.activeIcon : item.icon, size: 24, color: color),
+          // L'icône active « pope » légèrement 🎞️.
+          AnimatedScale(
+            scale: isActive ? 1.12 : 1,
+            duration: AppMotion.micro,
+            curve: AppMotion.playful,
+            child: Icon(
+              isActive ? item.activeIcon : item.icon,
+              size: 24,
+              color: color,
+            ),
+          ),
           const SizedBox(height: 2),
           Text(
             item.label,

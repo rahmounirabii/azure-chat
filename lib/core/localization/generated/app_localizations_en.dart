@@ -986,4 +986,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statesSection => 'Global states';
+
+  @override
+  String get sitHere => 'Sit here 🎤';
 }

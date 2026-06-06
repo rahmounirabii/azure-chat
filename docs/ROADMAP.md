@@ -109,11 +109,20 @@
       vide/erreur déjà sur chaque écran
 
 ## Phase 3 — Polish & feel
-- [ ] Micro-interactions (montée sur scène, envoi de cadeau qui « claque », level-up)
-- [ ] Onde sonore réactive (mock animé)
-- [ ] Transitions RTL cohérentes, haptique, sons d'interface
-- [ ] Golden tests sur composants clés
-- [ ] **Revue complète à l'œil sur device réel** (toi)
+- [x] Micro-interactions : **montée sur scène** 🎤 (siège vide → feuille
+      « اجلس هنا » → assise avec pop élastique + message système), gros cadeau
+      qui « claque » aussi **dans la main** (haptique lourde ≥1000 🪙),
+      press-scale sur les cartes de salon, icône de nav active qui pope,
+      level-up/VIP/check-in/roue déjà célébrés (Phase 2)
+- [x] Onde sonore réactive (mock animé — depuis 2.3)
+- [x] Haptique + son généralisés : utilitaire `Feel` (tap/select/success/
+      heavy) branché sur AzButton/AzIconButton, nav, sièges, likes, cadeaux —
+      le sound design dédié (assets) viendra avec les assets finaux ;
+      transitions RTL : M3 FadeForwards nativement direction-aware ✓
+- [x] Golden test « planche des composants » (badges, cadres 4 tiers,
+      avatars, boutons) avec la vraie police Cairo chargée — toute dérive
+      visuelle involontaire casse le build
+- [ ] **Revue complète à l'œil sur device réel** (toi) ⬅️ EN ATTENTE
 
 > 🎉 Fin de Phase 3 = **maquette réelle complète et démontrable** de toute l'app.
 
@@ -190,9 +199,11 @@
 - **06/06/2026 — Phase 2.9 codée (D11 + D12) → 🎉 PHASE 2 COMPLÈTE, en
   attente de validation finale.** Tout le périmètre D1→D12 de UX_UI_SPEC
   est navigable en données fictives : ~45 écrans, 30 tests verts, lint zéro.
-- **Prochaine étape : Phase 3 — Polish & feel** (micro-interactions, golden
-  tests, haptique/sons, revue complète sur device) puis revue générale de la
-  maquette avec le client.
+- **06/06/2026 — Phase 2 validée intégralement.**
+- **06/06/2026 — Phase 3 codée (polish & feel), en attente de la REVUE
+  COMPLÈTE humaine sur device.** 31 tests verts (dont 1 golden), lint zéro.
+- Après validation : 🎉 **maquette complète et démontrable** — prête pour la
+  démo client, puis Phase 4 (câblage auth réelle).
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches

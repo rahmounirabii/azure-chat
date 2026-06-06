@@ -1,6 +1,7 @@
 import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
+import 'package:azure_chat/core/utils/feel.dart';
 import 'package:flutter/material.dart';
 
 /// Variantes du bouton de l'app.
@@ -146,7 +147,12 @@ class _AzButtonState extends State<AzButton> {
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            onTap: widget.onPressed,
+            onTap: widget.onPressed == null
+                ? null
+                : () {
+                    Feel.tap();
+                    widget.onPressed!();
+                  },
             borderRadius: radius,
             onHighlightChanged: (value) => setState(() => _pressed = value),
             child: Container(
@@ -199,7 +205,12 @@ class AzIconButton extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          onTap: onPressed,
+          onTap: onPressed == null
+              ? null
+              : () {
+                  Feel.tap();
+                  onPressed!();
+                },
           customBorder: const CircleBorder(),
           child: SizedBox(
             width: size,

@@ -7,6 +7,7 @@ import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
+import 'package:azure_chat/core/utils/feel.dart';
 import 'package:azure_chat/core/utils/format_compact.dart';
 import 'package:azure_chat/core/widgets/app_avatar.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
@@ -267,9 +268,12 @@ class MomentCard extends ConsumerWidget {
                     : AppColors.textMedium,
                 label: formatCompact(moment.likesCount),
                 animated: moment.likedByMe,
-                onTap: () => ref
-                    .read(momentsFeedProvider.notifier)
-                    .toggleLike(moment.id),
+                onTap: () {
+                  Feel.success();
+                  ref
+                      .read(momentsFeedProvider.notifier)
+                      .toggleLike(moment.id);
+                },
               ),
               const SizedBox(width: AppSpacing.lg),
               _ActionChip(

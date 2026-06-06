@@ -1975,6 +1975,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الحالات العامة'**
   String get statesSection;
+
+  /// No description provided for @sitHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجلس هنا 🎤'**
+  String get sitHere;
 }
 
 class _AppLocalizationsDelegate

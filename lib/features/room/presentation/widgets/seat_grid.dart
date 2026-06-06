@@ -106,12 +106,20 @@ class SeatWidget extends StatelessWidget {
         ),
       );
     } else {
+      // Pop élastique quand quelqu'un s'assoit 🎞️ (la clé change avec
+      // l'occupant, l'animation rejoue à chaque nouvelle assise).
       core = AppAvatar(
         initials: seat.user!.initials,
         imageUrl: seat.user!.avatarUrl,
         size: size,
         frameTier: _frameTierOf(seat.frameTier),
-      );
+      )
+          .animate(key: ValueKey('seat-${seat.index}-${seat.user!.id}'))
+          .scale(
+            begin: const Offset(0.5, 0.5),
+            duration: 450.ms,
+            curve: Curves.elasticOut,
+          );
       // Anneau d'onde animé quand le siège parle 🎞️.
       if (seat.isSpeaking && !seat.isMuted) {
         core = Stack(

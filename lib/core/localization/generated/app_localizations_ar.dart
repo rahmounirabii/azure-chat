@@ -980,4 +980,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statesSection => 'الحالات العامة';
+
+  @override
+  String get sitHere => 'اجلس هنا 🎤';
 }
