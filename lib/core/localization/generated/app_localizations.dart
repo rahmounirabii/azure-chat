@@ -104,11 +104,11 @@ abstract class AppLocalizations {
   /// **'أزور شات'**
   String get appTitle;
 
-  /// نص مؤقت يؤكد أن الإعداد (RTL، الوضع الداكن، الترجمة) يعمل
+  /// عنوان صفحة كتالوج نظام التصميم (أداة تطوير)
   ///
   /// In ar, this message translates to:
-  /// **'أزور شات — المرحلة ٠ : الإعداد جاهز'**
-  String get phase0Placeholder;
+  /// **'كتالوج التصميم'**
+  String get catalogTitle;
 }
 
 class _AppLocalizationsDelegate

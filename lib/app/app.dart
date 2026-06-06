@@ -1,6 +1,7 @@
 import 'package:azure_chat/app/router.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/theme/app_theme.dart';
+import 'package:azure_chat/core/theme/seasonal/seasonal_skin_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,10 @@ class AzureChatApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    // L'habillage saisonnier est injecté dans le thème : changer de skin
+    // (réglages / événement) re-thème toute l'app à chaud.
+    final skin = ref.watch(seasonalSkinProvider);
+    final theme = AppTheme.dark(skin: skin);
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -26,8 +31,8 @@ class AzureChatApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
 
       // Dark Mode opulent — pas de thème clair (identité de l'app).
-      theme: AppTheme.dark(),
-      darkTheme: AppTheme.dark(),
+      theme: theme,
+      darkTheme: theme,
       themeMode: ThemeMode.dark,
 
       // Arabe principal (RTL), anglais secondaire.

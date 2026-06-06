@@ -1,4 +1,4 @@
-import 'package:azure_chat/features/home/presentation/screens/setup_check_screen.dart';
+import 'package:azure_chat/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,8 +8,13 @@ import 'package:go_router/go_router.dart';
 /// à mesure des phases ; chaque feature déclare ses écrans, le routeur les
 /// assemble ici.
 abstract final class AppRoutes {
-  /// Écran de vérification du setup (placeholder de la Phase 0).
+  /// Accueil. En Phase 1 il pointe sur le catalogue du design system ;
+  /// la coquille réelle (OrnateBottomNav) le remplacera en Phase 2 et le
+  /// catalogue deviendra une route de dev dédiée.
   static const String home = '/';
+
+  /// Catalogue interne du design system (storybook de dev).
+  static const String catalog = '/dev/catalog';
 }
 
 /// Fournit le routeur global (go_router) de l'application.
@@ -19,7 +24,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: AppRoutes.home,
-        builder: (context, state) => const SetupCheckScreen(),
+        builder: (context, state) => const CatalogScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.catalog,
+        builder: (context, state) => const CatalogScreen(),
       ),
     ],
   );

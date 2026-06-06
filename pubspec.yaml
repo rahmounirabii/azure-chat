@@ -26,7 +26,6 @@ dependencies:
   flutter_svg: ^2.3.0
   freezed_annotation: ^3.1.0
   go_router: ^17.3.0
-  google_fonts: ^8.1.0
   intl: ^0.20.2
   json_annotation: ^4.12.0
   lottie: ^3.3.3
@@ -54,5 +53,18 @@ flutter:
   uses-material-design: true
   generate: true # génération des localisations (l10n.yaml)
 
-  # Les assets (polices bundlées, illustrations, Rive/Lottie) seront ajoutés
-  # en Phase 1 (design system).
+  # Police arabe principale, bundlée en assets (fiable hors-ligne, golden
+  # tests déterministes — plutôt que le téléchargement runtime de
+  # google_fonts). Licence : assets/fonts/OFL-Cairo.txt.
+  # Tajawal pourra être ajoutée après revue visuelle si besoin.
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-400.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-600.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-700.ttf
+          weight: 700
+        - asset: assets/fonts/Cairo-800.ttf
+          weight: 800

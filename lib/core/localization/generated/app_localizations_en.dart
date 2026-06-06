@@ -12,5 +12,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Azure Chat';
 
   @override
-  String get phase0Placeholder => 'Azure Chat — Phase 0: setup ready';
+  String get catalogTitle => 'Design Catalog';
 }

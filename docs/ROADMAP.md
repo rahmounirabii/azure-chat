@@ -12,11 +12,14 @@
 - [x] — point d'arrêt : valider la structure et la config avant de coder l'UI —
 
 ## Phase 1 — Design system (fondation visuelle)
-- [ ] Tokens (couleurs, typo Cairo/Tajawal, espacements, rayons, ombres/glow)
-- [ ] ThemeData + support thème saisonnier
-- [ ] **Page catalogue interne** (storybook) pour visualiser tous les composants
-- [ ] Composants de base : boutons, chips, badges (RankBadge, VipBadge), OrnateFrame
-- [ ] Validation visuelle par toi (à l'œil)
+- [x] Tokens (couleurs, typo Cairo bundlée, espacements, rayons, ombres/glow, motion)
+- [x] ThemeData + support thème saisonnier (ThemeExtension `SeasonalSkin`,
+      bascule à chaud royal-night ⇆ ramadan dans le catalogue)
+- [x] **Page catalogue interne** (storybook) pour visualiser tous les composants
+- [x] Composants de base : AzButton/AzIconButton, chips (monnaies, genre/âge,
+      drapeau), badges (RankBadge, VipBadge, Wealth/Charm), OrnateFrame (4 tiers),
+      AppAvatar (cadre + présence)
+- [ ] Validation visuelle par toi (à l'œil) ⬅️ EN ATTENTE
 
 ## Phase 2 — Maquette navigable (TOUS les écrans, données fictives)
 > Périmètre exhaustif = `UX_UI_SPEC.md` section D. Suivre l'ordre G. Rien d'omis.
@@ -87,12 +90,14 @@
 ---
 
 ### Où on en est (mis à jour chaque fin de session)
-- **06/06/2026 — Phase 0 terminée.** Projet Flutter créé (feature-first), lint strict
-  à zéro, localisation AR (template) + EN, Dark Mode forcé, smoke test RTL/dark vert,
-  **APK debug construit** (`build/app/outputs/flutter-apk/app-debug.apk`). Versions
-  consignées dans `STACK.md` §6 (+ incidents SDK locaux résolus, documentés là-bas).
+- **06/06/2026 — Phase 0 terminée et validée.**
+- **06/06/2026 — Phase 1 codée, en attente de validation visuelle.** Design system
+  complet : tokens (`core/theme/`), thème + skins saisonniers à chaud, 8 familles de
+  composants ornés (`core/widgets/`), **catalogue interne** monté comme écran
+  d'accueil temporaire. 7 tests verts, lint zéro, APK debug reconstruit. Police
+  Cairo bundlée en assets (4 graisses, licence OFL incluse) — google_fonts retiré.
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
-- **Prochaine action : validation visuelle humaine** (installer l'APK, vérifier fond
-  nuit + texte arabe RTL), puis **Phase 1 — design system** (tokens, ThemeData,
-  catalogue de composants).
+- **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches
+  éventuelles, puis **Phase 2 — maquette navigable** (coquille + OrnateBottomNav,
+  données fictives, écrans).

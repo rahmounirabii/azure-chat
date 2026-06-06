@@ -8,8 +8,8 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: AzureChatApp()));
     await tester.pumpAndSettle();
 
-    // Le texte arabe du placeholder Phase 0 est affiché.
-    expect(find.textContaining('أزور شات'), findsOneWidget);
+    // L'écran d'accueil (catalogue en Phase 1) affiche son titre arabe.
+    expect(find.text('كتالوج التصميم'), findsOneWidget);
 
     // La locale active rend l'app en RTL.
     final context = tester.element(find.byType(Scaffold));

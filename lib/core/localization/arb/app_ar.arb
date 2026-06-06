@@ -4,8 +4,8 @@
   "@appTitle": {
     "description": "اسم التطبيق"
   },
-  "phase0Placeholder": "أزور شات — المرحلة ٠ : الإعداد جاهز",
-  "@phase0Placeholder": {
-    "description": "نص مؤقت يؤكد أن الإعداد (RTL، الوضع الداكن، الترجمة) يعمل"
+  "catalogTitle": "كتالوج التصميم",
+  "@catalogTitle": {
+    "description": "عنوان صفحة كتالوج نظام التصميم (أداة تطوير)"
   }
 }

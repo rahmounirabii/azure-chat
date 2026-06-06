@@ -12,5 +12,5 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'أزور شات';
 
   @override
-  String get phase0Placeholder => 'أزور شات — المرحلة ٠ : الإعداد جاهز';
+  String get catalogTitle => 'كتالوج التصميم';
 }
