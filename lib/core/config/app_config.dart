@@ -30,7 +30,9 @@ abstract final class AppConfig {
   static bool get entraConfigured =>
       entraTenant.isNotEmpty && entraClientId.isNotEmpty;
 
-  /// Émetteur OIDC du tenant.
-  static String get entraIssuer =>
-      'https://$entraTenant.ciamlogin.com/$entraTenant.onmicrosoft.com/v2.0';
+  /// URL de découverte OIDC du tenant (préférée à `issuer` : l'issuer
+  /// renvoyé par Entra est au format tenant-ID, pas sous-domaine).
+  static String get entraDiscoveryUrl =>
+      'https://$entraTenant.ciamlogin.com/$entraTenant.onmicrosoft.com/'
+      'v2.0/.well-known/openid-configuration';
 }

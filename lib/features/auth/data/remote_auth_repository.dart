@@ -35,7 +35,7 @@ class RemoteAuthRepository implements AuthRepository {
       AuthorizationTokenRequest(
         AppConfig.entraClientId,
         AppConfig.authRedirectUri,
-        issuer: AppConfig.entraIssuer,
+        discoveryUrl: AppConfig.entraDiscoveryUrl,
         scopes: const ['openid', 'profile', 'offline_access'],
         additionalParameters: {'domain_hint': ?domainHint},
       ),

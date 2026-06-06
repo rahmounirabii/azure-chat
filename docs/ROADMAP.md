@@ -134,11 +134,15 @@
       accueil direct), déconnexion/suppression effacent la session, config
       par `--dart-define` (zéro secret), bascule DI Mock⇄Réel automatique,
       schéma de redirection Android déclaré
-- [ ] Côté client ⬅️ **prérequis externes** (voir `docs/AUTH_SETUP.md`) :
-      tenant Entra External ID + app registration (→ ENTRA_TENANT,
-      ENTRA_CLIENT_ID), fédérations Google/Facebook (consoles fournisseurs)
-      et Apple (compte développeur payant), API Native Authentication pour
-      l'OTP téléphone in-app
+- [x] Côté Azure (06/06/2026, via Azure CLI) : tenant External ID
+      `azurechatdev` + app registration + user flow e-mail + consentement
+      admin — **flux réel vérifié sur device** (page « Sign in to access
+      Azure Chat » ouverte depuis l'app). Valeurs dans `docs/AUTH_SETUP.md`.
+- [ ] Restent (consoles externes) : fédérations Google (console GCP),
+      Facebook (Meta dev), Apple (compte développeur payant) ; API Native
+      Authentication pour l'OTP téléphone in-app ; test complet
+      inscription e-mail → retour app → session (à faire à la main sur le
+      device)
 
 ## Phase 5 — Salons audio réels
 - [ ] Intégration SDK (ZEGOCLOUD/Agora), tokens RTC côté serveur, sièges/mute/kick

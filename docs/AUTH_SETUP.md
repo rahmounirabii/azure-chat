@@ -1,5 +1,27 @@
 # Activation de l'authentification réelle (Entra External ID)
 
+> ## ✅ Ressources DÉJÀ créées (06/06/2026, via Azure CLI)
+>
+> | Ressource | Valeur |
+> |---|---|
+> | Abonnement | `88bce012-fdea-4c19-b4e8-53d53171904f` (rabii.dev.consult@gmail.com) |
+> | Groupe de ressources | `rg-azurechat` (westeurope) |
+> | Tenant External ID | `azurechatdev.onmicrosoft.com` — ID `ff2304d4-df7d-431c-8da8-5989410df002` |
+> | App registration | **Azure Chat Mobile** — client ID `d6a67d83-6dd2-4c6c-b362-49921e3a0de1` |
+> | Redirect URI | `com.azurechat.azurechat://oauth/redirect` |
+> | User flow | « AzureChat - SignUpSignIn » (e-mail + mot de passe), app associée, consentement admin accordé |
+>
+> **Lancer en mode réel :**
+> ```bash
+> flutter run \
+>   --dart-define=ENTRA_TENANT=azurechatdev \
+>   --dart-define=ENTRA_CLIENT_ID=d6a67d83-6dd2-4c6c-b362-49921e3a0de1
+> ```
+> Vérifié sur device : la page hébergée « Sign in to access Azure Chat »
+> s'ouvre depuis l'app. **Restent à configurer** (consoles externes) :
+> fédérations Google/Facebook/Apple et l'API Native Authentication pour
+> l'OTP téléphone in-app — voir ci-dessous.
+
 L'app est **déjà câblée** côté Flutter (Phase 4) : OIDC code + PKCE via
 `flutter_appauth`, session persistée en Keystore/Keychain, bascule
 automatique Mock ⇄ Réel par la DI. Il ne manque que les **ressources Azure**
