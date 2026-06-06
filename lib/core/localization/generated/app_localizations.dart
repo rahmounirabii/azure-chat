@@ -380,11 +380,23 @@ abstract class AppLocalizations {
   /// **'المتابعة عبر Apple'**
   String get loginWithApple;
 
+  /// No description provided for @loginWithFacebook.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة عبر Facebook'**
+  String get loginWithFacebook;
+
   /// No description provided for @loginAsGuest.
   ///
   /// In ar, this message translates to:
   /// **'الدخول كزائر'**
   String get loginAsGuest;
+
+  /// No description provided for @orContinueWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو المتابعة عبر'**
+  String get orContinueWith;
 
   /// No description provided for @loginTerms.
   ///

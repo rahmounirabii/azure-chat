@@ -30,6 +30,10 @@ class MockAuthRepository implements AuthRepository {
       Future<void>.delayed(const Duration(milliseconds: 600));
 
   @override
+  Future<void> signInWithFacebook() =>
+      Future<void>.delayed(const Duration(milliseconds: 600));
+
+  @override
   Future<void> signInAsGuest() =>
       Future<void>.delayed(const Duration(milliseconds: 300));
 }

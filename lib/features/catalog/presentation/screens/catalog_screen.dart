@@ -12,6 +12,7 @@ import 'package:azure_chat/core/widgets/level_badges.dart';
 import 'package:azure_chat/core/widgets/ornate_frame.dart';
 import 'package:azure_chat/core/widgets/rank_badge.dart';
 import 'package:azure_chat/core/widgets/vip_badge.dart';
+import 'package:azure_chat/features/auth/presentation/widgets/social_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -76,6 +77,8 @@ class CatalogScreen extends ConsumerWidget {
                     _TypographySection(),
                     _SectionTitle('الأزرار'),
                     _ButtonsSection(),
+                    _SectionTitle('أزرار التواصل'),
+                    _SocialButtonsSection(),
                     _SectionTitle('الشارات'),
                     _BadgesSection(),
                     _SectionTitle('العملات'),
@@ -278,6 +281,36 @@ class _ButtonsSection extends StatelessWidget {
         AzIconButton(
           icon: Icons.favorite,
           color: AppColors.cpMagenta,
+          onPressed: noop,
+        ),
+      ],
+    );
+  }
+}
+
+/// Pastilles de connexion sociale (couleurs officielles des marques).
+class _SocialButtonsSection extends StatelessWidget {
+  const _SocialButtonsSection();
+
+  @override
+  Widget build(BuildContext context) {
+    void noop() {}
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SocialCircleButton(
+          provider: SocialProvider.google,
+          onPressed: noop,
+        ),
+        const SizedBox(width: AppSpacing.xl),
+        SocialCircleButton(
+          provider: SocialProvider.facebook,
+          onPressed: noop,
+        ),
+        const SizedBox(width: AppSpacing.xl),
+        SocialCircleButton(
+          provider: SocialProvider.apple,
           onPressed: noop,
         ),
       ],

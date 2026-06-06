@@ -154,7 +154,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginWithApple => 'المتابعة عبر Apple';
 
   @override
+  String get loginWithFacebook => 'المتابعة عبر Facebook';
+
+  @override
   String get loginAsGuest => 'الدخول كزائر';
+
+  @override
+  String get orContinueWith => 'أو المتابعة عبر';
 
   @override
   String get loginTerms =>

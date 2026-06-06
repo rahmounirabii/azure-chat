@@ -15,6 +15,10 @@ abstract interface class AuthRepository {
   /// Connexion Apple (mock : réussit toujours).
   Future<void> signInWithApple();
 
+  /// Connexion Facebook (mock : réussit toujours) — ajout demandé par le
+  /// client en complément du cahier des charges initial.
+  Future<void> signInWithFacebook();
+
   /// Connexion invité (sans compte).
   Future<void> signInAsGuest();
 }

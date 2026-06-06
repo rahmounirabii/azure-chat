@@ -8,6 +8,7 @@ import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
+import 'package:azure_chat/features/auth/presentation/widgets/social_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -86,33 +87,50 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 if (_busy)
                   const Center(child: CircularProgressIndicator())
                 else ...[
+                  // Action principale : téléphone (OTP), en or premium.
                   AzButton(
                     label: l10n.loginWithPhone,
                     icon: Icons.phone_iphone,
                     expand: true,
                     onPressed: () => context.go(AppRoutes.authPhone),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  AzButton(
-                    label: l10n.loginWithGoogle,
-                    icon: Icons.g_mobiledata,
-                    variant: AzButtonVariant.secondary,
-                    expand: true,
-                    onPressed: () => unawaited(
-                      _run(auth.signInWithGoogle, AppRoutes.authProfile),
-                    ),
+                  const SizedBox(height: AppSpacing.xl),
+                  // Fournisseurs sociaux : pastilles aux couleurs des
+                  // marques (reconnaissance immédiate, standard du genre).
+                  OrDivider(label: l10n.orContinueWith),
+                  const SizedBox(height: AppSpacing.lg),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SocialCircleButton(
+                        provider: SocialProvider.google,
+                        semanticLabel: l10n.loginWithGoogle,
+                        onPressed: () => unawaited(
+                          _run(auth.signInWithGoogle, AppRoutes.authProfile),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xl),
+                      SocialCircleButton(
+                        provider: SocialProvider.facebook,
+                        semanticLabel: l10n.loginWithFacebook,
+                        onPressed: () => unawaited(
+                          _run(
+                            auth.signInWithFacebook,
+                            AppRoutes.authProfile,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xl),
+                      SocialCircleButton(
+                        provider: SocialProvider.apple,
+                        semanticLabel: l10n.loginWithApple,
+                        onPressed: () => unawaited(
+                          _run(auth.signInWithApple, AppRoutes.authProfile),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  AzButton(
-                    label: l10n.loginWithApple,
-                    icon: Icons.apple,
-                    variant: AzButtonVariant.secondary,
-                    expand: true,
-                    onPressed: () => unawaited(
-                      _run(auth.signInWithApple, AppRoutes.authProfile),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.lg),
                   AzButton(
                     label: l10n.loginAsGuest,
                     variant: AzButtonVariant.ghost,

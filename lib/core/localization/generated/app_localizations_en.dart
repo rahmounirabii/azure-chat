@@ -155,7 +155,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginWithApple => 'Continue with Apple';
 
   @override
+  String get loginWithFacebook => 'Continue with Facebook';
+
+  @override
   String get loginAsGuest => 'Continue as guest';
+
+  @override
+  String get orContinueWith => 'Or continue with';
 
   @override
   String get loginTerms =>
