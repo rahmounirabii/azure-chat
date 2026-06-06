@@ -54,6 +54,9 @@ class _DmScreenState extends ConsumerState<DmScreen> {
         ref.watch(dmProvider)[widget.conversation.id] ?? const [];
     final notifier = ref.read(dmProvider.notifier);
     final peer = widget.conversation.peer;
+    // Pastille vivante : présence temps réel > valeur de la conversation.
+    final isOnline = ref.watch(presenceProvider)[peer.id] ??
+        widget.conversation.isOnline;
 
     return Scaffold(
       appBar: AppBar(
@@ -65,7 +68,7 @@ class _DmScreenState extends ConsumerState<DmScreen> {
               imageUrl: peer.avatarUrl,
               size: 34,
               showOnlineDot: true,
-              isOnline: widget.conversation.isOnline,
+              isOnline: isOnline,
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(peer.name, style: AppTypography.title),

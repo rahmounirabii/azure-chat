@@ -20,6 +20,7 @@ export interface ConversationDto {
   peerName: string;
   lastMessage: string;
   updatedAt: string;
+  isOnline: boolean;
 }
 
 /** Corps d'envoi accepté. */
@@ -114,8 +115,50 @@ export class ChatService implements OnModuleInit {
         );
         CREATE INDEX ix_dm_recipient ON dbo.dm_messages (recipient_id, id);
         CREATE INDEX ix_dm_sender ON dbo.dm_messages (sender_id, id);
-      END
+      END;
+      IF OBJECT_ID('dbo.presence') IS NULL
+        CREATE TABLE dbo.presence (
+          user_id NVARCHAR(64) PRIMARY KEY,
+          connections INT NOT NULL DEFAULT 0,
+          last_seen DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+        );
     `);
+  }
+
+  /**
+   * Présence (8.2b) : Web PubSub notifie chaque connexion/déconnexion via
+   * le webhook d'événements système ; on compte les connexions par
+   * utilisateur (multi-appareils) et on **diffuse** le changement à tous
+   * les clients connectés.
+   */
+  async handleConnection(userId: string, connected: boolean): Promise<void> {
+    await this.pool!.request()
+      .input('u', sql.NVarChar, userId)
+      .input('d', sql.Int, connected ? 1 : -1).query(`
+        MERGE dbo.presence AS t
+        USING (SELECT @u AS user_id) AS s ON t.user_id = s.user_id
+        WHEN MATCHED THEN UPDATE SET
+          connections = IIF(t.connections + @d < 0, 0, t.connections + @d),
+          last_seen = SYSUTCDATETIME()
+        WHEN NOT MATCHED THEN
+          INSERT (user_id, connections) VALUES (@u, IIF(@d > 0, 1, 0));`);
+    const online = await this.isOnline(userId);
+    try {
+      await this.pubsub?.sendToAll({ type: 'presence', userId, online });
+    } catch (error) {
+      this.logger.warn(`presence broadcast : ${String(error)}`);
+    }
+  }
+
+  /** En ligne = au moins une connexion (les bots de démo le sont toujours). */
+  async isOnline(userId: string): Promise<boolean> {
+    if (BOTS[userId]) return true;
+    const result = await this.pool!.request()
+      .input('u', sql.NVarChar, userId)
+      .query(
+        `SELECT connections FROM dbo.presence WHERE user_id = @u`,
+      );
+    return ((result.recordset[0]?.connections as number) ?? 0) > 0;
   }
 
   /** URL WebSocket signée pour l'utilisateur (validité 2 h). */
@@ -156,12 +199,21 @@ export class ChatService implements OnModuleInit {
         FROM mine m
         JOIN latest l ON m.id = l.last_id
         ORDER BY m.id DESC`);
+    // Présence du moment pour tous les interlocuteurs (une requête).
+    const online = await this.pool!.request().query(
+      `SELECT user_id FROM dbo.presence WHERE connections > 0`,
+    );
+    const onlineIds = new Set(
+      online.recordset.map((row) => row.user_id as string),
+    );
     return result.recordset.map((row) => ({
       peerId: row.peerId as string,
       peerName:
         (row.peerName as string | null) ?? BOTS[row.peerId] ?? 'مستخدم',
       lastMessage: this.preview(row.type as string, row.text as string),
       updatedAt: (row.updatedAt as Date).toISOString(),
+      isOnline:
+        Boolean(BOTS[row.peerId]) || onlineIds.has(row.peerId as string),
     }));
   }
 
@@ -262,6 +314,7 @@ export class ChatService implements OnModuleInit {
     if (!this.pubsub) return;
     try {
       await this.pubsub.sendToUser(toUserId, {
+        type: 'dm',
         peerId,
         message: this.toDto(message, toUserId),
       });

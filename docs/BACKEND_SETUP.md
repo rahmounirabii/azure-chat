@@ -87,6 +87,24 @@ le même flux `incoming()` — l'UI ne voit aucune différence.
 Vérifié de bout en bout (local + prod) : negotiate → WS ouvert → POST vers
 ساره → réponse du bot reçue **par le push WebSocket** ~1,5 s après.
 
+### 8.2b — Présence (06/06/2026)
+
+Le hub `chat` notifie l'API des **événements système** `connected` /
+`disconnected` (webhook `POST /chat/events`, authentifié par la
+**signature HMAC-SHA256 du connectionId** avec l'AccessKey + réponse
+abuse-protection en OPTIONS — pas de Bearer, c'est Azure qui appelle).
+Table `presence` (compteur de connexions par utilisateur, multi-appareils),
+changement **diffusé à tous** (`{type:'presence', userId, online}`) ; les
+trames DM passent en `{type:'dm', …}`. `/chat/conversations` renvoie
+`isOnline` (bots de démo : toujours en ligne).
+
+Côté app : une **seule connexion WebSocket** partagée par les flux
+`incoming()` (messages) et `presence()` ; `presenceProvider` superpose le
+temps réel aux pastilles. **Dev-only** : l'en-tête `x-dev-user` (actif
+seulement avec `DEV_ALLOW_ANON=true`) simule un second utilisateur —
+vérifié sur device : pastille de نور allumée/éteinte **en direct** à la
+connexion/déconnexion d'un client u2, et vrai message humain↔humain reçu.
+
 ## ✅ 8.3 — Classements & profils (agrégats du grand livre, 06/06/2026)
 
 Aucune table nouvelle : tout est **`SUM(...)` sur `ledger_entries`** —

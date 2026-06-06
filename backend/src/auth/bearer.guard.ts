@@ -54,7 +54,11 @@ export class BearerGuard implements CanActivate {
 
     if (!header.startsWith('Bearer ')) {
       if (process.env.DEV_ALLOW_ANON === 'true') {
-        request.userId = 'me'; // bascule dev explicite.
+        // Bascule dev explicite (OFF en production). `x-dev-user` permet
+        // de simuler un second utilisateur (test duplex/présence sur un
+        // seul device) — ignoré dès que DEV_ALLOW_ANON est désactivé.
+        const devUser = String(request.headers['x-dev-user'] ?? '');
+        request.userId = /^[\w-]{1,64}$/.test(devUser) ? devUser : 'me';
         return true;
       }
       throw new HttpException(

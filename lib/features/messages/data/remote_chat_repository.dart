@@ -22,9 +22,35 @@ class RemoteChatRepository implements ChatRepository {
 
   final ApiClient _client;
 
-  StreamController<ChatEvent>? _events;
+  // Les deux flux (messages + présence) partagent UNE connexion WebSocket,
+  // démarrée par le premier auditeur de l'un ou l'autre.
+  late final StreamController<ChatEvent> _events =
+      StreamController<ChatEvent>.broadcast(
+    onListen: _ensureConnected,
+    onCancel: _maybeDisconnect,
+  );
+  late final StreamController<PresenceEvent> _presence =
+      StreamController<PresenceEvent>.broadcast(
+    onListen: _ensureConnected,
+    onCancel: _maybeDisconnect,
+  );
   WebSocketChannel? _channel;
+  var _connecting = false;
   var _closed = false;
+
+  bool get _hasListeners =>
+      _events.hasListener || _presence.hasListener;
+
+  void _ensureConnected() {
+    if (_connecting) return;
+    _connecting = true;
+    _closed = false;
+    unawaited(_connect());
+  }
+
+  void _maybeDisconnect() {
+    if (!_hasListeners) _disconnect();
+  }
 
   MiniUser _peer(String id, String name) {
     // Les interlocuteurs seedés (u1…) gardent leur avatar du vivier mock.
@@ -95,19 +121,15 @@ class RemoteChatRepository implements ChatRepository {
   }
 
   @override
-  Stream<ChatEvent> incoming() {
-    _events ??= StreamController<ChatEvent>.broadcast(
-      onListen: () => unawaited(_connect()),
-      onCancel: _disconnect,
-    );
-    return _events!.stream;
-  }
+  Stream<ChatEvent> incoming() => _events.stream;
+
+  @override
+  Stream<PresenceEvent> presence() => _presence.stream;
 
   /// Négocie l'URL d'accès Web PubSub puis ouvre le WebSocket ; reconnexion
-  /// automatique (3 s) tant que le flux a des auditeurs.
+  /// automatique (3 s) tant qu'un des flux a des auditeurs.
   Future<void> _connect() async {
-    _closed = false;
-    while (!_closed && (_events?.hasListener ?? false)) {
+    while (!_closed && _hasListeners) {
       try {
         final negotiation = await _client.getJson('/chat/negotiate');
         final channel = WebSocketChannel.connect(
@@ -116,13 +138,24 @@ class RemoteChatRepository implements ChatRepository {
         _channel = channel;
         await for (final frame in channel.stream) {
           final json = jsonDecode(frame as String) as Map<String, dynamic>;
-          _events?.add(
-            (
-              conversationId: json['peerId'] as String,
-              message:
-                  _message(json['message'] as Map<String, dynamic>),
-            ),
-          );
+          // Une seule connexion, deux types de trames.
+          switch (json['type']) {
+            case 'dm':
+              _events.add(
+                (
+                  conversationId: json['peerId'] as String,
+                  message:
+                      _message(json['message'] as Map<String, dynamic>),
+                ),
+              );
+            case 'presence':
+              _presence.add(
+                (
+                  userId: json['userId'] as String,
+                  online: json['online'] as bool,
+                ),
+              );
+          }
         }
       } on Exception {
         // Réseau coupé / négociation refusée → on retentera.
@@ -134,6 +167,7 @@ class RemoteChatRepository implements ChatRepository {
 
   void _disconnect() {
     _closed = true;
+    _connecting = false;
     unawaited(_channel?.sink.close());
     _channel = null;
   }

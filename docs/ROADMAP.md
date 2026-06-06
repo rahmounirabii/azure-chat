@@ -207,7 +207,15 @@
       bienvenue qui répondent par le vrai pipeline push ; app :
       `RemoteChatRepository` (REST + WS, reconnexion), envoi optimiste,
       flux `incoming()` commun mock/réel — mock intact (mode démo)
-- [ ] 8.2b Présence (en ligne / dans le salon) sur Web PubSub
+- [x] 8.2b (06/06/2026) **Présence en ligne** : événements système Web
+      PubSub → webhook `/chat/events` (signature HMAC du connectionId),
+      table `presence` (compteur multi-appareils), diffusion
+      `{type:'presence'}` à tous ; app : connexion WS unique partagée
+      messages+présence, `presenceProvider` superpose le temps réel aux
+      pastilles (liste + en-tête DM) ; `x-dev-user` (dev-only) pour
+      simuler un 2ᵉ utilisateur — duplex humain↔humain vérifié
+- [ ] 8.2c Présence « dans le salon » (sièges/groupes Web PubSub — avec le
+      câblage salons Phase 5 backend)
 - [x] 8.3 (06/06/2026) **Classements & profils sur API** : agrégats du
       grand livre (`/rankings/:board?scope=` — richesse/donateurs = coins
       offerts, charme/receveurs = diamants reçus ; `/profiles/me|:id` —
@@ -331,3 +339,10 @@
 - **Bloquant externe (activation IAP réelle) :** Play Console (produits
   `coins_p1…p6` + compte de service → `GOOGLE_PLAY_SA`,
   `ANDROID_PACKAGE`) ; App Store Connect (produits + clé API).
+- **06/06/2026 — Phase 8.2b codée et vérifiée sur device.** Présence en
+  ligne temps réel : webhook d'événements Web PubSub (HMAC), table
+  `presence`, diffusion à tous ; app : WS unique partagée
+  messages+présence. **Vu sur le S21 : la pastille de نور s'allume en
+  direct quand un client u2 se connecte, s'éteint à sa déconnexion** ;
+  duplex humain↔humain prouvé (vrai message de نور reçu en push).
+  Bots de démo toujours en ligne. 37 tests verts, lint zéro.

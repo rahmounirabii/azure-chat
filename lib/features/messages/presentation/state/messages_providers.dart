@@ -9,6 +9,29 @@ final conversationsProvider = FutureProvider<List<Conversation>>((ref) {
   return ref.watch(chatRepositoryProvider).fetchConversations();
 });
 
+/// Présence vivante (8.2b) : surcouche temps réel des pastilles « en
+/// ligne » — alimentée par les événements de connexion Web PubSub en mode
+/// API, vide en démo (les valeurs des conversations font foi).
+class PresenceNotifier extends Notifier<Map<String, bool>> {
+  @override
+  Map<String, bool> build() {
+    final subscription = ref
+        .watch(chatRepositoryProvider)
+        .presence()
+        .listen((event) {
+      state = {...state, event.userId: event.online};
+    });
+    ref.onDispose(subscription.cancel);
+    return {};
+  }
+}
+
+/// Présence par utilisateur (`null` = pas d'info temps réel → valeur de
+/// la conversation).
+final presenceProvider = NotifierProvider<PresenceNotifier, Map<String, bool>>(
+  PresenceNotifier.new,
+);
+
 /// Messages par conversation.
 ///
 /// Envoi **optimiste** (la bulle apparaît immédiatement) puis remis au

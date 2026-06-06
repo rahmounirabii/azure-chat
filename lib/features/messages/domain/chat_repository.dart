@@ -3,6 +3,9 @@ import 'package:azure_chat/features/messages/domain/conversation.dart';
 /// Message entrant temps réel : (conversation, message).
 typedef ChatEvent = ({String conversationId, DmMessage message});
 
+/// Changement de présence d'un utilisateur (8.2b).
+typedef PresenceEvent = ({String userId, bool online});
+
 /// Messagerie privée — **interface** dont dépend l'UI.
 ///
 /// Symétrie mock/réel : `send` transmet mon message, `incoming` est le flux
@@ -21,4 +24,9 @@ abstract interface class ChatRepository {
 
   /// Flux des messages entrants (toutes conversations confondues).
   Stream<ChatEvent> incoming();
+
+  /// Flux des changements de présence (en ligne / hors ligne) — poussés
+  /// par les événements de connexion Web PubSub en mode API ; silencieux
+  /// en démo (les pastilles mock restent statiques).
+  Stream<PresenceEvent> presence();
 }

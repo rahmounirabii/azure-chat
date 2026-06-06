@@ -73,6 +73,9 @@ class _ConversationsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final conversations = ref.watch(conversationsProvider);
+    // Pastilles vivantes : la présence temps réel prime sur la valeur
+    // chargée avec la conversation.
+    final presence = ref.watch(presenceProvider);
 
     return conversations.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -98,7 +101,8 @@ class _ConversationsTab extends ConsumerWidget {
                 initials: conversation.peer.initials,
                 imageUrl: conversation.peer.avatarUrl,
                 showOnlineDot: true,
-                isOnline: conversation.isOnline,
+                isOnline: presence[conversation.peer.id] ??
+                    conversation.isOnline,
               ),
               title: Row(
                 children: [
