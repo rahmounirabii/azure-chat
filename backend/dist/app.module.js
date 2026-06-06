@@ -10,17 +10,27 @@ exports.AppModule = void 0;
 const common_1 = require("@nestjs/common");
 const catalog_controller_1 = require("./catalog/catalog.controller");
 const health_controller_1 = require("./health.controller");
+const gifts_controller_1 = require("./ledger/gifts.controller");
+const ledger_service_1 = require("./ledger/ledger.service");
+const wallet_controller_1 = require("./ledger/wallet.controller");
 const rtc_controller_1 = require("./rtc/rtc.controller");
 /**
- * Module racine — Phase 6.1 : santé, catalogues (cadeaux/boutique/packs),
- * jetons RTC (squelette). Le grand livre des coins (Azure SQL) arrive en
- * 6.2 (voir docs/ARCHITECTURE.md).
+ * Module racine — 6.1 : santé, catalogues, jetons RTC ; 6.2 : grand livre
+ * des coins (Azure SQL, append-only double entrée) + portefeuille + envoi
+ * de cadeaux où le serveur fait autorité sur la valeur.
  */
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
-        controllers: [health_controller_1.HealthController, catalog_controller_1.CatalogController, rtc_controller_1.RtcController],
+        controllers: [
+            health_controller_1.HealthController,
+            catalog_controller_1.CatalogController,
+            rtc_controller_1.RtcController,
+            wallet_controller_1.WalletController,
+            gifts_controller_1.GiftsController,
+        ],
+        providers: [ledger_service_1.LedgerService],
     })
 ], AppModule);

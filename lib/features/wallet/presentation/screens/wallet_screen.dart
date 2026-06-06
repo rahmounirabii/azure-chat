@@ -26,9 +26,24 @@ class WalletScreen extends ConsumerWidget {
     final coins = ref.watch(coinsBalanceProvider);
     final diamonds = ref.watch(diamondsBalanceProvider);
     final txs = ref.watch(walletTxProvider);
+    // Mode API : réaligne les soldes sur le grand livre serveur.
+    final synced = ref.watch(walletSyncProvider).value ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.walletTitle)),
+      appBar: AppBar(
+        title: Text(l10n.walletTitle),
+        actions: [
+          if (synced)
+            const Padding(
+              padding: EdgeInsetsDirectional.only(end: AppSpacing.lg),
+              child: Icon(
+                Icons.cloud_done,
+                size: 18,
+                color: AppColors.success,
+              ),
+            ),
+        ],
+      ),
       body: DecoratedBox(
         decoration: BoxDecoration(gradient: skin.pageBackground),
         child: ListView(

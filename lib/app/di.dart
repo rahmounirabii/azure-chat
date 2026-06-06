@@ -30,6 +30,7 @@ import 'package:azure_chat/features/room/domain/room_audio_service.dart';
 import 'package:azure_chat/features/room/domain/room_repository.dart';
 import 'package:azure_chat/features/wallet/data/mock_shop_repository.dart';
 import 'package:azure_chat/features/wallet/data/remote_shop_repository.dart';
+import 'package:azure_chat/features/wallet/data/wallet_api.dart';
 import 'package:azure_chat/features/wallet/domain/shop_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -66,6 +67,13 @@ final homeRepositoryProvider = Provider<HomeRepository>(
 
 /// Client HTTP de l'API backend (App Service Azure).
 final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
+
+/// Grand livre serveur (`null` hors mode API → tout reste local/démo).
+final walletApiProvider = Provider<WalletApi?>(
+  (ref) => AppConfig.apiConfigured
+      ? WalletApi(ref.watch(apiClientProvider))
+      : null,
+);
 
 /// Catalogue de cadeaux : **API backend** si `API_BASE_URL` est fourni,
 /// sinon mock (mode démo permanent — consigne client).

@@ -26,4 +26,36 @@ class ApiClient {
     }
     return jsonDecode(utf8.decode(response.bodyBytes)) as List<dynamic>;
   }
+
+  /// GET [path] et décode l'objet JSON.
+  Future<Map<String, dynamic>> getJson(String path) async {
+    final response = await _inner
+        .get(Uri.parse('${AppConfig.apiBaseUrl}$path'))
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw http.ClientException(
+        'GET $path → HTTP ${response.statusCode}',
+      );
+    }
+    return jsonDecode(utf8.decode(response.bodyBytes))
+        as Map<String, dynamic>;
+  }
+
+  /// POST JSON sur [path] ; renvoie (statusCode, corps décodé).
+  Future<(int, Map<String, dynamic>)> postJson(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    final response = await _inner
+        .post(
+          Uri.parse('${AppConfig.apiBaseUrl}$path'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        )
+        .timeout(_timeout);
+    return (
+      response.statusCode,
+      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
+    );
+  }
 }

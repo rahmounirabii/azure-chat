@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:azure_chat/app/di.dart';
 import 'package:azure_chat/app/router.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/theme/app_colors.dart';
@@ -78,12 +79,36 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
     if (request == null || !mounted) return;
 
     final total = request.gift.priceCoins * request.qty;
-    final ok = ref.read(coinsBalanceProvider.notifier).spend(total);
-    if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.insufficientCoins)),
+    final api = ref.read(walletApiProvider);
+    if (api != null) {
+      // Mode API : le serveur fait autorité (débit conditionnel sur le
+      // grand livre Azure SQL) ; le solde local est réaligné.
+      final newBalance = await api.sendGift(
+        fromUserId: 'me',
+        toUserId: session.room.ownerId,
+        giftId: request.gift.id,
+        qty: request.qty,
+        roomId: session.room.id,
       );
-      return;
+      if (!mounted) return;
+      if (newBalance == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.insufficientCoins)),
+        );
+        return;
+      }
+      ref
+          .read(coinsBalanceProvider.notifier)
+          .syncFromServer(newBalance);
+    } else {
+      // Mode démo : portefeuille local.
+      final ok = ref.read(coinsBalanceProvider.notifier).spend(total);
+      if (!ok) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.insufficientCoins)),
+        );
+        return;
+      }
     }
     ref.read(roomSessionProvider.notifier).sendGift(
           emoji: request.gift.emoji,

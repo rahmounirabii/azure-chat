@@ -39,11 +39,35 @@ az webapp deploy -g rg-azurechat -n azurechat-api-dev \
   --src-path /tmp/api.zip --type zip
 ```
 
-## Suite (Phase 6.2+)
+## ✅ 6.2 — Grand livre des coins (Azure SQL, 06/06/2026)
 
-- **Grand livre des coins** : Azure SQL (double entrée immuable, ACID) +
-  endpoints portefeuille ; validation des reçus IAP (Functions).
-- **Auth des endpoints** : Bearer (jetons Entra) — `ApiClient` est prêt.
+| Ressource | Valeur |
+|---|---|
+| Serveur SQL | `azurechatdev-sql.database.windows.net` (admin `azadmin`) |
+| Base | `db-azurechat` — **serverless GP Gen5, offre gratuite** (auto-pause) |
+| Schéma | `ledger_entries` append-only (trigger anti UPDATE/DELETE), balance = `SUM(amount)`, devises coins/diamonds — créé au boot par `LedgerService` |
+| Secrets | Appsettings App Service (`SQL_*`, `ADMIN_KEY`) — ⚠️ migrer vers **Key Vault** en production |
+
+Endpoints ajoutés :
+
+| Méthode | Chemin | Rôle |
+|---|---|---|
+| GET | `/wallet/:userId/balance` | Soldes coins + diamants (somme du ledger) |
+| GET | `/wallet/:userId/entries` | Dernières écritures |
+| POST | `/wallet/:userId/grant` | Crédit dev (header `x-admin-key`) — remplacé par la validation IAP en 6.3 |
+| POST | `/gifts/send` | **Le serveur fait autorité** : prix lu au catalogue serveur, **débit conditionnel SERIALIZABLE** (402 si insuffisant), crédit 50 % en diamants à l'hôte (double entrée) |
+
+Côté app (`API_BASE_URL`) : le portefeuille se synchronise sur le serveur
+(icône ☁️✓) et l'envoi de cadeau passe par `/gifts/send` ; en mode démo,
+tout reste local (mocks préservés).
+
+Vérifié de bout en bout : grant 10000 → قصر 5000 débité → hôte +2500 💎 →
+402 sur dépense trop grande → device affichant le solde serveur (55K).
+
+## Suite (6.3+)
+
+- **IAP + validation des reçus** côté serveur (remplace `/grant`).
+- **Auth Bearer (Entra)** sur les endpoints (`userId` extrait du jeton, plus
+  jamais du corps de requête).
 - Sièges/mute/kick autoritaires + présence : Web PubSub.
-- Activer `/rtc/token` : `az webapp config appsettings set -g rg-azurechat
-  -n azurechat-api-dev --settings ZEGO_APP_ID=… ZEGO_SERVER_SECRET=…`
+- Activer `/rtc/token` : appsettings `ZEGO_APP_ID` + `ZEGO_SERVER_SECRET`.

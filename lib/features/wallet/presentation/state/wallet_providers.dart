@@ -1,3 +1,4 @@
+import 'package:azure_chat/app/di.dart';
 import 'package:azure_chat/features/wallet/domain/shop_item.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,6 +20,10 @@ class CoinsBalanceNotifier extends Notifier<int> {
 
   /// Crédite [amount] (recharge mock).
   void add(int amount) => state += amount;
+
+  /// Réaligne sur la valeur **serveur** (mode API).
+  // ignore: use_setters_to_change_properties — sémantique métier.
+  void syncFromServer(int serverBalance) => state = serverBalance;
 }
 
 /// Solde de coins (mock).
@@ -40,6 +45,10 @@ class DiamondsBalanceNotifier extends Notifier<int> {
 
   /// Crédite [amount].
   void add(int amount) => state += amount;
+
+  /// Réaligne sur la valeur **serveur** (mode API).
+  // ignore: use_setters_to_change_properties — sémantique métier.
+  void syncFromServer(int serverBalance) => state = serverBalance;
 }
 
 /// Solde de diamants (mock).
@@ -47,6 +56,19 @@ final diamondsBalanceProvider =
     NotifierProvider<DiamondsBalanceNotifier, int>(
   DiamondsBalanceNotifier.new,
 );
+
+/// Synchronise les soldes locaux sur le **grand livre serveur** (no-op en
+/// mode démo). À regarder depuis le portefeuille : affiche aussi l'état.
+final walletSyncProvider = FutureProvider<bool>((ref) async {
+  final api = ref.watch(walletApiProvider);
+  if (api == null) return false;
+  final server = await api.balance('me');
+  ref.read(coinsBalanceProvider.notifier).syncFromServer(server.coins);
+  ref
+      .read(diamondsBalanceProvider.notifier)
+      .syncFromServer(server.diamonds);
+  return true;
+});
 
 /// Nature d'une écriture du portefeuille.
 enum WalletTxType {

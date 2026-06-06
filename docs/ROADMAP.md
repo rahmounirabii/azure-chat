@@ -166,8 +166,14 @@
       fourni ; mocks préservés = mode démo), **POST /rtc/token** (token04
       ZEGO côté serveur, activable par appsettings) ; client HTTP app
       (`ApiClient`) ; voir docs/BACKEND_SETUP.md
-- [ ] 6.2 Grand livre des coins (Azure SQL, double entrée), endpoints
-      portefeuille/envoi de cadeaux, auth Bearer (Entra) sur l'API
+- [x] 6.2 (06/06/2026) **Grand livre sur Azure SQL** (serverless gratuit) :
+      table append-only + trigger d'immuabilité, balance = somme, débit
+      conditionnel SERIALIZABLE ; endpoints wallet/balance/entries/grant +
+      **POST /gifts/send** (le serveur fait autorité sur la valeur, part
+      hôte 50 % en diamants) ; app : sync du solde (☁️✓) + envoi de cadeau
+      via l'API en mode `API_BASE_URL` — **vérifié de bout en bout sur
+      device (solde serveur 55K affiché)** ; mocks intacts (mode démo)
+- [ ] 6.2b Auth Bearer (Entra) sur l'API — userId extrait du jeton
 - [ ] 6.3 IAP + validation des reçus côté serveur (conformité stores —
       docs/MONETIZATION_COMPLIANCE.md)
 
