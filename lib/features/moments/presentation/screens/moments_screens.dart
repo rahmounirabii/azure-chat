@@ -11,6 +11,7 @@ import 'package:azure_chat/core/utils/format_compact.dart';
 import 'package:azure_chat/core/widgets/app_avatar.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
 import 'package:azure_chat/core/widgets/state_views.dart';
+import 'package:azure_chat/features/activities/presentation/screens/activities_screens.dart';
 import 'package:azure_chat/features/moments/domain/moment.dart';
 import 'package:azure_chat/features/moments/presentation/state/moments_providers.dart';
 import 'package:azure_chat/features/room/domain/mini_user.dart';
@@ -20,10 +21,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Onglet 2 de la coquille : fil **Moments** (D7-36) + accès création.
-/// (Les Activités D9 rejoindront cet onglet à l'étape suivante.)
+/// Onglet 2 de la coquille : sous-onglets **لحظات** (D7) | **النشاطات** (D9).
 class MomentsTabScreen extends ConsumerWidget {
-  /// Crée l'onglet Moments.
+  /// Crée l'onglet social.
   const MomentsTabScreen({super.key});
 
   @override
@@ -32,69 +32,38 @@ class MomentsTabScreen extends ConsumerWidget {
     final skin = Theme.of(context).extension<SeasonalSkin>()!;
     final feed = ref.watch(momentsFeedProvider);
 
-    return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => unawaited(_showCreateSheet(context, ref)),
-        backgroundColor: AppColors.gold500,
-        foregroundColor: const Color(0xFF231A05),
-        tooltip: l10n.newMoment,
-        child: const Icon(Icons.add),
-      ),
-      body: DecoratedBox(
-        decoration: BoxDecoration(gradient: skin.pageBackground),
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.sm,
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        floatingActionButton: FloatingActionButton(
+          onPressed: () => unawaited(_showCreateSheet(context, ref)),
+          backgroundColor: AppColors.gold500,
+          foregroundColor: const Color(0xFF231A05),
+          tooltip: l10n.newMoment,
+          child: const Icon(Icons.add),
+        ),
+        body: DecoratedBox(
+          decoration: BoxDecoration(gradient: skin.pageBackground),
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TabBar(
+                  tabs: [
+                    Tab(text: l10n.momentsTab),
+                    Tab(text: l10n.navActivities),
+                  ],
                 ),
-                child: Text(l10n.momentsTab, style: AppTypography.h1),
-              ),
-              Expanded(
-                child: feed.when(
-                  loading: () => ListView(
-                    padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
-                    children: const [
-                      SkeletonBox(
-                        width: double.infinity,
-                        height: 180,
-                        radius: AppRadius.lg,
-                      ),
-                      SizedBox(height: AppSpacing.md),
-                      SkeletonBox(
-                        width: double.infinity,
-                        height: 180,
-                        radius: AppRadius.lg,
-                      ),
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      _MomentsFeed(feed: feed),
+                      const ActivitiesTab(),
                     ],
                   ),
-                  error: (_, _) => ErrorStateView(
-                    title: l10n.errorTitle,
-                    retryLabel: l10n.retry,
-                    onRetry: () => ref.invalidate(momentsFeedProvider),
-                  ),
-                  data: (moments) => RefreshIndicator(
-                    color: AppColors.gold500,
-                    onRefresh: () async {
-                      ref.invalidate(momentsFeedProvider);
-                      await ref.read(momentsFeedProvider.future);
-                    },
-                    child: ListView.separated(
-                      padding:
-                          const EdgeInsetsDirectional.all(AppSpacing.lg),
-                      itemCount: moments.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: AppSpacing.md),
-                      itemBuilder: (context, i) =>
-                          MomentCard(moment: moments[i]),
-                    ),
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -123,8 +92,7 @@ class MomentsTabScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Center(
-                    child:
-                        Text(l10n.newMoment, style: AppTypography.h2),
+                    child: Text(l10n.newMoment, style: AppTypography.h2),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   TextField(
@@ -132,8 +100,7 @@ class MomentsTabScreen extends ConsumerWidget {
                     autofocus: true,
                     maxLines: 4,
                     style: AppTypography.body,
-                    decoration:
-                        InputDecoration(hintText: l10n.momentHint),
+                    decoration: InputDecoration(hintText: l10n.momentHint),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   SwitchListTile(
@@ -151,7 +118,9 @@ class MomentsTabScreen extends ConsumerWidget {
                     label: l10n.publish,
                     expand: true,
                     onPressed: () {
-                      ref.read(momentsFeedProvider.notifier).publish(
+                      ref
+                          .read(momentsFeedProvider.notifier)
+                          .publish(
                             text: controller.text,
                             withImage: withImage,
                           );
@@ -162,6 +131,55 @@ class MomentsTabScreen extends ConsumerWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fil Moments (chargement / erreur / liste).
+class _MomentsFeed extends ConsumerWidget {
+  const _MomentsFeed({required this.feed});
+
+  final AsyncValue<List<Moment>> feed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+
+    return feed.when(
+      loading: () => ListView(
+        padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
+        children: const [
+          SkeletonBox(
+            width: double.infinity,
+            height: 180,
+            radius: AppRadius.lg,
+          ),
+          SizedBox(height: AppSpacing.md),
+          SkeletonBox(
+            width: double.infinity,
+            height: 180,
+            radius: AppRadius.lg,
+          ),
+        ],
+      ),
+      error: (_, _) => ErrorStateView(
+        title: l10n.errorTitle,
+        retryLabel: l10n.retry,
+        onRetry: () => ref.invalidate(momentsFeedProvider),
+      ),
+      data: (moments) => RefreshIndicator(
+        color: AppColors.gold500,
+        onRefresh: () async {
+          ref.invalidate(momentsFeedProvider);
+          await ref.read(momentsFeedProvider.future);
+        },
+        child: ListView.separated(
+          padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
+          itemCount: moments.length,
+          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+          itemBuilder: (context, i) => MomentCard(moment: moments[i]),
         ),
       ),
     );
@@ -243,9 +261,7 @@ class MomentCard extends ConsumerWidget {
           Row(
             children: [
               _ActionChip(
-                icon: moment.likedByMe
-                    ? Icons.favorite
-                    : Icons.favorite_border,
+                icon: moment.likedByMe ? Icons.favorite : Icons.favorite_border,
                 color: moment.likedByMe
                     ? AppColors.cpMagenta
                     : AppColors.textMedium,
@@ -263,11 +279,11 @@ class MomentCard extends ConsumerWidget {
                 onTap: inDetail
                     ? null
                     : () => unawaited(
-                          context.push(
-                            AppRoutes.momentDetail,
-                            extra: moment,
-                          ),
+                        context.push(
+                          AppRoutes.momentDetail,
+                          extra: moment,
                         ),
+                      ),
               ),
               const SizedBox(width: AppSpacing.lg),
               _ActionChip(
@@ -341,8 +357,7 @@ class MomentDetailScreen extends ConsumerStatefulWidget {
   final Moment moment;
 
   @override
-  ConsumerState<MomentDetailScreen> createState() =>
-      _MomentDetailScreenState();
+  ConsumerState<MomentDetailScreen> createState() => _MomentDetailScreenState();
 }
 
 class _MomentDetailScreenState extends ConsumerState<MomentDetailScreen> {
@@ -377,7 +392,8 @@ class _MomentDetailScreenState extends ConsumerState<MomentDetailScreen> {
     final skin = Theme.of(context).extension<SeasonalSkin>()!;
     final comments = ref.watch(_commentsProvider(widget.moment.id));
     // Le moment à jour (likes) depuis le fil.
-    final live = ref
+    final live =
+        ref
             .watch(momentsFeedProvider)
             .value
             ?.firstWhere(
@@ -420,8 +436,7 @@ class _MomentDetailScreenState extends ConsumerState<MomentDetailScreen> {
                               const SizedBox(width: AppSpacing.sm),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       '${comment.author.name} · '
@@ -478,7 +493,9 @@ class _MomentDetailScreenState extends ConsumerState<MomentDetailScreen> {
 
 /// Commentaires d'un moment.
 // ignore: specify_nonobvious_property_types — type interne de Riverpod.
-final _commentsProvider =
-    FutureProvider.family<List<MomentComment>, String>((ref, momentId) {
+final _commentsProvider = FutureProvider.family<List<MomentComment>, String>((
+  ref,
+  momentId,
+) {
   return ref.watch(momentsRepositoryProvider).fetchComments(momentId);
 });

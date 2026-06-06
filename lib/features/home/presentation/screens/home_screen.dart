@@ -7,6 +7,7 @@ import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
 import 'package:azure_chat/core/widgets/state_views.dart';
+import 'package:azure_chat/features/home/domain/home_models.dart';
 import 'package:azure_chat/features/home/presentation/state/home_providers.dart';
 import 'package:azure_chat/features/home/presentation/widgets/banner_carousel.dart';
 import 'package:azure_chat/features/home/presentation/widgets/home_filter_bar.dart';
@@ -151,7 +152,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: ref.watch(homeRankingsProvider).when(
                           data: (summaries) => RankingCardsRow(
                             summaries: summaries,
-                            onTap: (_) => _comingSoon(context, l10n),
+                            // Ouvre l'écran Classements sur l'onglet
+                            // correspondant (CP=0, Wealth=1, Rooms=3).
+                            onTap: (type) => unawaited(
+                              context.push(
+                                AppRoutes.rankings,
+                                extra: switch (type) {
+                                  RankingType.cp => 0,
+                                  RankingType.wealth => 1,
+                                  RankingType.club => 3,
+                                },
+                              ),
+                            ),
                           ),
                           error: (_, _) => const SizedBox.shrink(),
                           loading: () => const Padding(
@@ -207,11 +219,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
     );
-  }
-
-  void _comingSoon(BuildContext context, AppLocalizations l10n) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
   }
 
   List<Widget> _roomSlivers(

@@ -757,4 +757,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get giftDmText => 'Sent you a gift';
+
+  @override
+  String get eventOngoing => 'Live now';
+
+  @override
+  String get eventUpcoming => 'Upcoming';
+
+  @override
+  String get eventRules => 'Rules';
+
+  @override
+  String get eventRewards => 'Rewards';
+
+  @override
+  String get participate => 'Join now';
+
+  @override
+  String get checkInTitle => 'Daily check-in';
+
+  @override
+  String get checkInClaim => 'Claim today\'s reward';
+
+  @override
+  String get checkInDone => 'Today\'s reward claimed ✔';
+
+  @override
+  String dayN(int n) {
+    return 'Day $n';
+  }
+
+  @override
+  String get questsTitle => 'Quests';
+
+  @override
+  String get questDaily => 'Daily';
+
+  @override
+  String get questWeekly => 'Weekly';
+
+  @override
+  String get claim => 'Claim';
+
+  @override
+  String get claimedLabel => 'Done ✔';
+
+  @override
+  String get wheelTitle => 'Lucky wheel';
+
+  @override
+  String spinLabel(int cost) {
+    return 'Spin · $cost 🪙';
+  }
+
+  @override
+  String get wheelOddsNote => 'Published odds: each segment 12.5%';
+
+  @override
+  String youWon(String prize) {
+    return 'You won $prize';
+  }
+
+  @override
+  String get rankingsTitle => 'Rankings';
+
+  @override
+  String get scopeDay => 'Day';
+
+  @override
+  String get scopeWeek => 'Week';
+
+  @override
+  String get scopeMonth => 'Month';
+
+  @override
+  String get scopeAll => 'All';
+
+  @override
+  String get rankRooms => 'Rooms';
+
+  @override
+  String get rankDonors => 'Donors';
+
+  @override
+  String get rankReceivers => 'Receivers';
+
+  @override
+  String get rankStars => 'Stars';
+
+  @override
+  String get rankAgencies => 'Agencies';
 }

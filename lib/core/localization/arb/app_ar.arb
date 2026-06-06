@@ -319,5 +319,54 @@
   "systemTab": "النظام",
   "voiceMessage": "رسالة صوتية",
   "imageMessage": "صورة 🖼️",
-  "giftDmText": "أرسل لك هدية"
+  "giftDmText": "أرسل لك هدية",
+  "eventOngoing": "جارٍ الآن",
+  "eventUpcoming": "قادم",
+  "eventRules": "الشروط",
+  "eventRewards": "الجوائز",
+  "participate": "شارك الآن",
+  "checkInTitle": "الحضور اليومي",
+  "checkInClaim": "استلم مكافأة اليوم",
+  "checkInDone": "تم استلام مكافأة اليوم ✔",
+  "dayN": "يوم {n}",
+  "@dayN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "questsTitle": "المهام",
+  "questDaily": "يومية",
+  "questWeekly": "أسبوعية",
+  "claim": "استلام",
+  "claimedLabel": "تم ✔",
+  "wheelTitle": "عجلة الحظ",
+  "spinLabel": "أدر العجلة · {cost} 🪙",
+  "@spinLabel": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
+  "wheelOddsNote": "الاحتمالات معلنة: كل قطاع 12.5٪",
+  "youWon": "ربحت {prize}",
+  "@youWon": {
+    "placeholders": {
+      "prize": {
+        "type": "String"
+      }
+    }
+  },
+  "rankingsTitle": "الترتيب",
+  "scopeDay": "اليوم",
+  "scopeWeek": "الأسبوع",
+  "scopeMonth": "الشهر",
+  "scopeAll": "الكل",
+  "rankRooms": "الغرف",
+  "rankDonors": "الداعمون",
+  "rankReceivers": "المستقبلون",
+  "rankStars": "النجوم",
+  "rankAgencies": "الوكالات"
 }

@@ -1537,6 +1537,174 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أرسل لك هدية'**
   String get giftDmText;
+
+  /// No description provided for @eventOngoing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الآن'**
+  String get eventOngoing;
+
+  /// No description provided for @eventUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'قادم'**
+  String get eventUpcoming;
+
+  /// No description provided for @eventRules.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط'**
+  String get eventRules;
+
+  /// No description provided for @eventRewards.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجوائز'**
+  String get eventRewards;
+
+  /// No description provided for @participate.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك الآن'**
+  String get participate;
+
+  /// No description provided for @checkInTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحضور اليومي'**
+  String get checkInTitle;
+
+  /// No description provided for @checkInClaim.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلم مكافأة اليوم'**
+  String get checkInClaim;
+
+  /// No description provided for @checkInDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استلام مكافأة اليوم ✔'**
+  String get checkInDone;
+
+  /// No description provided for @dayN.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {n}'**
+  String dayN(int n);
+
+  /// No description provided for @questsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام'**
+  String get questsTitle;
+
+  /// No description provided for @questDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'يومية'**
+  String get questDaily;
+
+  /// No description provided for @questWeekly.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعية'**
+  String get questWeekly;
+
+  /// No description provided for @claim.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام'**
+  String get claim;
+
+  /// No description provided for @claimedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم ✔'**
+  String get claimedLabel;
+
+  /// No description provided for @wheelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عجلة الحظ'**
+  String get wheelTitle;
+
+  /// No description provided for @spinLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدر العجلة · {cost} 🪙'**
+  String spinLabel(int cost);
+
+  /// No description provided for @wheelOddsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاحتمالات معلنة: كل قطاع 12.5٪'**
+  String get wheelOddsNote;
+
+  /// No description provided for @youWon.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربحت {prize}'**
+  String youWon(String prize);
+
+  /// No description provided for @rankingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترتيب'**
+  String get rankingsTitle;
+
+  /// No description provided for @scopeDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get scopeDay;
+
+  /// No description provided for @scopeWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع'**
+  String get scopeWeek;
+
+  /// No description provided for @scopeMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر'**
+  String get scopeMonth;
+
+  /// No description provided for @scopeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get scopeAll;
+
+  /// No description provided for @rankRooms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغرف'**
+  String get rankRooms;
+
+  /// No description provided for @rankDonors.
+  ///
+  /// In ar, this message translates to:
+  /// **'الداعمون'**
+  String get rankDonors;
+
+  /// No description provided for @rankReceivers.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستقبلون'**
+  String get rankReceivers;
+
+  /// No description provided for @rankStars.
+  ///
+  /// In ar, this message translates to:
+  /// **'النجوم'**
+  String get rankStars;
+
+  /// No description provided for @rankAgencies.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوكالات'**
+  String get rankAgencies;
 }
 
 class _AppLocalizationsDelegate

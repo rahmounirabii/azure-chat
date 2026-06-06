@@ -84,8 +84,17 @@
       vocal avec onde/image/cadeau 🌹, bulles or pour moi), onglets
       Interactions (likes/commentaires/follows) et Système (annonces
       officielles)
-- [ ] D9 Activités (événements, **check-in**, quêtes, **roue**)
-- [ ] D10 Classements (CP/Richesse/Charme/Salons/Donateurs/Receveurs/Stars/Agences)
+- [x] D9 Activités (2.8) : sous-onglet النشاطات (raccourcis + 3 bannières
+      d'événements جارٍ/قادم), détail événement (règles/jackpots/CTA),
+      **check-in** 7 jours (réclamés or, aujourd'hui en surbrillance, jackpot
+      J7, réclamation → coins + célébration 🎞️), **quêtes** quotidiennes/
+      hebdo (progression + réclamation), **roue de la chance** 🎞️
+      (CustomPainter 8 quartiers, rotation 5 tours easeOut, mise 100 🪙,
+      gains crédités, **probabilités affichées**)
+- [x] D10 Classements (2.8) : 8 onglets (CP/الثروة/الجاذبية/الغرف/الداعمون/
+      المستقبلون/النجوم/الوكالات) × 4 portées (jour/semaine/mois/total),
+      **podium orné** (n°1 couronné cadre or au centre, argent/bronze) +
+      rangs 4-10 ; cartes CP/Club/Wealth de l'accueil → onglet correspondant
 - [ ] D11 Agences (وكالة) + Clubs (نادي)
 - [ ] D12 Paramètres complets + **tous les états globaux** (skeleton/vide/erreur/
       offline/maintenance/permission)
@@ -168,8 +177,12 @@
   Les onglets النشاطات (Moments pour l'instant — les Activités D9 le
   rejoindront) et المحادثة sont vivants. 30 tests verts, lint zéro, vérifié
   sur device. Plus aucun écran placeholder dans la coquille.
-- Prochaine étape (2.8) : **D9-D10** — Activités (événements, check-in,
-  quêtes, roue de la chance) + Classements complets (8 onglets, podium).
+- **06/06/2026 — Phase 2.7 validée.**
+- **06/06/2026 — Phase 2.8 codée (D9 Activités + D10 Classements), en attente
+  de validation.** 30 tests verts, lint zéro, vérifié sur device (activités,
+  détail événement, roue, podium CP). L'onglet 2 = لحظات | النشاطات.
+- Prochaine étape (2.9) : **D11 Agences/Clubs + D12 Paramètres & états
+  globaux** — dernière ligne droite de la maquette navigable.
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches

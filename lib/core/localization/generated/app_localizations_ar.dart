@@ -753,4 +753,94 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get giftDmText => 'أرسل لك هدية';
+
+  @override
+  String get eventOngoing => 'جارٍ الآن';
+
+  @override
+  String get eventUpcoming => 'قادم';
+
+  @override
+  String get eventRules => 'الشروط';
+
+  @override
+  String get eventRewards => 'الجوائز';
+
+  @override
+  String get participate => 'شارك الآن';
+
+  @override
+  String get checkInTitle => 'الحضور اليومي';
+
+  @override
+  String get checkInClaim => 'استلم مكافأة اليوم';
+
+  @override
+  String get checkInDone => 'تم استلام مكافأة اليوم ✔';
+
+  @override
+  String dayN(int n) {
+    return 'يوم $n';
+  }
+
+  @override
+  String get questsTitle => 'المهام';
+
+  @override
+  String get questDaily => 'يومية';
+
+  @override
+  String get questWeekly => 'أسبوعية';
+
+  @override
+  String get claim => 'استلام';
+
+  @override
+  String get claimedLabel => 'تم ✔';
+
+  @override
+  String get wheelTitle => 'عجلة الحظ';
+
+  @override
+  String spinLabel(int cost) {
+    return 'أدر العجلة · $cost 🪙';
+  }
+
+  @override
+  String get wheelOddsNote => 'الاحتمالات معلنة: كل قطاع 12.5٪';
+
+  @override
+  String youWon(String prize) {
+    return 'ربحت $prize';
+  }
+
+  @override
+  String get rankingsTitle => 'الترتيب';
+
+  @override
+  String get scopeDay => 'اليوم';
+
+  @override
+  String get scopeWeek => 'الأسبوع';
+
+  @override
+  String get scopeMonth => 'الشهر';
+
+  @override
+  String get scopeAll => 'الكل';
+
+  @override
+  String get rankRooms => 'الغرف';
+
+  @override
+  String get rankDonors => 'الداعمون';
+
+  @override
+  String get rankReceivers => 'المستقبلون';
+
+  @override
+  String get rankStars => 'النجوم';
+
+  @override
+  String get rankAgencies => 'الوكالات';
 }

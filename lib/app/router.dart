@@ -1,4 +1,6 @@
 import 'package:azure_chat/app/shell/main_shell.dart';
+import 'package:azure_chat/features/activities/presentation/screens/activities_screens.dart';
+import 'package:azure_chat/features/activities/presentation/screens/wheel_screen.dart';
 import 'package:azure_chat/features/auth/presentation/screens/language_screen.dart';
 import 'package:azure_chat/features/auth/presentation/screens/login_screen.dart';
 import 'package:azure_chat/features/auth/presentation/screens/onboarding_screen.dart';
@@ -19,6 +21,7 @@ import 'package:azure_chat/features/profile/presentation/screens/edit_profile_sc
 import 'package:azure_chat/features/profile/presentation/screens/my_profile_screen.dart';
 import 'package:azure_chat/features/profile/presentation/screens/other_profile_screen.dart';
 import 'package:azure_chat/features/profile/presentation/screens/relations_screen.dart';
+import 'package:azure_chat/features/rankings/presentation/screens/rankings_screen.dart';
 import 'package:azure_chat/features/room/domain/mini_user.dart';
 import 'package:azure_chat/features/room/presentation/screens/room_screen.dart';
 import 'package:azure_chat/features/wallet/presentation/screens/bag_screen.dart';
@@ -111,6 +114,21 @@ abstract final class AppRoutes {
 
   /// Conversation privée (extra : Conversation).
   static const String dm = '/dm';
+
+  /// Check-in quotidien.
+  static const String checkIn = '/activities/check-in';
+
+  /// Quêtes.
+  static const String quests = '/activities/quests';
+
+  /// Roue de la chance.
+  static const String wheel = '/activities/wheel';
+
+  /// Détail d'un événement (extra : ActivityEvent).
+  static const String eventDetail = '/activities/event';
+
+  /// Classements complets (extra : int onglet initial).
+  static const String rankings = '/rankings';
 
   /// Catalogue interne du design system (storybook de dev).
   static const String catalog = '/dev/catalog';
@@ -254,6 +272,28 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.dm,
         builder: (context, state) =>
             DmScreen(conversation: state.extra! as Conversation),
+      ),
+      GoRoute(
+        path: AppRoutes.checkIn,
+        builder: (context, state) => const CheckInScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.quests,
+        builder: (context, state) => const QuestsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.wheel,
+        builder: (context, state) => const WheelScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.eventDetail,
+        builder: (context, state) =>
+            EventDetailScreen(event: state.extra! as ActivityEvent),
+      ),
+      GoRoute(
+        path: AppRoutes.rankings,
+        builder: (context, state) =>
+            RankingsScreen(initialTab: (state.extra as int?) ?? 0),
       ),
       GoRoute(
         path: AppRoutes.catalog,
