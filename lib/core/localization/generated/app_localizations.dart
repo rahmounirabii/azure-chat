@@ -109,6 +109,174 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كتالوج التصميم'**
   String get catalogTitle;
+
+  /// No description provided for @navHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get navHome;
+
+  /// No description provided for @navActivities.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشاطات'**
+  String get navActivities;
+
+  /// No description provided for @navRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفة'**
+  String get navRoom;
+
+  /// No description provided for @navMessages.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحادثة'**
+  String get navMessages;
+
+  /// No description provided for @navMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا'**
+  String get navMe;
+
+  /// No description provided for @tabPopular.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشائع'**
+  String get tabPopular;
+
+  /// No description provided for @tabExplore.
+  ///
+  /// In ar, this message translates to:
+  /// **'استكشاف'**
+  String get tabExplore;
+
+  /// No description provided for @tabFollowing.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get tabFollowing;
+
+  /// No description provided for @tabHashtag.
+  ///
+  /// In ar, this message translates to:
+  /// **'هاشتاق'**
+  String get tabHashtag;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get filterAll;
+
+  /// No description provided for @filterRecommended.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوصى به'**
+  String get filterRecommended;
+
+  /// No description provided for @filterNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get filterNew;
+
+  /// No description provided for @filterPopular.
+  ///
+  /// In ar, this message translates to:
+  /// **'شعبي'**
+  String get filterPopular;
+
+  /// No description provided for @filterParty.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفلة'**
+  String get filterParty;
+
+  /// No description provided for @filterMusic.
+  ///
+  /// In ar, this message translates to:
+  /// **'موسيقى'**
+  String get filterMusic;
+
+  /// No description provided for @filterGames.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألعاب'**
+  String get filterGames;
+
+  /// No description provided for @rankingCp.
+  ///
+  /// In ar, this message translates to:
+  /// **'CP'**
+  String get rankingCp;
+
+  /// No description provided for @rankingClub.
+  ///
+  /// In ar, this message translates to:
+  /// **'نادي'**
+  String get rankingClub;
+
+  /// No description provided for @rankingWealth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثراء'**
+  String get rankingWealth;
+
+  /// عدد المتصلين في الغرفة
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} متصل'**
+  String onlineCount(int count);
+
+  /// No description provided for @errorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ ما'**
+  String get errorTitle;
+
+  /// No description provided for @errorSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من اتصالك ثم حاول مجدداً'**
+  String get errorSubtitle;
+
+  /// No description provided for @retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get retry;
+
+  /// No description provided for @emptyRoomsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد غرف هنا'**
+  String get emptyRoomsTitle;
+
+  /// No description provided for @emptyRoomsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب فلاتر أو دولة أخرى'**
+  String get emptyRoomsSubtitle;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريباً…'**
+  String get comingSoon;
+
+  /// No description provided for @comingSoonSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الشاشة قيد البناء في المراحل القادمة'**
+  String get comingSoonSubtitle;
+
+  /// No description provided for @pipListening.
+  ///
+  /// In ar, this message translates to:
+  /// **'تستمع الآن'**
+  String get pipListening;
 }
 
 class _AppLocalizationsDelegate

@@ -7,5 +7,41 @@
   "catalogTitle": "كتالوج التصميم",
   "@catalogTitle": {
     "description": "عنوان صفحة كتالوج نظام التصميم (أداة تطوير)"
-  }
+  },
+  "navHome": "الرئيسية",
+  "navActivities": "النشاطات",
+  "navRoom": "غرفة",
+  "navMessages": "المحادثة",
+  "navMe": "أنا",
+  "tabPopular": "الشائع",
+  "tabExplore": "استكشاف",
+  "tabFollowing": "متابعة",
+  "tabHashtag": "هاشتاق",
+  "filterAll": "الكل",
+  "filterRecommended": "يوصى به",
+  "filterNew": "جديد",
+  "filterPopular": "شعبي",
+  "filterParty": "حفلة",
+  "filterMusic": "موسيقى",
+  "filterGames": "ألعاب",
+  "rankingCp": "CP",
+  "rankingClub": "نادي",
+  "rankingWealth": "الثراء",
+  "onlineCount": "{count} متصل",
+  "@onlineCount": {
+    "description": "عدد المتصلين في الغرفة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorTitle": "حدث خطأ ما",
+  "errorSubtitle": "تحقق من اتصالك ثم حاول مجدداً",
+  "retry": "إعادة المحاولة",
+  "emptyRoomsTitle": "لا توجد غرف هنا",
+  "emptyRoomsSubtitle": "جرّب فلاتر أو دولة أخرى",
+  "comingSoon": "قريباً…",
+  "comingSoonSubtitle": "هذه الشاشة قيد البناء في المراحل القادمة",
+  "pipListening": "تستمع الآن"
 }

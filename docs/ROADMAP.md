@@ -23,12 +23,17 @@
 
 ## Phase 2 — Maquette navigable (TOUS les écrans, données fictives)
 > Périmètre exhaustif = `UX_UI_SPEC.md` section D. Suivre l'ordre G. Rien d'omis.
-- [ ] Données fictives réalistes (mock repositories par feature)
-- [ ] D2 Coquille + OrnateBottomNav + mini-lecteur salon (PiP)
+> Avancement par étapes validées : 2.1 = mock + coquille + accueil ✅ (en revue).
+- [x] Données fictives réalistes (modèles freezed + interfaces de repository +
+      `Mock*Repository` ; salons/utilisateurs arabes, bannières, podiums)
+- [x] D2 Coquille + OrnateBottomNav (5 onglets, bouton central or) +
+      mini-lecteur salon (PiP) avec onde animée
 - [ ] D1 Auth complète (langue, onboarding, téléphone/Google/Apple, OTP, profil,
       priming permissions)
-- [ ] D3 **Accueil/Découverte** (onglets, bannières, RankingCards CP/Club/Wealth,
-      filtres, RoomCards liste + grille, Explorer/Hashtag, Recherche)
+- [x] D3 **Accueil** (onglets, bannières auto-défilantes, RankingCards
+      CP/Club/Wealth, filtres pays+catégorie, RoomCards liste + grille,
+      pull-to-refresh, scroll infini, skeleton/vide/erreur)
+- [ ] D3 Explorer/Hashtag dédiés + **Recherche**
 - [ ] D4 **Salon audio** (cœur) : 8 sièges + tous états, onde sonore, chat,
       UserMiniCard, contrôles hôte/admin, EntryEffectOverlay, gestion salon, annonce,
       musique, lucky bag, PK, créer/éditer salon
@@ -91,11 +96,12 @@
 
 ### Où on en est (mis à jour chaque fin de session)
 - **06/06/2026 — Phase 0 terminée et validée.**
-- **06/06/2026 — Phase 1 codée, en attente de validation visuelle.** Design system
-  complet : tokens (`core/theme/`), thème + skins saisonniers à chaud, 8 familles de
-  composants ornés (`core/widgets/`), **catalogue interne** monté comme écran
-  d'accueil temporaire. 7 tests verts, lint zéro, APK debug reconstruit. Police
-  Cairo bundlée en assets (4 graisses, licence OFL incluse) — google_fonts retiré.
+- **06/06/2026 — Phase 1 validée** (revue visuelle sur Galaxy S21 ✅).
+- **06/06/2026 — Phase 2, étape 2.1 codée, en attente de validation.** Couche mock
+  (freezed + repositories), coquille D2 (OrnateBottomNav + PiP), Accueil D3 complet
+  (bannières, podiums CP/Club/Wealth, filtres, liste/grille, refresh, scroll infini,
+  états). 10 tests verts, lint zéro, déployé sur device. Le catalogue reste
+  accessible via l'icône palette du header (route `/dev/catalog`).
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches
