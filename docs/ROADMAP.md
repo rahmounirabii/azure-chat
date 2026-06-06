@@ -205,6 +205,13 @@
       backend `POST /games/code` (JWT HS256 signé serveur ; proxy démo
       SUD en dev) ; **preuve sur device : vrai Ludo chargé et rejoint**
       (voir journal) — voir docs/GAMES_SETUP.md
+- [x] 7.2b (07/06/2026) **Identité serveur + catalogue 12 jeux** :
+      `/games/code` renvoie aussi l'`uid` signé dans le JWT et le canvas
+      le passe tel quel à `initSDK`/`loadGame` (plus de `'me'` en dur
+      côté client) ; catalogue étendu à 12 jeux de test officiels
+      orientés MENA (لودو، أونو، جاكارو، دومينو، السلم والثعبان،
+      بلياردو، رماية السهام، كيرم، خمسة في صف، ارسم وخمّن، المستذئبون،
+      قنبلة الأرقام), grille scrollable (78 % de l'écran)
 - [ ] 7.3 Compte SUD de production — **bloquant externe client** :
       formulaire <https://www.sud.tech>, obtenir AppID/Key/Secret +
       gameIds licenciés + enregistrement du package

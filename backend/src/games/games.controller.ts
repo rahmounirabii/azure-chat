@@ -34,6 +34,8 @@ export class GamesController {
   async code(@Req() request: AuthedRequest): Promise<{
     code: string;
     appId: string;
+    /** Identité signée dans le `code` — l'app DOIT la passer au SDK. */
+    uid: string;
     expiresInSeconds: number;
   }> {
     const secret = process.env.GAME_APP_SECRET ?? '';
@@ -58,6 +60,7 @@ export class GamesController {
       return {
         code: `${header}.${payload}.${signature}`,
         appId,
+        uid: request.userId,
         expiresInSeconds,
       };
     }
@@ -86,6 +89,7 @@ export class GamesController {
       return {
         code: json.data.code,
         appId: testAppId,
+        uid: request.userId,
         expiresInSeconds,
       };
     }

@@ -20,6 +20,10 @@ game_stage_sheet ─► SudGameCanvas (PlatformView native)
   joueur est un JWT **HS256 `{uid, app_id, exp}` signé côté serveur** par
   `GAME_APP_SECRET` (cf. `backend/src/games/games.controller.ts`). Le SDK
   rappelle `onExpireCode` quand il expire ; l'app redemande au serveur.
+- **L'identité aussi vient du serveur** : la réponse de `/games/code` inclut
+  l'`uid` inscrit dans le JWT, et le canvas passe **cet** uid à
+  `initSDK`/`loadGame`. L'app ne devine jamais son identité (uid ≠ celui du
+  code → le jeu rejette le joueur).
 - L'UI ne dépend que de `MiniGameService` (interface) : sans configuration,
   la **session simulée** (mode démo permanent) anime la scène de jeu.
 
@@ -60,9 +64,18 @@ démo SUD** (`prod-hellosud-base.s00.tech/login/v3`) — voir « Mode test ».
   faite le 06/06/2026 avec un build temporaire sous le package de démo
   (Ludo réel chargé sur device) ; **ne pas re-changer l'applicationId**.
 - Le `code` renvoyé par le login de démo porte un préfixe `1!@#$!` avant le
-  JWT : c'est normal, le SDK le consomme tel quel.
-- GameIDs de test : Ludo `1468180338417074177`, UMO `1472142559912517633`,
-  fléchettes `1461228379255603251`, Gomoku `1461297734886621238`.
+  JWT : c'est normal, le SDK le consomme tel quel (et il conserve bien
+  l'`uid` envoyé — vérifié : pas de remappage côté démo SUD).
+- **Catalogue de test embarqué** (12 jeux, choisis pour le public MENA dans
+  la liste officielle `hello-sud-plus`) : لودو Ludo `1468180338417074177`,
+  أونو UMO `1472142559912517633`, جاكارو Jackaroo `1848188045807976450`,
+  دومينو `1537330258004504578`, السلم والثعبان `1716668321022017537`,
+  بلياردو (8-ball) `1739914495960793090`, رماية السهام `1461228379255603251`,
+  كيرم (carrom) `1777154372100497410`, خمسة في صف (Gomoku)
+  `1461297734886621238`, ارسم وخمّن `1461228410184400899`, المستذئبون
+  (loup-garou) `1472142747708284929`, قنبلة الأرقام `1468091457989509190`.
+  Liste complète :
+  <https://github.com/SudTechnology/hello-sud-plus-h5> (`home.json`).
 
 ## Obtenir le compte de production (action client)
 

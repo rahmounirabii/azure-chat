@@ -73,33 +73,37 @@ class _SudGameCanvasState extends State<SudGameCanvas> {
     final viewId = _viewId;
     if (viewId == null) return;
     try {
-      await SudGipPlugin.updateCode(viewId, await _session.codeProvider());
+      final auth = await _session.authProvider();
+      await SudGipPlugin.updateCode(viewId, auth.code);
     } on Exception {
       // Le SDK redemandera ; l'erreur réseau est transitoire.
     }
   }
 
-  /// PlatformView prête → init SDK → code → chargement du jeu.
+  /// PlatformView prête → auth serveur (code + uid) → init SDK →
+  /// chargement du jeu. L'uid vient de la réponse `/games/code` : c'est
+  /// celui inscrit dans le JWT — jamais déduit côté client, sinon le
+  /// jeu rejette le joueur (uid ≠ celui du code).
   Future<void> _boot(int viewId) async {
     if (_viewId != null) return; // déjà démarré (garde anti-rechargement).
     _viewId = viewId;
     try {
+      final auth = await _session.authProvider();
       final init = await SudGipPlugin.initSDKWithEnv(
         AppConfig.gameAppId,
         AppConfig.gameAppKey,
-        'me',
+        auth.uid,
         AppConfig.gameTestEnv,
       );
       if (init['retCode'] != 0) {
         throw StateError('initSDK → ${init['retCode']} ${init['retMsg']}');
       }
-      final code = await _session.codeProvider();
       SudGipPlugin.setFSMGame(viewId, _fsm);
       final load = await SudGipPlugin.loadGame(
         viewId,
-        'me',
+        auth.uid,
         _session.roomId,
-        code,
+        auth.code,
         _session.game.id,
         'ar', // les jeux SUD parlent arabe nativement.
         _viewInfoJson(),

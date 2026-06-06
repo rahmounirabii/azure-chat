@@ -4,13 +4,19 @@ import 'package:azure_chat/core/network/api_client.dart';
 import 'package:azure_chat/features/games/domain/mini_game_service.dart';
 import 'package:azure_chat/features/room/domain/mini_user.dart';
 
+/// Auth d'un joueur pour le SDK : le `code` signé par **notre** serveur
+/// et l'`uid` qu'il y a inscrit. L'app passe cet uid tel quel au SDK
+/// (`initSDK`/`loadGame`) — identité = vérité serveur, jamais devinée
+/// côté client (sinon le jeu rejette le joueur : uid ≠ celui du JWT).
+typedef SudGameAuth = ({String code, String uid});
+
 /// Implémentation **réelle** de [MiniGameService] : jeux du SDK
 /// **SUD GIP** (`sud_gip_plugin`). Activée par
 /// `--dart-define=GAME_APP_ID/GAME_APP_KEY` (+ API pour le `code`).
 ///
 /// Les `gameId` ci-dessous sont ceux du **catalogue de test officiel**
-/// SUD (démo publique) — le compte business du client les remplacera par
-/// ses jeux licenciés (docs/GAMES_SETUP.md).
+/// SUD (`hello-sud-plus`) — le compte business du client les remplacera
+/// par ses jeux licenciés (docs/GAMES_SETUP.md).
 class SudMiniGameService implements MiniGameService {
   /// Crée le service réel.
   SudMiniGameService(this._client);
@@ -33,6 +39,34 @@ class SudMiniGameService implements MiniGameService {
       maxPlayers: 6,
     ),
     MiniGame(
+      id: '1848188045807976450', // Jackaroo — incontournable au Golfe.
+      name: 'جاكارو',
+      emoji: '♠️',
+      minPlayers: 2,
+      maxPlayers: 4,
+    ),
+    MiniGame(
+      id: '1537330258004504578', // 多米诺 — dominos.
+      name: 'دومينو',
+      emoji: '🁢',
+      minPlayers: 2,
+      maxPlayers: 4,
+    ),
+    MiniGame(
+      id: '1716668321022017537', // 蛇梯 — échelles et serpents.
+      name: 'السلم والثعبان',
+      emoji: '🐍',
+      minPlayers: 2,
+      maxPlayers: 4,
+    ),
+    MiniGame(
+      id: '1739914495960793090', // 美式8球 — billard américain.
+      name: 'بلياردو',
+      emoji: '🎱',
+      minPlayers: 2,
+      maxPlayers: 2,
+    ),
+    MiniGame(
       id: '1461228379255603251', // 飞镖达人 — fléchettes.
       name: 'رماية السهام',
       emoji: '🎯',
@@ -40,11 +74,39 @@ class SudMiniGameService implements MiniGameService {
       maxPlayers: 6,
     ),
     MiniGame(
+      id: '1777154372100497410', // 克朗棋 — carrom.
+      name: 'كيرم',
+      emoji: '🥌',
+      minPlayers: 2,
+      maxPlayers: 4,
+    ),
+    MiniGame(
       id: '1461297734886621238', // 五子棋 — Gomoku.
       name: 'خمسة في صف',
       emoji: '⚪',
       minPlayers: 2,
       maxPlayers: 2,
+    ),
+    MiniGame(
+      id: '1461228410184400899', // 你画我猜 — dessine et devine.
+      name: 'ارسم وخمّن',
+      emoji: '🎨',
+      minPlayers: 2,
+      maxPlayers: 8,
+    ),
+    MiniGame(
+      id: '1472142747708284929', // 狼人杀 — loup-garou.
+      name: 'المستذئبون',
+      emoji: '🐺',
+      minPlayers: 6,
+      maxPlayers: 10,
+    ),
+    MiniGame(
+      id: '1468091457989509190', // 数字炸弹 — bombe des chiffres.
+      name: 'قنبلة الأرقام',
+      emoji: '💣',
+      minPlayers: 2,
+      maxPlayers: 8,
     ),
   ];
 
@@ -61,13 +123,16 @@ class SudMiniGameService implements MiniGameService {
     return SudGameSession(
       game: game,
       roomId: roomId,
-      codeProvider: () async {
+      authProvider: () async {
         final (status, json) =
             await _client.postJson('/games/code', const {});
         if (status != 200 && status != 201) {
           throw StateError('games/code → HTTP $status');
         }
-        return json['code'] as String;
+        return (
+          code: json['code'] as String,
+          uid: json['uid'] as String? ?? 'me',
+        );
       },
     );
   }
@@ -80,7 +145,7 @@ class SudGameSession implements MiniGameSession {
   SudGameSession({
     required this.game,
     required this.roomId,
-    required this.codeProvider,
+    required this.authProvider,
   });
 
   @override
@@ -89,8 +154,9 @@ class SudGameSession implements MiniGameSession {
   /// Salon dans lequel la partie se joue (même `roomId` = même table).
   final String roomId;
 
-  /// Fournit un `code` d'auth frais (`/games/code`, re-signé à expiration).
-  final Future<String> Function() codeProvider;
+  /// Fournit un `code` frais + l'uid signé (`/games/code`, re-signé à
+  /// l'expiration).
+  final Future<SudGameAuth> Function() authProvider;
 
   final _events = StreamController<GameSessionEvent>.broadcast();
 
