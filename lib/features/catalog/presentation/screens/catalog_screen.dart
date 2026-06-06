@@ -7,6 +7,7 @@ import 'package:azure_chat/core/theme/seasonal/seasonal_skin_provider.dart';
 import 'package:azure_chat/core/widgets/app_avatar.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
 import 'package:azure_chat/core/widgets/currency_chips.dart';
+import 'package:azure_chat/core/widgets/global_states.dart';
 import 'package:azure_chat/core/widgets/identity_chips.dart';
 import 'package:azure_chat/core/widgets/level_badges.dart';
 import 'package:azure_chat/core/widgets/ornate_frame.dart';
@@ -87,6 +88,8 @@ class CatalogScreen extends ConsumerWidget {
                     _FramesSection(),
                     _SectionTitle('الصور الرمزية'),
                     _AvatarsSection(),
+                    _SectionTitle('الحالات العامة'),
+                    _GlobalStatesSection(),
                     SizedBox(height: AppSpacing.xxl),
                   ],
                 ),
@@ -408,6 +411,22 @@ class _FramesSection extends StatelessWidget {
               Text(tier.name, style: AppTypography.overline),
             ],
           ),
+      ],
+    );
+  }
+}
+
+/// États globaux : bannière hors-ligne + maintenance (D12-52).
+class _GlobalStatesSection extends StatelessWidget {
+  const _GlobalStatesSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      children: [
+        OfflineBanner(),
+        SizedBox(height: AppSpacing.md),
+        SizedBox(height: 220, child: MaintenanceView()),
       ],
     );
   }

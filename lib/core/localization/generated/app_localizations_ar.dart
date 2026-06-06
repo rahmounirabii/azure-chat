@@ -843,4 +843,141 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rankAgencies => 'الوكالات';
+
+  @override
+  String get agencyTitle => 'الوكالة';
+
+  @override
+  String get agencyHosts => 'المضيفون';
+
+  @override
+  String get agencyJoin => 'انضم كمضيف';
+
+  @override
+  String get agencyJoined => 'تم استلام طلبك — سنتواصل معك ✨';
+
+  @override
+  String get agencyManage => 'إدارة المضيفين';
+
+  @override
+  String get agencyRevenue => 'إيرادات هذا الشهر';
+
+  @override
+  String agencyHours(int n) {
+    return '$n ساعة';
+  }
+
+  @override
+  String get clubTitle => 'النادي';
+
+  @override
+  String get clubMembers => 'الأعضاء';
+
+  @override
+  String get clubRoom => 'غرفة النادي';
+
+  @override
+  String get clubJoinRoom => 'ادخل الغرفة';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsAccount => 'الحساب والأمان';
+
+  @override
+  String get settingsLinkedAccounts => 'الحسابات المرتبطة';
+
+  @override
+  String get settingsPhone => 'رقم الهاتف';
+
+  @override
+  String get settingsPrivacy => 'الخصوصية';
+
+  @override
+  String get settingsWhoCanMessage => 'من يمكنه مراسلتي';
+
+  @override
+  String get everyone => 'الجميع';
+
+  @override
+  String get friendsOnly => 'الأصدقاء فقط';
+
+  @override
+  String get nobody => 'لا أحد';
+
+  @override
+  String get settingsBlockList => 'قائمة الحظر';
+
+  @override
+  String get unblock => 'إلغاء الحظر';
+
+  @override
+  String get blockListEmpty => 'لا يوجد محظورون';
+
+  @override
+  String get settingsInvisible => 'الوضع الخفي';
+
+  @override
+  String get settingsNotifications => 'الإشعارات';
+
+  @override
+  String get notifRooms => 'دعوات الغرف';
+
+  @override
+  String get notifMessages => 'الرسائل الخاصة';
+
+  @override
+  String get notifEvents => 'الفعاليات والعروض';
+
+  @override
+  String get settingsLanguage => 'اللغة';
+
+  @override
+  String get settingsSeasonalTheme => 'الثيم الموسمي';
+
+  @override
+  String get themeRoyal => 'الليل الملكي';
+
+  @override
+  String get themeRamadan => 'ليالي رمضان';
+
+  @override
+  String get settingsTeenMode => 'وضع المراهقين';
+
+  @override
+  String get settingsHelp => 'المساعدة والملاحظات';
+
+  @override
+  String get settingsReportProblem => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get settingsAbout => 'حول التطبيق';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get logoutConfirm => 'هل تريد تسجيل الخروج؟';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountConfirm => 'سيتم حذف حسابك نهائياً. هل أنت متأكد؟';
+
+  @override
+  String get confirm => 'تأكيد';
+
+  @override
+  String get offlineBanner => 'لا يوجد اتصال بالإنترنت 📡';
+
+  @override
+  String get maintenanceTitle => 'صيانة مجدولة';
+
+  @override
+  String get maintenanceBody => 'نعود إليكم قريباً بتجربة أفضل 🛠️';
+
+  @override
+  String get statesSection => 'الحالات العامة';
 }

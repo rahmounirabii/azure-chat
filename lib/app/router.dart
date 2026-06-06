@@ -1,6 +1,7 @@
 import 'package:azure_chat/app/shell/main_shell.dart';
 import 'package:azure_chat/features/activities/presentation/screens/activities_screens.dart';
 import 'package:azure_chat/features/activities/presentation/screens/wheel_screen.dart';
+import 'package:azure_chat/features/agency/presentation/screens/agency_screens.dart';
 import 'package:azure_chat/features/auth/presentation/screens/language_screen.dart';
 import 'package:azure_chat/features/auth/presentation/screens/login_screen.dart';
 import 'package:azure_chat/features/auth/presentation/screens/onboarding_screen.dart';
@@ -21,6 +22,7 @@ import 'package:azure_chat/features/profile/presentation/screens/edit_profile_sc
 import 'package:azure_chat/features/profile/presentation/screens/my_profile_screen.dart';
 import 'package:azure_chat/features/profile/presentation/screens/other_profile_screen.dart';
 import 'package:azure_chat/features/profile/presentation/screens/relations_screen.dart';
+import 'package:azure_chat/features/profile/presentation/screens/settings_screen.dart';
 import 'package:azure_chat/features/rankings/presentation/screens/rankings_screen.dart';
 import 'package:azure_chat/features/room/domain/mini_user.dart';
 import 'package:azure_chat/features/room/presentation/screens/room_screen.dart';
@@ -129,6 +131,21 @@ abstract final class AppRoutes {
 
   /// Classements complets (extra : int onglet initial).
   static const String rankings = '/rankings';
+
+  /// Page d'agence (وكالة).
+  static const String agency = '/agency';
+
+  /// Gestion des hôtes (propriétaire d'agence).
+  static const String hostsManagement = '/agency/hosts';
+
+  /// Page de club (نادي).
+  static const String club = '/club';
+
+  /// Paramètres.
+  static const String settings = '/settings';
+
+  /// Liste de blocage.
+  static const String blockList = '/settings/block-list';
 
   /// Catalogue interne du design system (storybook de dev).
   static const String catalog = '/dev/catalog';
@@ -294,6 +311,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.rankings,
         builder: (context, state) =>
             RankingsScreen(initialTab: (state.extra as int?) ?? 0),
+      ),
+      GoRoute(
+        path: AppRoutes.agency,
+        builder: (context, state) => const AgencyScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.hostsManagement,
+        builder: (context, state) => const HostsManagementScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.club,
+        builder: (context, state) => const ClubScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.blockList,
+        builder: (context, state) => const BlockListScreen(),
       ),
       GoRoute(
         path: AppRoutes.catalog,

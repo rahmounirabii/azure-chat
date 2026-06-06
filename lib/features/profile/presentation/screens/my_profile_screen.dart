@@ -98,6 +98,15 @@ class MyProfileScreen extends ConsumerWidget {
                       ),
                       tooltip: l10n.editProfile,
                     ),
+                    IconButton(
+                      onPressed: () =>
+                          unawaited(context.push(AppRoutes.settings)),
+                      icon: const Icon(
+                        Icons.settings,
+                        color: AppColors.textMedium,
+                      ),
+                      tooltip: l10n.settingsTitle,
+                    ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -250,6 +259,18 @@ class MyProfileScreen extends ConsumerWidget {
                   color: AppColors.cpMagenta,
                   label: l10n.cpCenter,
                   route: AppRoutes.cp,
+                ),
+                _LinkTile(
+                  icon: Icons.shield,
+                  color: AppColors.info,
+                  label: l10n.agencyTitle,
+                  route: AppRoutes.agency,
+                ),
+                _LinkTile(
+                  icon: Icons.emoji_events,
+                  color: AppColors.warning,
+                  label: l10n.clubTitle,
+                  route: AppRoutes.club,
                 ),
               ],
             ),

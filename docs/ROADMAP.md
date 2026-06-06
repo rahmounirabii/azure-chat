@@ -95,9 +95,18 @@
       المستقبلون/النجوم/الوكالات) × 4 portées (jour/semaine/mois/total),
       **podium orné** (n°1 couronné cadre or au centre, argent/bronze) +
       rangs 4-10 ; cartes CP/Club/Wealth de l'accueil → onglet correspondant
-- [ ] D11 Agences (وكالة) + Clubs (نادي)
-- [ ] D12 Paramètres complets + **tous les états globaux** (skeleton/vide/erreur/
-      offline/maintenance/permission)
+- [x] D11 Agences + Clubs (2.9) : page d'agence (bannière, stats, grille
+      d'hôtes, rejoindre comme hôte, **gestion d'hôtes** — heures/💎/
+      tendance + revenus du mois), page de club (niveau + progression,
+      membres, **salon du club → on y entre vraiment**) ; accès depuis
+      Mon profil ; KYC/payouts = phase backend
+- [x] D12 Paramètres (2.9) : compte & sécurité, confidentialité (qui peut
+      m'écrire, **liste de blocage** avec déblocage, invisible),
+      notifications, **langue (bascule réelle AR⇆EN)**, **thème saisonnier
+      (bascule réelle)**, mode jeune, aide/signalement, à propos,
+      déconnexion + suppression (double confirmation) ; états globaux :
+      OfflineBanner + MaintenanceView (exposés au catalogue) — skeleton/
+      vide/erreur déjà sur chaque écran
 
 ## Phase 3 — Polish & feel
 - [ ] Micro-interactions (montée sur scène, envoi de cadeau qui « claque », level-up)
@@ -177,12 +186,13 @@
   Les onglets النشاطات (Moments pour l'instant — les Activités D9 le
   rejoindront) et المحادثة sont vivants. 30 tests verts, lint zéro, vérifié
   sur device. Plus aucun écran placeholder dans la coquille.
-- **06/06/2026 — Phase 2.7 validée.**
-- **06/06/2026 — Phase 2.8 codée (D9 Activités + D10 Classements), en attente
-  de validation.** 30 tests verts, lint zéro, vérifié sur device (activités,
-  détail événement, roue, podium CP). L'onglet 2 = لحظات | النشاطات.
-- Prochaine étape (2.9) : **D11 Agences/Clubs + D12 Paramètres & états
-  globaux** — dernière ligne droite de la maquette navigable.
+- **06/06/2026 — Phases 2.7 et 2.8 validées.**
+- **06/06/2026 — Phase 2.9 codée (D11 + D12) → 🎉 PHASE 2 COMPLÈTE, en
+  attente de validation finale.** Tout le périmètre D1→D12 de UX_UI_SPEC
+  est navigable en données fictives : ~45 écrans, 30 tests verts, lint zéro.
+- **Prochaine étape : Phase 3 — Polish & feel** (micro-interactions, golden
+  tests, haptique/sons, revue complète sur device) puis revue générale de la
+  maquette avec le client.
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches

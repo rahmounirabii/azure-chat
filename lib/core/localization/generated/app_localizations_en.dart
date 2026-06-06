@@ -847,4 +847,143 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rankAgencies => 'Agencies';
+
+  @override
+  String get agencyTitle => 'Agency';
+
+  @override
+  String get agencyHosts => 'Hosts';
+
+  @override
+  String get agencyJoin => 'Join as a host';
+
+  @override
+  String get agencyJoined => 'Request received — we will contact you ✨';
+
+  @override
+  String get agencyManage => 'Manage hosts';
+
+  @override
+  String get agencyRevenue => 'This month\'s revenue';
+
+  @override
+  String agencyHours(int n) {
+    return '$n h';
+  }
+
+  @override
+  String get clubTitle => 'Club';
+
+  @override
+  String get clubMembers => 'Members';
+
+  @override
+  String get clubRoom => 'Club room';
+
+  @override
+  String get clubJoinRoom => 'Enter room';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsAccount => 'Account & security';
+
+  @override
+  String get settingsLinkedAccounts => 'Linked accounts';
+
+  @override
+  String get settingsPhone => 'Phone number';
+
+  @override
+  String get settingsPrivacy => 'Privacy';
+
+  @override
+  String get settingsWhoCanMessage => 'Who can message me';
+
+  @override
+  String get everyone => 'Everyone';
+
+  @override
+  String get friendsOnly => 'Friends only';
+
+  @override
+  String get nobody => 'Nobody';
+
+  @override
+  String get settingsBlockList => 'Block list';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get blockListEmpty => 'No blocked users';
+
+  @override
+  String get settingsInvisible => 'Invisible mode';
+
+  @override
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String get notifRooms => 'Room invites';
+
+  @override
+  String get notifMessages => 'Private messages';
+
+  @override
+  String get notifEvents => 'Events & offers';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsSeasonalTheme => 'Seasonal theme';
+
+  @override
+  String get themeRoyal => 'Royal night';
+
+  @override
+  String get themeRamadan => 'Ramadan nights';
+
+  @override
+  String get settingsTeenMode => 'Teen mode';
+
+  @override
+  String get settingsHelp => 'Help & feedback';
+
+  @override
+  String get settingsReportProblem => 'Report a problem';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get logout => 'Log out';
+
+  @override
+  String get logoutConfirm => 'Do you want to log out?';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Your account will be permanently deleted. Are you sure?';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get offlineBanner => 'No internet connection 📡';
+
+  @override
+  String get maintenanceTitle => 'Scheduled maintenance';
+
+  @override
+  String get maintenanceBody =>
+      'We\'ll be back soon with a better experience 🛠️';
+
+  @override
+  String get statesSection => 'Global states';
 }

@@ -1705,6 +1705,276 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الوكالات'**
   String get rankAgencies;
+
+  /// No description provided for @agencyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوكالة'**
+  String get agencyTitle;
+
+  /// No description provided for @agencyHosts.
+  ///
+  /// In ar, this message translates to:
+  /// **'المضيفون'**
+  String get agencyHosts;
+
+  /// No description provided for @agencyJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضم كمضيف'**
+  String get agencyJoin;
+
+  /// No description provided for @agencyJoined.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استلام طلبك — سنتواصل معك ✨'**
+  String get agencyJoined;
+
+  /// No description provided for @agencyManage.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة المضيفين'**
+  String get agencyManage;
+
+  /// No description provided for @agencyRevenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيرادات هذا الشهر'**
+  String get agencyRevenue;
+
+  /// No description provided for @agencyHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} ساعة'**
+  String agencyHours(int n);
+
+  /// No description provided for @clubTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النادي'**
+  String get clubTitle;
+
+  /// No description provided for @clubMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعضاء'**
+  String get clubMembers;
+
+  /// No description provided for @clubRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفة النادي'**
+  String get clubRoom;
+
+  /// No description provided for @clubJoinRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل الغرفة'**
+  String get clubJoinRoom;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب والأمان'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsLinkedAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات المرتبطة'**
+  String get settingsLinkedAccounts;
+
+  /// No description provided for @settingsPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get settingsPhone;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsWhoCanMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'من يمكنه مراسلتي'**
+  String get settingsWhoCanMessage;
+
+  /// No description provided for @everyone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجميع'**
+  String get everyone;
+
+  /// No description provided for @friendsOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصدقاء فقط'**
+  String get friendsOnly;
+
+  /// No description provided for @nobody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أحد'**
+  String get nobody;
+
+  /// No description provided for @settingsBlockList.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة الحظر'**
+  String get settingsBlockList;
+
+  /// No description provided for @unblock.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحظر'**
+  String get unblock;
+
+  /// No description provided for @blockListEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد محظورون'**
+  String get blockListEmpty;
+
+  /// No description provided for @settingsInvisible.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع الخفي'**
+  String get settingsInvisible;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get settingsNotifications;
+
+  /// No description provided for @notifRooms.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوات الغرف'**
+  String get notifRooms;
+
+  /// No description provided for @notifMessages.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسائل الخاصة'**
+  String get notifMessages;
+
+  /// No description provided for @notifEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعاليات والعروض'**
+  String get notifEvents;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsSeasonalTheme.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثيم الموسمي'**
+  String get settingsSeasonalTheme;
+
+  /// No description provided for @themeRoyal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الليل الملكي'**
+  String get themeRoyal;
+
+  /// No description provided for @themeRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليالي رمضان'**
+  String get themeRamadan;
+
+  /// No description provided for @settingsTeenMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع المراهقين'**
+  String get settingsTeenMode;
+
+  /// No description provided for @settingsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة والملاحظات'**
+  String get settingsHelp;
+
+  /// No description provided for @settingsReportProblem.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإبلاغ عن مشكلة'**
+  String get settingsReportProblem;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'حول التطبيق'**
+  String get settingsAbout;
+
+  /// No description provided for @logout.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get logout;
+
+  /// No description provided for @logoutConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد تسجيل الخروج؟'**
+  String get logoutConfirm;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم حذف حسابك نهائياً. هل أنت متأكد؟'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get confirm;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت 📡'**
+  String get offlineBanner;
+
+  /// No description provided for @maintenanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيانة مجدولة'**
+  String get maintenanceTitle;
+
+  /// No description provided for @maintenanceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعود إليكم قريباً بتجربة أفضل 🛠️'**
+  String get maintenanceBody;
+
+  /// No description provided for @statesSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالات العامة'**
+  String get statesSection;
 }
 
 class _AppLocalizationsDelegate
