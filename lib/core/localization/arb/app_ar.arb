@@ -113,5 +113,58 @@
   "permissionNotifTitle": "الإشعارات",
   "permissionNotifSubtitle": "لتصلك دعوات الغرف ورسائل أصدقائك",
   "allowAndContinue": "السماح والمتابعة",
-  "later": "لاحقاً"
+  "later": "لاحقاً",
+  "roomIdLabel": "ID: {id}",
+  "@roomIdLabel": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "follow": "متابعة",
+  "following": "أتابعه",
+  "chatHint": "اكتب رسالة…",
+  "giftDrawerTitle": "الهدايا",
+  "giftTabNormal": "عادية",
+  "giftTabLuxury": "فاخرة",
+  "giftTabCp": "CP",
+  "giftTabLucky": "الحظ",
+  "giftTabBag": "حقيبتي",
+  "bagEmpty": "حقيبتك فارغة",
+  "recipientLabel": "إلى",
+  "recipientHost": "المضيف",
+  "recipientAll": "الجميع",
+  "sendGift": "إرسال",
+  "recharge": "شحن",
+  "insufficientCoins": "رصيدك لا يكفي — اشحن الآن 🪙",
+  "luckyOddsLabel": "نسب الحظ: {odds}",
+  "@luckyOddsLabel": {
+    "placeholders": {
+      "odds": {
+        "type": "String"
+      }
+    }
+  },
+  "miniGift": "هدية",
+  "miniMention": "منشن",
+  "miniProfile": "الملف",
+  "hostMute": "كتم",
+  "hostUnmute": "إلغاء الكتم",
+  "hostKick": "طرد",
+  "hostLock": "قفل المقعد",
+  "hostUnlock": "فتح المقعد",
+  "report": "تبليغ",
+  "vipEntry": "{name} · VIP{level} دخل الغرفة بأبهة",
+  "@vipEntry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "hostBadge": "مضيف"
 }

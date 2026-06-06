@@ -13,7 +13,7 @@ import 'package:azure_chat/features/home/presentation/widgets/home_filter_bar.da
 import 'package:azure_chat/features/home/presentation/widgets/ranking_cards_row.dart';
 import 'package:azure_chat/features/home/presentation/widgets/room_cards.dart';
 import 'package:azure_chat/features/room/domain/room.dart';
-import 'package:azure_chat/features/room/presentation/state/current_room_provider.dart';
+import 'package:azure_chat/features/room/presentation/state/room_session_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -300,9 +300,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _enterRoom(BuildContext context, AppLocalizations l10n, Room room) {
-    // D4 livrera l'écran salon ; en attendant : mini-lecteur PiP + info.
-    ref.read(currentRoomProvider.notifier).enter(room);
-    _comingSoon(context, l10n);
+    // Démarre la session (simulation vivante) et ouvre le salon plein écran.
+    ref.read(roomSessionProvider.notifier).enter(room);
+    unawaited(context.push(AppRoutes.room));
   }
 }
 

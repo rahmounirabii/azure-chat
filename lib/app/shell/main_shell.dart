@@ -1,6 +1,7 @@
+import 'package:azure_chat/app/router.dart';
 import 'package:azure_chat/app/shell/ornate_bottom_nav.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
-import 'package:azure_chat/features/room/presentation/state/current_room_provider.dart';
+import 'package:azure_chat/features/room/presentation/state/room_session_provider.dart';
 import 'package:azure_chat/features/room/presentation/widgets/room_pip_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,7 +22,7 @@ class MainShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final currentRoom = ref.watch(currentRoomProvider);
+    final session = ref.watch(roomSessionProvider);
     // 4 branches (accueil, activités, messages, moi) pour 5 emplacements de
     // nav : l'emplacement 2 est le bouton central « salon », hors branches.
     final branch = navigationShell.currentIndex;
@@ -32,13 +33,13 @@ class MainShell extends ConsumerWidget {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (currentRoom != null)
+          if (session != null)
             RoomPipBar(
-              room: currentRoom,
-              // L'écran salon plein écran arrive en D4 — le tap est inerte.
-              onTap: () {},
+              room: session.room,
+              // Rouvre le salon en plein écran.
+              onTap: () => context.push(AppRoutes.room),
               onClose: () =>
-                  ref.read(currentRoomProvider.notifier).leave(),
+                  ref.read(roomSessionProvider.notifier).leave(),
             ),
           OrnateBottomNav(
             currentIndex: navIndex,

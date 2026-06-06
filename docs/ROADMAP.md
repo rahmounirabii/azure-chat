@@ -37,12 +37,19 @@
       CP/Club/Wealth, filtres pays+catégorie, RoomCards liste + grille,
       pull-to-refresh, scroll infini, skeleton/vide/erreur)
 - [ ] D3 Explorer/Hashtag dédiés + **Recherche**
-- [ ] D4 **Salon audio** (cœur) : 8 sièges + tous états, onde sonore, chat,
-      UserMiniCard, contrôles hôte/admin, EntryEffectOverlay, gestion salon, annonce,
-      musique, lucky bag, PK, créer/éditer salon
-- [ ] D4 **GiftDrawer** (onglets, combo, destinataire, **lucky + probabilités**) +
-      GiftAnimationOverlay
-- [ ] D4 Mini-jeu (écran d'intégration maquette)
+- [x] D4 **Salon audio** (cœur) : hôte + 8 sièges tous états (vide/verrouillé/
+      occupé/muet/VIP/diamant), **onde sonore animée** sur les sièges qui parlent,
+      chat vivant (texte/système/cadeau, badges VIP, défilement auto),
+      UserMiniCard avec **contrôles hôte fonctionnels** (mute/kick/verrouillage),
+      EntryEffectOverlay (entrées VIP), réactions emoji flottantes, micro on/off,
+      suivre l'hôte, **minimiser → PiP → rouvrir/quitter**, session simulée
+      vivante (Timers : parleurs, messages, entrées)
+- [x] D4 **GiftDrawer** (5 onglets, grille, combo ×1/×10/×99, destinataire par
+      siège, **lucky + probabilités affichées**, solde + recharge mock, solde
+      insuffisant) + **GiftAnimationOverlay proportionné à la valeur** (pop /
+      moyen / spectaculaire avec halo + secousse)
+- [ ] D4 (suite 2.4) : gestion salon hôte (panneau), annonce, musique, lucky bag,
+      PK, créer/éditer salon, mini-jeu (écran d'intégration maquette)
 - [ ] D5 Économie : Portefeuille (Coins/Diamants), Recharge, **Boutique** (frames,
       effets, véhicules, bulles, thèmes, ID spéciaux, plaques), Mon sac
 - [ ] D6 Profil (mien + autre), Édition, **Centre niveaux** (richesse/charme), **VIP**,
@@ -106,8 +113,14 @@
   (OTP démo : 123456 ; invité court-circuite vers l'accueil). La maquette rejoue
   l'auth à chaque lancement (pas de persistance en phase maquette — voulu).
   12 tests verts (dont flux complet + OTP erreur/succès), lint zéro, déployé.
-- Prochaine étape (2.3) : **D4 Salon audio** — le cœur (sièges, chat, contrôles,
-  GiftDrawer + animations de cadeaux).
+- **06/06/2026 — Phase 2.2 + onboarding immersif validés.**
+- **06/06/2026 — Phase 2.3 codée (Salon audio D4 cœur), en attente de validation.**
+  Salon vivant simulé (RoomSessionNotifier — sera remplacé par SDK+backend sans
+  toucher l'UI), GiftDrawer complet, animations cadeau/entrée VIP/réactions,
+  PiP fonctionnel. 16 tests verts, lint zéro, parcours complet vérifié sur device
+  (overflow clavier détecté et corrigé). En maquette tu as le **rôle hôte**.
+- Prochaine étape (2.4) : compléments D4 (panneau hôte, annonce, créer/éditer
+  salon, mini-jeu) ou D5 Économie (portefeuille, recharge, boutique).
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches

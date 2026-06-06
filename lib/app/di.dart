@@ -10,6 +10,8 @@ library;
 
 import 'package:azure_chat/features/auth/data/mock_auth_repository.dart';
 import 'package:azure_chat/features/auth/domain/auth_repository.dart';
+import 'package:azure_chat/features/gifts/data/mock_gift_repository.dart';
+import 'package:azure_chat/features/gifts/domain/gift_repository.dart';
 import 'package:azure_chat/features/home/data/mock_home_repository.dart';
 import 'package:azure_chat/features/home/domain/home_repository.dart';
 import 'package:azure_chat/features/room/data/mock_room_repository.dart';
@@ -29,4 +31,9 @@ final roomRepositoryProvider = Provider<RoomRepository>(
 /// Accès au contenu de l'accueil (mock en phase maquette).
 final homeRepositoryProvider = Provider<HomeRepository>(
   (ref) => const MockHomeRepository(),
+);
+
+/// Catalogue de cadeaux (mock en phase maquette).
+final giftRepositoryProvider = Provider<GiftRepository>(
+  (ref) => const MockGiftRepository(),
 );

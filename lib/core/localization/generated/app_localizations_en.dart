@@ -278,4 +278,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get later => 'Later';
+
+  @override
+  String roomIdLabel(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get follow => 'Follow';
+
+  @override
+  String get following => 'Following';
+
+  @override
+  String get chatHint => 'Type a message…';
+
+  @override
+  String get giftDrawerTitle => 'Gifts';
+
+  @override
+  String get giftTabNormal => 'Classic';
+
+  @override
+  String get giftTabLuxury => 'Luxury';
+
+  @override
+  String get giftTabCp => 'CP';
+
+  @override
+  String get giftTabLucky => 'Lucky';
+
+  @override
+  String get giftTabBag => 'My bag';
+
+  @override
+  String get bagEmpty => 'Your bag is empty';
+
+  @override
+  String get recipientLabel => 'To';
+
+  @override
+  String get recipientHost => 'Host';
+
+  @override
+  String get recipientAll => 'Everyone';
+
+  @override
+  String get sendGift => 'Send';
+
+  @override
+  String get recharge => 'Top up';
+
+  @override
+  String get insufficientCoins => 'Not enough coins — top up now 🪙';
+
+  @override
+  String luckyOddsLabel(String odds) {
+    return 'Odds: $odds';
+  }
+
+  @override
+  String get miniGift => 'Gift';
+
+  @override
+  String get miniMention => 'Mention';
+
+  @override
+  String get miniProfile => 'Profile';
+
+  @override
+  String get hostMute => 'Mute';
+
+  @override
+  String get hostUnmute => 'Unmute';
+
+  @override
+  String get hostKick => 'Kick';
+
+  @override
+  String get hostLock => 'Lock seat';
+
+  @override
+  String get hostUnlock => 'Unlock seat';
+
+  @override
+  String get report => 'Report';
+
+  @override
+  String vipEntry(String name, int level) {
+    return '$name · VIP$level entered in style';
+  }
+
+  @override
+  String get hostBadge => 'Host';
 }

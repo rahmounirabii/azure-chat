@@ -1,0 +1,289 @@
+import 'dart:async';
+
+import 'package:azure_chat/core/localization/generated/app_localizations.dart';
+import 'package:azure_chat/core/theme/app_colors.dart';
+import 'package:azure_chat/core/theme/app_spacing.dart';
+import 'package:azure_chat/core/theme/app_typography.dart';
+import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
+import 'package:azure_chat/core/widgets/az_button.dart';
+import 'package:azure_chat/features/room/domain/seat.dart';
+import 'package:azure_chat/features/room/presentation/state/room_session_provider.dart';
+import 'package:azure_chat/features/room/presentation/widgets/gift_drawer.dart';
+import 'package:azure_chat/features/room/presentation/widgets/room_action_bar.dart';
+import 'package:azure_chat/features/room/presentation/widgets/room_chat.dart';
+import 'package:azure_chat/features/room/presentation/widgets/room_overlays.dart';
+import 'package:azure_chat/features/room/presentation/widgets/seat_grid.dart';
+import 'package:azure_chat/features/room/presentation/widgets/user_mini_card.dart';
+import 'package:azure_chat/features/wallet/presentation/state/wallet_providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+/// Salon audio (D4) — le cœur de l'app.
+///
+/// Tout est piloté par [roomSessionProvider] (simulation vivante en
+/// maquette ; SDK audio + backend au câblage). La flèche bas **minimise**
+/// le salon (PiP au-dessus de la nav), la porte le quitte vraiment.
+class RoomScreen extends ConsumerStatefulWidget {
+  /// Crée l'écran du salon en cours.
+  const RoomScreen({super.key});
+
+  @override
+  ConsumerState<RoomScreen> createState() => _RoomScreenState();
+}
+
+class _RoomScreenState extends ConsumerState<RoomScreen> {
+  EntryEvent? _entry;
+  GiftEvent? _gift;
+  final _reactions = <(int, String)>[];
+  var _reactionId = 0;
+
+  static const _quickEmojis = ['❤️', '😂', '🔥', '👏', '😍', '🎉', '💯', '🎲'];
+
+  void _spawnReaction(String emoji) {
+    final id = _reactionId++;
+    setState(() => _reactions.add((id, emoji)));
+    unawaited(HapticFeedback.lightImpact());
+    Future<void>.delayed(const Duration(milliseconds: 1900), () {
+      if (mounted) setState(() => _reactions.removeWhere((r) => r.$1 == id));
+    });
+  }
+
+  void _clearEntryLater(int id) {
+    Future<void>.delayed(const Duration(milliseconds: 3400), () {
+      if (mounted && _entry?.id == id) setState(() => _entry = null);
+    });
+  }
+
+  void _clearGiftLater(GiftEvent event) {
+    final ms = event.priceCoins >= 1000 ? 2100 : 1500;
+    Future<void>.delayed(Duration(milliseconds: ms), () {
+      if (mounted && _gift?.id == event.id) setState(() => _gift = null);
+    });
+  }
+
+  Future<void> _openGiftDrawer({String? preselectedRecipient}) async {
+    final session = ref.read(roomSessionProvider);
+    if (session == null) return;
+    final l10n = AppLocalizations.of(context);
+
+    final request = await showGiftDrawer(context, seats: session.seats);
+    if (request == null || !mounted) return;
+
+    final total = request.gift.priceCoins * request.qty;
+    final ok = ref.read(coinsBalanceProvider.notifier).spend(total);
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.insufficientCoins)),
+      );
+      return;
+    }
+    ref.read(roomSessionProvider.notifier).sendGift(
+          emoji: request.gift.emoji,
+          giftName: request.gift.name,
+          qty: request.qty,
+          priceCoins: request.gift.priceCoins,
+          recipientName: preselectedRecipient ?? request.recipientName,
+        );
+  }
+
+  Future<void> _onSeatTap(Seat seat) async {
+    final notifier = ref.read(roomSessionProvider.notifier);
+    if (seat.user == null) {
+      // Siège vide : l'hôte (toi, en maquette) le verrouille/déverrouille.
+      notifier.hostToggleLock(seat.index);
+      return;
+    }
+    final action = await showUserMiniCard(context, seat: seat);
+    if (!mounted) return;
+    switch (action) {
+      case MiniCardAction.gift:
+        await _openGiftDrawer(preselectedRecipient: seat.user!.name);
+      case MiniCardAction.toggleMute:
+        notifier.hostToggleMute(seat.index);
+      case MiniCardAction.kick:
+        notifier.hostKick(seat.index);
+      case null:
+        break;
+    }
+  }
+
+  void _showEmojiBar() {
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: AppColors.surfaceElevated,
+        builder: (context) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
+            child: Wrap(
+              spacing: AppSpacing.lg,
+              runSpacing: AppSpacing.md,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final emoji in _quickEmojis)
+                  InkWell(
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      _spawnReaction(emoji);
+                    },
+                    customBorder: const CircleBorder(),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.all(AppSpacing.xs),
+                      child: Text(
+                        emoji,
+                        style: const TextStyle(fontSize: 30),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final skin = Theme.of(context).extension<SeasonalSkin>()!;
+    final session = ref.watch(roomSessionProvider);
+    final notifier = ref.read(roomSessionProvider.notifier);
+
+    // Rejoue les événements de session (entrée VIP, cadeau) une seule fois.
+    ref
+      ..listen(roomSessionProvider.select((s) => s?.entryEvent), (_, event) {
+        if (event != null && event.id != _entry?.id) {
+          setState(() => _entry = event);
+          _clearEntryLater(event.id);
+        }
+      })
+      ..listen(roomSessionProvider.select((s) => s?.giftEvent), (_, event) {
+        if (event != null && event.id != _gift?.id) {
+          setState(() => _gift = event);
+          _clearGiftLater(event);
+        }
+      });
+
+    if (session == null) {
+      // Session fermée (PiP quitté) : retour à l'accueil.
+      return const Scaffold(body: SizedBox.shrink());
+    }
+
+    final room = session.room;
+
+    return Scaffold(
+      resizeToAvoidBottomInset: true,
+      body: DecoratedBox(
+        decoration: BoxDecoration(gradient: skin.pageBackground),
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  // ─── En-tête ───
+                  Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: Row(
+                      children: [
+                        // Minimiser (PiP).
+                        AzIconButton(
+                          icon: Icons.keyboard_arrow_down,
+                          onPressed: () => context.pop(),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${room.countryFlag} ${room.name}',
+                                style: AppTypography.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                '${l10n.roomIdLabel(room.id)} · '
+                                '${l10n.onlineCount(session.onlineCount)}',
+                                style: AppTypography.overline,
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Suivre l'hôte.
+                        AzButton(
+                          label: session.isFollowingHost
+                              ? l10n.following
+                              : l10n.follow,
+                          variant: session.isFollowingHost
+                              ? AzButtonVariant.ghost
+                              : AzButtonVariant.secondary,
+                          onPressed: notifier.toggleFollowHost,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        // Quitter pour de bon.
+                        AzIconButton(
+                          icon: Icons.logout,
+                          color: AppColors.error,
+                          onPressed: () {
+                            notifier.leave();
+                            context.pop();
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // ─── Sièges ───
+                  // Flexible + scroll : quand le clavier s'ouvre, la zone
+                  // se compresse sans déborder (le chat garde la priorité).
+                  Flexible(
+                    child: SingleChildScrollView(
+                      physics: const ClampingScrollPhysics(),
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: AppSpacing.md,
+                      ),
+                      child: SeatGrid(
+                        seats: session.seats,
+                        onSeatTap: (seat) => unawaited(_onSeatTap(seat)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  const Divider(height: 1),
+
+                  // ─── Chat ───
+                  Expanded(child: RoomChatList(messages: session.messages)),
+
+                  // ─── Barre d'action ───
+                  RoomActionBar(
+                    isMicOn: session.isMicOn,
+                    onMicToggle: notifier.toggleMic,
+                    onSendMessage: notifier.sendMessage,
+                    onGift: () => unawaited(_openGiftDrawer()),
+                    onEmoji: _showEmojiBar,
+                    onGames: () =>
+                        ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.comingSoon)),
+                    ),
+                  ),
+                ],
+              ),
+
+              // ─── Overlays 🎞️ ───
+              for (final (id, emoji) in _reactions)
+                FloatingReaction(emoji: emoji, id: id),
+              if (_entry != null) EntryEffectOverlay(event: _entry!),
+              if (_gift != null) GiftAnimationOverlay(event: _gift!),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

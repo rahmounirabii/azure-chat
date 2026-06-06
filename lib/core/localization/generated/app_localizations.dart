@@ -613,6 +613,180 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لاحقاً'**
   String get later;
+
+  /// No description provided for @roomIdLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ID: {id}'**
+  String roomIdLabel(String id);
+
+  /// No description provided for @follow.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get follow;
+
+  /// No description provided for @following.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتابعه'**
+  String get following;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رسالة…'**
+  String get chatHint;
+
+  /// No description provided for @giftDrawerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدايا'**
+  String get giftDrawerTitle;
+
+  /// No description provided for @giftTabNormal.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادية'**
+  String get giftTabNormal;
+
+  /// No description provided for @giftTabLuxury.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاخرة'**
+  String get giftTabLuxury;
+
+  /// No description provided for @giftTabCp.
+  ///
+  /// In ar, this message translates to:
+  /// **'CP'**
+  String get giftTabCp;
+
+  /// No description provided for @giftTabLucky.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحظ'**
+  String get giftTabLucky;
+
+  /// No description provided for @giftTabBag.
+  ///
+  /// In ar, this message translates to:
+  /// **'حقيبتي'**
+  String get giftTabBag;
+
+  /// No description provided for @bagEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'حقيبتك فارغة'**
+  String get bagEmpty;
+
+  /// No description provided for @recipientLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى'**
+  String get recipientLabel;
+
+  /// No description provided for @recipientHost.
+  ///
+  /// In ar, this message translates to:
+  /// **'المضيف'**
+  String get recipientHost;
+
+  /// No description provided for @recipientAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجميع'**
+  String get recipientAll;
+
+  /// No description provided for @sendGift.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال'**
+  String get sendGift;
+
+  /// No description provided for @recharge.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحن'**
+  String get recharge;
+
+  /// No description provided for @insufficientCoins.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك لا يكفي — اشحن الآن 🪙'**
+  String get insufficientCoins;
+
+  /// No description provided for @luckyOddsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسب الحظ: {odds}'**
+  String luckyOddsLabel(String odds);
+
+  /// No description provided for @miniGift.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدية'**
+  String get miniGift;
+
+  /// No description provided for @miniMention.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشن'**
+  String get miniMention;
+
+  /// No description provided for @miniProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف'**
+  String get miniProfile;
+
+  /// No description provided for @hostMute.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتم'**
+  String get hostMute;
+
+  /// No description provided for @hostUnmute.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الكتم'**
+  String get hostUnmute;
+
+  /// No description provided for @hostKick.
+  ///
+  /// In ar, this message translates to:
+  /// **'طرد'**
+  String get hostKick;
+
+  /// No description provided for @hostLock.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل المقعد'**
+  String get hostLock;
+
+  /// No description provided for @hostUnlock.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح المقعد'**
+  String get hostUnlock;
+
+  /// No description provided for @report.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبليغ'**
+  String get report;
+
+  /// No description provided for @vipEntry.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · VIP{level} دخل الغرفة بأبهة'**
+  String vipEntry(String name, int level);
+
+  /// No description provided for @hostBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'مضيف'**
+  String get hostBadge;
 }
 
 class _AppLocalizationsDelegate

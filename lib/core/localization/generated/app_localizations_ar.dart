@@ -275,4 +275,97 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get later => 'لاحقاً';
+
+  @override
+  String roomIdLabel(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get follow => 'متابعة';
+
+  @override
+  String get following => 'أتابعه';
+
+  @override
+  String get chatHint => 'اكتب رسالة…';
+
+  @override
+  String get giftDrawerTitle => 'الهدايا';
+
+  @override
+  String get giftTabNormal => 'عادية';
+
+  @override
+  String get giftTabLuxury => 'فاخرة';
+
+  @override
+  String get giftTabCp => 'CP';
+
+  @override
+  String get giftTabLucky => 'الحظ';
+
+  @override
+  String get giftTabBag => 'حقيبتي';
+
+  @override
+  String get bagEmpty => 'حقيبتك فارغة';
+
+  @override
+  String get recipientLabel => 'إلى';
+
+  @override
+  String get recipientHost => 'المضيف';
+
+  @override
+  String get recipientAll => 'الجميع';
+
+  @override
+  String get sendGift => 'إرسال';
+
+  @override
+  String get recharge => 'شحن';
+
+  @override
+  String get insufficientCoins => 'رصيدك لا يكفي — اشحن الآن 🪙';
+
+  @override
+  String luckyOddsLabel(String odds) {
+    return 'نسب الحظ: $odds';
+  }
+
+  @override
+  String get miniGift => 'هدية';
+
+  @override
+  String get miniMention => 'منشن';
+
+  @override
+  String get miniProfile => 'الملف';
+
+  @override
+  String get hostMute => 'كتم';
+
+  @override
+  String get hostUnmute => 'إلغاء الكتم';
+
+  @override
+  String get hostKick => 'طرد';
+
+  @override
+  String get hostLock => 'قفل المقعد';
+
+  @override
+  String get hostUnlock => 'فتح المقعد';
+
+  @override
+  String get report => 'تبليغ';
+
+  @override
+  String vipEntry(String name, int level) {
+    return '$name · VIP$level دخل الغرفة بأبهة';
+  }
+
+  @override
+  String get hostBadge => 'مضيف';
 }
