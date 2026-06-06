@@ -224,5 +224,20 @@
   "block": "Block",
   "blockedToast": "Blocked 🚫",
   "reportedToast": "Report sent, thank you 🛡️",
-  "cpLinked": "Congrats! You are now a CP couple 💞"
+  "cpLinked": "Congrats! You are now a CP couple 💞",
+  "momentsTab": "Moments",
+  "newMoment": "New moment",
+  "momentHint": "What's on your mind? Share your moment…",
+  "publish": "Publish",
+  "attachPhoto": "Attach a photo",
+  "commentsTitle": "Comments",
+  "writeComment": "Write a comment…",
+  "shareAction": "Share",
+  "sharedToast": "Shared ✨",
+  "chatsTab": "Chats",
+  "interactionsTab": "Interactions",
+  "systemTab": "System",
+  "voiceMessage": "Voice message",
+  "imageMessage": "Photo 🖼️",
+  "giftDmText": "Sent you a gift"
 }

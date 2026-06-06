@@ -1447,6 +1447,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تهانينا! أصبحتما ثنائي CP 💞'**
   String get cpLinked;
+
+  /// No description provided for @momentsTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحظات'**
+  String get momentsTab;
+
+  /// No description provided for @newMoment.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحظة جديدة'**
+  String get newMoment;
+
+  /// No description provided for @momentHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بمَ تفكر؟ شارك لحظتك…'**
+  String get momentHint;
+
+  /// No description provided for @publish.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشر'**
+  String get publish;
+
+  /// No description provided for @attachPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرفاق صورة'**
+  String get attachPhoto;
+
+  /// No description provided for @commentsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعليقات'**
+  String get commentsTitle;
+
+  /// No description provided for @writeComment.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب تعليقاً…'**
+  String get writeComment;
+
+  /// No description provided for @shareAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get shareAction;
+
+  /// No description provided for @sharedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت المشاركة ✨'**
+  String get sharedToast;
+
+  /// No description provided for @chatsTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحادثات'**
+  String get chatsTab;
+
+  /// No description provided for @interactionsTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاعلات'**
+  String get interactionsTab;
+
+  /// No description provided for @systemTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'النظام'**
+  String get systemTab;
+
+  /// No description provided for @voiceMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة صوتية'**
+  String get voiceMessage;
+
+  /// No description provided for @imageMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة 🖼️'**
+  String get imageMessage;
+
+  /// No description provided for @giftDmText.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل لك هدية'**
+  String get giftDmText;
 }
 
 class _AppLocalizationsDelegate

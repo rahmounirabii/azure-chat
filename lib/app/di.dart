@@ -14,6 +14,10 @@ import 'package:azure_chat/features/gifts/data/mock_gift_repository.dart';
 import 'package:azure_chat/features/gifts/domain/gift_repository.dart';
 import 'package:azure_chat/features/home/data/mock_home_repository.dart';
 import 'package:azure_chat/features/home/domain/home_repository.dart';
+import 'package:azure_chat/features/messages/data/mock_chat_repository.dart';
+import 'package:azure_chat/features/messages/domain/chat_repository.dart';
+import 'package:azure_chat/features/moments/data/mock_moments_repository.dart';
+import 'package:azure_chat/features/moments/domain/moments_repository.dart';
 import 'package:azure_chat/features/profile/data/mock_profile_repository.dart';
 import 'package:azure_chat/features/profile/domain/profile_repository.dart';
 import 'package:azure_chat/features/room/data/mock_room_repository.dart';
@@ -50,4 +54,14 @@ final shopRepositoryProvider = Provider<ShopRepository>(
 /// Profils (mock en phase maquette).
 final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => const MockProfileRepository(),
+);
+
+/// Fil Moments (mock en phase maquette).
+final momentsRepositoryProvider = Provider<MomentsRepository>(
+  (ref) => const MockMomentsRepository(),
+);
+
+/// Messagerie privée (mock en phase maquette).
+final chatRepositoryProvider = Provider<ChatRepository>(
+  (ref) => const MockChatRepository(),
 );

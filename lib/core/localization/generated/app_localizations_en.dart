@@ -712,4 +712,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cpLinked => 'Congrats! You are now a CP couple 💞';
+
+  @override
+  String get momentsTab => 'Moments';
+
+  @override
+  String get newMoment => 'New moment';
+
+  @override
+  String get momentHint => 'What\'s on your mind? Share your moment…';
+
+  @override
+  String get publish => 'Publish';
+
+  @override
+  String get attachPhoto => 'Attach a photo';
+
+  @override
+  String get commentsTitle => 'Comments';
+
+  @override
+  String get writeComment => 'Write a comment…';
+
+  @override
+  String get shareAction => 'Share';
+
+  @override
+  String get sharedToast => 'Shared ✨';
+
+  @override
+  String get chatsTab => 'Chats';
+
+  @override
+  String get interactionsTab => 'Interactions';
+
+  @override
+  String get systemTab => 'System';
+
+  @override
+  String get voiceMessage => 'Voice message';
+
+  @override
+  String get imageMessage => 'Photo 🖼️';
+
+  @override
+  String get giftDmText => 'Sent you a gift';
 }

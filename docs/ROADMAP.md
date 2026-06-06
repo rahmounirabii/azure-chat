@@ -75,8 +75,15 @@
       anniversaire), **listes** (fans/suivis/amis/visiteurs, onglets),
       **médailles** (grille 12, verrouillées grisées) — Noblesse : reportée
       (optionnelle)
-- [ ] D7 Moments (fil, création, détail)
-- [ ] D8 Messages (conversations, chat, interactions, système, notifications)
+- [x] D7 Moments (2.7) : fil (cartes auteur/texte/image, **like animé** ❤,
+      compteurs, partage), création (FAB → feuille texte + photo + publication
+      en tête), détail (commentaires + composer, compteur synchronisé),
+      pull-to-refresh, skeleton/erreur
+- [x] D8 Messages (2.7) : conversations (épinglées 📌, non-lus en or,
+      présence), **chat privé vivant** (l'interlocuteur répond ~1,6 s — texte/
+      vocal avec onde/image/cadeau 🌹, bulles or pour moi), onglets
+      Interactions (likes/commentaires/follows) et Système (annonces
+      officielles)
 - [ ] D9 Activités (événements, **check-in**, quêtes, **roue**)
 - [ ] D10 Classements (CP/Richesse/Charme/Salons/Donateurs/Receveurs/Stars/Agences)
 - [ ] D11 Agences (وكالة) + Clubs (نادي)
@@ -156,8 +163,13 @@
   8 écrans, 27 tests verts, lint zéro, vérifié sur device. L'onglet « أنا »
   est désormais le vrai profil ; la mini-carte du salon ouvre le profil
   complet d'autrui.
-- Prochaine étape (2.7) : **D7-D8 Social** — Moments (fil/création/détail)
-  + Messages (conversations/chat privé/notifications).
+- **06/06/2026 — Phase 2.6 validée.**
+- **06/06/2026 — Phase 2.7 codée (Social D7-D8), en attente de validation.**
+  Les onglets النشاطات (Moments pour l'instant — les Activités D9 le
+  rejoindront) et المحادثة sont vivants. 30 tests verts, lint zéro, vérifié
+  sur device. Plus aucun écran placeholder dans la coquille.
+- Prochaine étape (2.8) : **D9-D10** — Activités (événements, check-in,
+  quêtes, roue de la chance) + Classements complets (8 onglets, podium).
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches

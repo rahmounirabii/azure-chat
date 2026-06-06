@@ -1,5 +1,4 @@
 import 'package:azure_chat/app/shell/main_shell.dart';
-import 'package:azure_chat/app/shell/placeholder_tab_screen.dart';
 import 'package:azure_chat/features/auth/presentation/screens/language_screen.dart';
 import 'package:azure_chat/features/auth/presentation/screens/login_screen.dart';
 import 'package:azure_chat/features/auth/presentation/screens/onboarding_screen.dart';
@@ -10,6 +9,11 @@ import 'package:azure_chat/features/auth/presentation/screens/profile_setup_scre
 import 'package:azure_chat/features/auth/presentation/screens/splash_screen.dart';
 import 'package:azure_chat/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:azure_chat/features/home/presentation/screens/home_screen.dart';
+import 'package:azure_chat/features/messages/domain/conversation.dart';
+import 'package:azure_chat/features/messages/presentation/screens/dm_screen.dart';
+import 'package:azure_chat/features/messages/presentation/screens/messages_screen.dart';
+import 'package:azure_chat/features/moments/domain/moment.dart';
+import 'package:azure_chat/features/moments/presentation/screens/moments_screens.dart';
 import 'package:azure_chat/features/profile/presentation/screens/centers_screens.dart';
 import 'package:azure_chat/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:azure_chat/features/profile/presentation/screens/my_profile_screen.dart';
@@ -21,7 +25,6 @@ import 'package:azure_chat/features/wallet/presentation/screens/bag_screen.dart'
 import 'package:azure_chat/features/wallet/presentation/screens/recharge_screen.dart';
 import 'package:azure_chat/features/wallet/presentation/screens/shop_screen.dart';
 import 'package:azure_chat/features/wallet/presentation/screens/wallet_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -103,6 +106,12 @@ abstract final class AppRoutes {
   /// Médailles / succès.
   static const String medals = '/me/medals';
 
+  /// Détail d'un moment (extra : Moment).
+  static const String momentDetail = '/moment';
+
+  /// Conversation privée (extra : Conversation).
+  static const String dm = '/dm';
+
   /// Catalogue interne du design system (storybook de dev).
   static const String catalog = '/dev/catalog';
 }
@@ -165,9 +174,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.activities,
-                builder: (context, state) => const PlaceholderTabScreen(
-                  icon: Icons.celebration_outlined,
-                ),
+                builder: (context, state) => const MomentsTabScreen(),
               ),
             ],
           ),
@@ -175,9 +182,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.messages,
-                builder: (context, state) => const PlaceholderTabScreen(
-                  icon: Icons.chat_bubble_outline,
-                ),
+                builder: (context, state) => const MessagesScreen(),
               ),
             ],
           ),
@@ -239,6 +244,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.medals,
         builder: (context, state) => const MedalsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.momentDetail,
+        builder: (context, state) =>
+            MomentDetailScreen(moment: state.extra! as Moment),
+      ),
+      GoRoute(
+        path: AppRoutes.dm,
+        builder: (context, state) =>
+            DmScreen(conversation: state.extra! as Conversation),
       ),
       GoRoute(
         path: AppRoutes.catalog,

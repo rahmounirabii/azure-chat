@@ -708,4 +708,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cpLinked => 'تهانينا! أصبحتما ثنائي CP 💞';
+
+  @override
+  String get momentsTab => 'لحظات';
+
+  @override
+  String get newMoment => 'لحظة جديدة';
+
+  @override
+  String get momentHint => 'بمَ تفكر؟ شارك لحظتك…';
+
+  @override
+  String get publish => 'نشر';
+
+  @override
+  String get attachPhoto => 'إرفاق صورة';
+
+  @override
+  String get commentsTitle => 'التعليقات';
+
+  @override
+  String get writeComment => 'اكتب تعليقاً…';
+
+  @override
+  String get shareAction => 'مشاركة';
+
+  @override
+  String get sharedToast => 'تمت المشاركة ✨';
+
+  @override
+  String get chatsTab => 'المحادثات';
+
+  @override
+  String get interactionsTab => 'التفاعلات';
+
+  @override
+  String get systemTab => 'النظام';
+
+  @override
+  String get voiceMessage => 'رسالة صوتية';
+
+  @override
+  String get imageMessage => 'صورة 🖼️';
+
+  @override
+  String get giftDmText => 'أرسل لك هدية';
 }

@@ -304,5 +304,20 @@
   "block": "حظر",
   "blockedToast": "تم الحظر 🚫",
   "reportedToast": "تم إرسال البلاغ، شكراً لك 🛡️",
-  "cpLinked": "تهانينا! أصبحتما ثنائي CP 💞"
+  "cpLinked": "تهانينا! أصبحتما ثنائي CP 💞",
+  "momentsTab": "لحظات",
+  "newMoment": "لحظة جديدة",
+  "momentHint": "بمَ تفكر؟ شارك لحظتك…",
+  "publish": "نشر",
+  "attachPhoto": "إرفاق صورة",
+  "commentsTitle": "التعليقات",
+  "writeComment": "اكتب تعليقاً…",
+  "shareAction": "مشاركة",
+  "sharedToast": "تمت المشاركة ✨",
+  "chatsTab": "المحادثات",
+  "interactionsTab": "التفاعلات",
+  "systemTab": "النظام",
+  "voiceMessage": "رسالة صوتية",
+  "imageMessage": "صورة 🖼️",
+  "giftDmText": "أرسل لك هدية"
 }
