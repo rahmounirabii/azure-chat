@@ -1,0 +1,58 @@
+name: azure_chat
+description: >-
+  Azure Chat — application de salons audio sociaux avec mini-jeux, cadeaux
+  animés, classements et économie de coins. Arabe/RTL natif, Dark Mode opulent.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.1
+
+# Rôles : images/cache (cached_network_image), micro-interactions
+# (flutter_animate), state (flutter_riverpod + riverpod_annotation), SVG
+# (flutter_svg), modèles immuables (freezed_annotation + json_annotation),
+# navigation (go_router), polices Cairo/Tajawal (google_fonts), localisation
+# AR/EN (intl + flutter_localizations), animations riches (lottie + rive),
+# skeletons (shimmer).
+dependencies:
+  cached_network_image: ^3.4.1
+  cupertino_icons: ^1.0.8
+  flutter:
+    sdk: flutter
+  flutter_animate: ^4.5.2
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.3.1
+  flutter_svg: ^2.3.0
+  freezed_annotation: ^3.1.0
+  go_router: ^17.3.0
+  google_fonts: ^8.1.0
+  intl: ^0.20.2
+  json_annotation: ^4.12.0
+  lottie: ^3.3.3
+  rive: ^0.14.8
+  riverpod_annotation: ^4.0.2
+  shimmer: ^3.0.0
+
+# Rôles : codegen (build_runner + freezed + json_serializable +
+# riverpod_generator), tests (flutter_test), lint strict (very_good_analysis).
+dev_dependencies:
+  build_runner: ^2.15.0
+  flutter_test:
+    sdk: flutter
+  # freezed et riverpod_generator résolvent des pré-versions (-dev) : ce sont
+  # les seules compatibles entre elles et avec json_serializable 6.14 (elles
+  # doivent partager la même version majeure du package `analyzer`). Outils de
+  # codegen uniquement — rien de tout cela n'est embarqué dans l'app ; les
+  # versions exactes sont verrouillées par pubspec.lock.
+  freezed: ^3.2.6-dev.1
+  json_serializable: ^6.14.0
+  riverpod_generator: ^4.0.4-dev.1
+  very_good_analysis: ^10.2.0
+
+flutter:
+  uses-material-design: true
+  generate: true # génération des localisations (l10n.yaml)
+
+  # Les assets (polices bundlées, illustrations, Rive/Lottie) seront ajoutés
+  # en Phase 1 (design system).

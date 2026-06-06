@@ -1,0 +1,6 @@
+# Localisation : l'ARABE est la langue template (principale), l'anglais traduit.
+arb-dir: lib/core/localization/arb
+template-arb-file: app_ar.arb
+output-localization-file: app_localizations.dart
+output-dir: lib/core/localization/generated
+nullable-getter: false

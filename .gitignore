@@ -1,0 +1,44 @@
+# .gitignore — projet Flutter
+
+# Dart/Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+pubspec.lock        # garder versionné pour une app ; décommenter pour ignorer si besoin
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Android
+android/.gradle/
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/local.properties
+android/key.properties
+*.keystore
+*.jks
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+**/*.xcworkspace/xcuserdata/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets / config locale (ne jamais committer)
+.env
+*.local
+
+# Note : .claude/settings.json est VERSIONNÉ (permissions partagées), pas ignoré.
+# Les captures de référence dans design/references/ sont à committer.
