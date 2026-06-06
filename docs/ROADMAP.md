@@ -64,8 +64,17 @@
       durées 30 j / permanent), **Mon sac** (équiper/retirer exclusif par
       rayon, état vide) ; onglet « أنا » lite (identité + accès) ; le شحن du
       GiftDrawer ouvre la vraie recharge
-- [ ] D6 Profil (mien + autre), Édition, **Centre niveaux** (richesse/charme), **VIP**,
-      **CP/relation**, Noblesse (option), Fans/Suivis/Visiteurs, Médailles
+- [x] D6 Profil (2.6) : **mon profil** (cadre or, badges VIP/richesse/charme/
+      genre/pays, bio, compteurs → listes, carte CP, mur de cadeaux, médailles
+      aperçu, raccourcis), **édition** (pseudo/bio/genre/pays), **profil d'un
+      autre** (suivre, message, cadeau via salon, inviter CP, ⋯ signaler/
+      bloquer) branché sur la mini-carte du salon, **centre niveaux**
+      (richesse/charme + progression + « comment monter »), **centre VIP**
+      (12 paliers, privilèges débloqués par bande, activation en coins +
+      célébration), **centre CP** (invitation → espace couple + niveau +
+      anniversaire), **listes** (fans/suivis/amis/visiteurs, onglets),
+      **médailles** (grille 12, verrouillées grisées) — Noblesse : reportée
+      (optionnelle)
 - [ ] D7 Moments (fil, création, détail)
 - [ ] D8 Messages (conversations, chat, interactions, système, notifications)
 - [ ] D9 Activités (événements, **check-in**, quêtes, **roue**)
@@ -142,8 +151,13 @@
   corrigés : boutons portefeuille, cartes boutique, signe − historique ;
   AzButton a gagné un mode `dense` + libellés anti-débordement). Achat réel
   testé : إطار الملاك acheté (66K→65K), visible « مملوك », équipable au sac.
-- Prochaine étape (2.6) : **D6 Profil** — mon profil complet, profil d'un
-  autre, édition, centre des niveaux, centre VIP, CP, listes, médailles.
+- **06/06/2026 — Phase 2.5 validée.**
+- **06/06/2026 — Phase 2.6 codée (Profil D6), en attente de validation.**
+  8 écrans, 27 tests verts, lint zéro, vérifié sur device. L'onglet « أنا »
+  est désormais le vrai profil ; la mini-carte du salon ouvre le profil
+  complet d'autrui.
+- Prochaine étape (2.7) : **D7-D8 Social** — Moments (fil/création/détail)
+  + Messages (conversations/chat privé/notifications).
 - iOS : non buildable sur cette machine (Linux) — prévu via Mac/CI en phase
   publication ; le code reste 100 % compatible.
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches

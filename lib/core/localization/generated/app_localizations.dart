@@ -1225,6 +1225,228 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رصيد الماس لا يكفي'**
   String get insufficientDiamonds;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الملف'**
+  String get editProfile;
+
+  /// No description provided for @bioLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نبذة عني'**
+  String get bioLabel;
+
+  /// No description provided for @fansLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعجبون'**
+  String get fansLabel;
+
+  /// No description provided for @followingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتابع'**
+  String get followingLabel;
+
+  /// No description provided for @friendsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصدقاء'**
+  String get friendsLabel;
+
+  /// No description provided for @visitorsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزوار'**
+  String get visitorsLabel;
+
+  /// No description provided for @giftWallTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حائط الهدايا'**
+  String get giftWallTitle;
+
+  /// No description provided for @medalsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميداليات'**
+  String get medalsTitle;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل'**
+  String get seeAll;
+
+  /// No description provided for @levelsCenter.
+  ///
+  /// In ar, this message translates to:
+  /// **'مركز المستويات'**
+  String get levelsCenter;
+
+  /// No description provided for @vipCenter.
+  ///
+  /// In ar, this message translates to:
+  /// **'مركز VIP'**
+  String get vipCenter;
+
+  /// No description provided for @cpCenter.
+  ///
+  /// In ar, this message translates to:
+  /// **'مركز CP'**
+  String get cpCenter;
+
+  /// No description provided for @wealthTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثروة'**
+  String get wealthTitle;
+
+  /// No description provided for @charmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجاذبية'**
+  String get charmTitle;
+
+  /// No description provided for @levelN.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى {n}'**
+  String levelN(int n);
+
+  /// No description provided for @toNextLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} نقطة للمستوى التالي'**
+  String toNextLevel(int n);
+
+  /// No description provided for @howToWealth.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف ترتقي؟ أرسل الهدايا، اشحن العملات، وشارك في الفعاليات'**
+  String get howToWealth;
+
+  /// No description provided for @howToCharm.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف ترتقي؟ استقبل الهدايا وكن محبوباً في الغرف'**
+  String get howToCharm;
+
+  /// No description provided for @vipPrivileges.
+  ///
+  /// In ar, this message translates to:
+  /// **'الامتيازات'**
+  String get vipPrivileges;
+
+  /// No description provided for @vipActivate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل / تجديد'**
+  String get vipActivate;
+
+  /// No description provided for @vipPerkEntry.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول مميز للغرف'**
+  String get vipPerkEntry;
+
+  /// No description provided for @vipPerkFrame.
+  ///
+  /// In ar, this message translates to:
+  /// **'إطار حصري'**
+  String get vipPerkFrame;
+
+  /// No description provided for @vipPerkBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارة VIP بجانب الاسم'**
+  String get vipPerkBadge;
+
+  /// No description provided for @vipPerkGifts.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدايا حصرية'**
+  String get vipPerkGifts;
+
+  /// No description provided for @vipPerkSeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'أولوية المقاعد'**
+  String get vipPerkSeat;
+
+  /// No description provided for @vipPerkShield.
+  ///
+  /// In ar, this message translates to:
+  /// **'حماية من الطرد'**
+  String get vipPerkShield;
+
+  /// No description provided for @cpNoPartner.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شريك بعد — اختر توأم روحك 💞'**
+  String get cpNoPartner;
+
+  /// No description provided for @cpInvitePartner.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة شريك'**
+  String get cpInvitePartner;
+
+  /// No description provided for @cpAnniversary.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكرى الارتباط'**
+  String get cpAnniversary;
+
+  /// No description provided for @cpDaysTogether.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} يوماً معاً'**
+  String cpDaysTogether(int n);
+
+  /// No description provided for @sendMessageAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة'**
+  String get sendMessageAction;
+
+  /// No description provided for @addFriend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صديق'**
+  String get addFriend;
+
+  /// No description provided for @inviteCp.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة CP'**
+  String get inviteCp;
+
+  /// No description provided for @block.
+  ///
+  /// In ar, this message translates to:
+  /// **'حظر'**
+  String get block;
+
+  /// No description provided for @blockedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحظر 🚫'**
+  String get blockedToast;
+
+  /// No description provided for @reportedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال البلاغ، شكراً لك 🛡️'**
+  String get reportedToast;
+
+  /// No description provided for @cpLinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تهانينا! أصبحتما ثنائي CP 💞'**
+  String get cpLinked;
 }
 
 class _AppLocalizationsDelegate

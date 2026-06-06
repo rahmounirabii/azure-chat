@@ -10,7 +10,12 @@ import 'package:azure_chat/features/auth/presentation/screens/profile_setup_scre
 import 'package:azure_chat/features/auth/presentation/screens/splash_screen.dart';
 import 'package:azure_chat/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:azure_chat/features/home/presentation/screens/home_screen.dart';
-import 'package:azure_chat/features/profile/presentation/screens/me_lite_screen.dart';
+import 'package:azure_chat/features/profile/presentation/screens/centers_screens.dart';
+import 'package:azure_chat/features/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:azure_chat/features/profile/presentation/screens/my_profile_screen.dart';
+import 'package:azure_chat/features/profile/presentation/screens/other_profile_screen.dart';
+import 'package:azure_chat/features/profile/presentation/screens/relations_screen.dart';
+import 'package:azure_chat/features/room/domain/mini_user.dart';
 import 'package:azure_chat/features/room/presentation/screens/room_screen.dart';
 import 'package:azure_chat/features/wallet/presentation/screens/bag_screen.dart';
 import 'package:azure_chat/features/wallet/presentation/screens/recharge_screen.dart';
@@ -76,6 +81,27 @@ abstract final class AppRoutes {
 
   /// Mon sac (cosmétiques possédés).
   static const String bag = '/bag';
+
+  /// Édition de mon profil.
+  static const String editProfile = '/me/edit';
+
+  /// Profil d'un autre utilisateur (extra : MiniUser).
+  static const String userProfile = '/user';
+
+  /// Centre des niveaux (richesse/charme).
+  static const String levels = '/me/levels';
+
+  /// Centre VIP.
+  static const String vip = '/me/vip';
+
+  /// Centre CP / relation.
+  static const String cp = '/me/cp';
+
+  /// Listes sociales (fans/suivis/amis/visiteurs).
+  static const String relations = '/me/relations';
+
+  /// Médailles / succès.
+  static const String medals = '/me/medals';
 
   /// Catalogue interne du design system (storybook de dev).
   static const String catalog = '/dev/catalog';
@@ -159,7 +185,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.me,
-                builder: (context, state) => const MeLiteScreen(),
+                builder: (context, state) => const MyProfileScreen(),
               ),
             ],
           ),
@@ -184,6 +210,35 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.bag,
         builder: (context, state) => const BagScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.userProfile,
+        builder: (context, state) =>
+            OtherProfileScreen(user: state.extra! as MiniUser),
+      ),
+      GoRoute(
+        path: AppRoutes.levels,
+        builder: (context, state) => const LevelsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.vip,
+        builder: (context, state) => const VipCenterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.cp,
+        builder: (context, state) => const CpCenterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.relations,
+        builder: (context, state) => const RelationsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.medals,
+        builder: (context, state) => const MedalsScreen(),
       ),
       GoRoute(
         path: AppRoutes.catalog,

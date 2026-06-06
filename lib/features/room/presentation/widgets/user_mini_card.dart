@@ -13,6 +13,9 @@ enum MiniCardAction {
   /// Envoyer un cadeau à cet utilisateur.
   gift,
 
+  /// Voir son profil complet.
+  profile,
+
   /// 🔒 Couper/rétablir son micro.
   toggleMute,
 
@@ -96,7 +99,8 @@ class _UserMiniCard extends StatelessWidget {
                   icon: Icons.badge,
                   label: l10n.miniProfile,
                   color: AppColors.premiumViolet,
-                  onTap: () => Navigator.of(context).pop(),
+                  onTap: () =>
+                      Navigator.of(context).pop(MiniCardAction.profile),
                 ),
               ],
             ),

@@ -593,4 +593,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insufficientDiamonds => 'Not enough diamonds';
+
+  @override
+  String get editProfile => 'Edit profile';
+
+  @override
+  String get bioLabel => 'About me';
+
+  @override
+  String get fansLabel => 'Fans';
+
+  @override
+  String get followingLabel => 'Following';
+
+  @override
+  String get friendsLabel => 'Friends';
+
+  @override
+  String get visitorsLabel => 'Visitors';
+
+  @override
+  String get giftWallTitle => 'Gift wall';
+
+  @override
+  String get medalsTitle => 'Medals';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get levelsCenter => 'Levels center';
+
+  @override
+  String get vipCenter => 'VIP center';
+
+  @override
+  String get cpCenter => 'CP center';
+
+  @override
+  String get wealthTitle => 'Wealth';
+
+  @override
+  String get charmTitle => 'Charm';
+
+  @override
+  String levelN(int n) {
+    return 'Level $n';
+  }
+
+  @override
+  String toNextLevel(int n) {
+    return '$n points to next level';
+  }
+
+  @override
+  String get howToWealth =>
+      'How to level up? Send gifts, top up coins, join events';
+
+  @override
+  String get howToCharm =>
+      'How to level up? Receive gifts and be loved in rooms';
+
+  @override
+  String get vipPrivileges => 'Privileges';
+
+  @override
+  String get vipActivate => 'Activate / renew';
+
+  @override
+  String get vipPerkEntry => 'Premium room entry';
+
+  @override
+  String get vipPerkFrame => 'Exclusive frame';
+
+  @override
+  String get vipPerkBadge => 'VIP badge by your name';
+
+  @override
+  String get vipPerkGifts => 'Exclusive gifts';
+
+  @override
+  String get vipPerkSeat => 'Seat priority';
+
+  @override
+  String get vipPerkShield => 'Kick protection';
+
+  @override
+  String get cpNoPartner => 'No partner yet — pick your soulmate 💞';
+
+  @override
+  String get cpInvitePartner => 'Invite a partner';
+
+  @override
+  String get cpAnniversary => 'Anniversary';
+
+  @override
+  String cpDaysTogether(int n) {
+    return '$n days together';
+  }
+
+  @override
+  String get sendMessageAction => 'Message';
+
+  @override
+  String get addFriend => 'Add friend';
+
+  @override
+  String get inviteCp => 'Invite CP';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String get blockedToast => 'Blocked 🚫';
+
+  @override
+  String get reportedToast => 'Report sent, thank you 🛡️';
+
+  @override
+  String get cpLinked => 'Congrats! You are now a CP couple 💞';
 }

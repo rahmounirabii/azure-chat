@@ -590,4 +590,122 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insufficientDiamonds => 'رصيد الماس لا يكفي';
+
+  @override
+  String get editProfile => 'تعديل الملف';
+
+  @override
+  String get bioLabel => 'نبذة عني';
+
+  @override
+  String get fansLabel => 'المعجبون';
+
+  @override
+  String get followingLabel => 'أتابع';
+
+  @override
+  String get friendsLabel => 'الأصدقاء';
+
+  @override
+  String get visitorsLabel => 'الزوار';
+
+  @override
+  String get giftWallTitle => 'حائط الهدايا';
+
+  @override
+  String get medalsTitle => 'الميداليات';
+
+  @override
+  String get seeAll => 'عرض الكل';
+
+  @override
+  String get levelsCenter => 'مركز المستويات';
+
+  @override
+  String get vipCenter => 'مركز VIP';
+
+  @override
+  String get cpCenter => 'مركز CP';
+
+  @override
+  String get wealthTitle => 'الثروة';
+
+  @override
+  String get charmTitle => 'الجاذبية';
+
+  @override
+  String levelN(int n) {
+    return 'المستوى $n';
+  }
+
+  @override
+  String toNextLevel(int n) {
+    return '$n نقطة للمستوى التالي';
+  }
+
+  @override
+  String get howToWealth =>
+      'كيف ترتقي؟ أرسل الهدايا، اشحن العملات، وشارك في الفعاليات';
+
+  @override
+  String get howToCharm => 'كيف ترتقي؟ استقبل الهدايا وكن محبوباً في الغرف';
+
+  @override
+  String get vipPrivileges => 'الامتيازات';
+
+  @override
+  String get vipActivate => 'تفعيل / تجديد';
+
+  @override
+  String get vipPerkEntry => 'دخول مميز للغرف';
+
+  @override
+  String get vipPerkFrame => 'إطار حصري';
+
+  @override
+  String get vipPerkBadge => 'شارة VIP بجانب الاسم';
+
+  @override
+  String get vipPerkGifts => 'هدايا حصرية';
+
+  @override
+  String get vipPerkSeat => 'أولوية المقاعد';
+
+  @override
+  String get vipPerkShield => 'حماية من الطرد';
+
+  @override
+  String get cpNoPartner => 'لا شريك بعد — اختر توأم روحك 💞';
+
+  @override
+  String get cpInvitePartner => 'دعوة شريك';
+
+  @override
+  String get cpAnniversary => 'ذكرى الارتباط';
+
+  @override
+  String cpDaysTogether(int n) {
+    return '$n يوماً معاً';
+  }
+
+  @override
+  String get sendMessageAction => 'رسالة';
+
+  @override
+  String get addFriend => 'إضافة صديق';
+
+  @override
+  String get inviteCp => 'دعوة CP';
+
+  @override
+  String get block => 'حظر';
+
+  @override
+  String get blockedToast => 'تم الحظر 🚫';
+
+  @override
+  String get reportedToast => 'تم إرسال البلاغ، شكراً لك 🛡️';
+
+  @override
+  String get cpLinked => 'تهانينا! أصبحتما ثنائي CP 💞';
 }

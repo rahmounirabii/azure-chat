@@ -246,5 +246,63 @@
   "exchangeRate": "كل ١٠٠ ماسة = ٨٠ عملة ذهبية",
   "exchangeNow": "تبديل الآن",
   "withdrawNote": "السحب متاح للمضيفين الموثّقين عبر الوكالة — قريباً",
-  "insufficientDiamonds": "رصيد الماس لا يكفي"
+  "insufficientDiamonds": "رصيد الماس لا يكفي",
+  "editProfile": "تعديل الملف",
+  "bioLabel": "نبذة عني",
+  "fansLabel": "المعجبون",
+  "followingLabel": "أتابع",
+  "friendsLabel": "الأصدقاء",
+  "visitorsLabel": "الزوار",
+  "giftWallTitle": "حائط الهدايا",
+  "medalsTitle": "الميداليات",
+  "seeAll": "عرض الكل",
+  "levelsCenter": "مركز المستويات",
+  "vipCenter": "مركز VIP",
+  "cpCenter": "مركز CP",
+  "wealthTitle": "الثروة",
+  "charmTitle": "الجاذبية",
+  "levelN": "المستوى {n}",
+  "@levelN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "toNextLevel": "{n} نقطة للمستوى التالي",
+  "@toNextLevel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "howToWealth": "كيف ترتقي؟ أرسل الهدايا، اشحن العملات، وشارك في الفعاليات",
+  "howToCharm": "كيف ترتقي؟ استقبل الهدايا وكن محبوباً في الغرف",
+  "vipPrivileges": "الامتيازات",
+  "vipActivate": "تفعيل / تجديد",
+  "vipPerkEntry": "دخول مميز للغرف",
+  "vipPerkFrame": "إطار حصري",
+  "vipPerkBadge": "شارة VIP بجانب الاسم",
+  "vipPerkGifts": "هدايا حصرية",
+  "vipPerkSeat": "أولوية المقاعد",
+  "vipPerkShield": "حماية من الطرد",
+  "cpNoPartner": "لا شريك بعد — اختر توأم روحك 💞",
+  "cpInvitePartner": "دعوة شريك",
+  "cpAnniversary": "ذكرى الارتباط",
+  "cpDaysTogether": "{n} يوماً معاً",
+  "@cpDaysTogether": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sendMessageAction": "رسالة",
+  "addFriend": "إضافة صديق",
+  "inviteCp": "دعوة CP",
+  "block": "حظر",
+  "blockedToast": "تم الحظر 🚫",
+  "reportedToast": "تم إرسال البلاغ، شكراً لك 🛡️",
+  "cpLinked": "تهانينا! أصبحتما ثنائي CP 💞"
 }

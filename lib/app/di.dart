@@ -14,6 +14,8 @@ import 'package:azure_chat/features/gifts/data/mock_gift_repository.dart';
 import 'package:azure_chat/features/gifts/domain/gift_repository.dart';
 import 'package:azure_chat/features/home/data/mock_home_repository.dart';
 import 'package:azure_chat/features/home/domain/home_repository.dart';
+import 'package:azure_chat/features/profile/data/mock_profile_repository.dart';
+import 'package:azure_chat/features/profile/domain/profile_repository.dart';
 import 'package:azure_chat/features/room/data/mock_room_repository.dart';
 import 'package:azure_chat/features/room/domain/room_repository.dart';
 import 'package:azure_chat/features/wallet/data/mock_shop_repository.dart';
@@ -43,4 +45,9 @@ final giftRepositoryProvider = Provider<GiftRepository>(
 /// Boutique & packs de recharge (mock en phase maquette).
 final shopRepositoryProvider = Provider<ShopRepository>(
   (ref) => const MockShopRepository(),
+);
+
+/// Profils (mock en phase maquette).
+final profileRepositoryProvider = Provider<ProfileRepository>(
+  (ref) => const MockProfileRepository(),
 );

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:azure_chat/app/router.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
@@ -104,6 +105,8 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
     switch (action) {
       case MiniCardAction.gift:
         await _openGiftDrawer(preselectedRecipient: seat.user!.name);
+      case MiniCardAction.profile:
+        await context.push(AppRoutes.userProfile, extra: seat.user);
       case MiniCardAction.toggleMute:
         notifier.hostToggleMute(seat.index);
       case MiniCardAction.kick:
