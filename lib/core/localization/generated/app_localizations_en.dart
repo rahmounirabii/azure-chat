@@ -80,6 +80,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorTitle => 'Something went wrong';
 
   @override
+  String get rankingEmpty => 'No data on this board yet';
+
+  @override
   String get errorSubtitle => 'Check your connection and try again';
 
   @override

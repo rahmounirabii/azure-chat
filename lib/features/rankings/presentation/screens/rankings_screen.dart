@@ -7,9 +7,11 @@ import 'package:azure_chat/core/utils/format_compact.dart';
 import 'package:azure_chat/core/widgets/app_avatar.dart';
 import 'package:azure_chat/core/widgets/ornate_frame.dart';
 import 'package:azure_chat/core/widgets/rank_badge.dart';
-import 'package:azure_chat/features/room/domain/mini_user.dart';
-import 'package:azure_chat/mock/mock_users.dart';
+import 'package:azure_chat/core/widgets/state_views.dart';
+import 'package:azure_chat/features/rankings/domain/rankings_repository.dart';
+import 'package:azure_chat/features/rankings/presentation/state/rankings_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Classements (D10-47) : 8 onglets × 4 portées, podium orné + liste.
 class RankingsScreen extends StatefulWidget {
@@ -104,30 +106,48 @@ class _RankingsScreenState extends State<RankingsScreen> {
   }
 }
 
-/// Liste d'un classement : podium top 3 + rangs 4..10.
-class _RankingList extends StatelessWidget {
+/// Liste d'un classement : podium top 3 + rangs 4..10. Les entrées
+/// viennent du repository (mock en démo, agrégats du ledger en mode API).
+class _RankingList extends ConsumerWidget {
   const _RankingList({required this.tabIndex, required this.scope});
 
   final int tabIndex;
   final int scope;
 
-  /// Entrées mock déterministes (utilisateur, score) pour onglet+portée.
-  List<(MiniUser, int)> get _entries {
-    final seed = tabIndex * 7 + scope * 3;
-    final base = 900000 ~/ (scope + 1);
-    return [
-      for (var i = 0; i < 10; i++)
-        (
-          MockUsers.all[(seed + i * 2) % MockUsers.all.length],
-          base ~/ (i + 1) + ((seed + i) * 137) % 5000,
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final board = RankingBoard.values[tabIndex];
+    final asyncEntries =
+        ref.watch(rankingBoardProvider((board, RankingScope.values[scope])));
+
+    return asyncEntries.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (_, _) => ErrorStateView(
+        title: l10n.errorTitle,
+        retryLabel: l10n.retry,
+        onRetry: () => ref.invalidate(
+          rankingBoardProvider((board, RankingScope.values[scope])),
         ),
-    ];
+      ),
+      data: (entries) => entries.length < 3
+          ? EmptyStateView(
+              icon: Icons.emoji_events_outlined,
+              title: l10n.rankingEmpty,
+            )
+          : _RankingListBody(entries: entries),
+    );
   }
+}
+
+/// Corps de la liste (les données sont prêtes et complètes).
+class _RankingListBody extends StatelessWidget {
+  const _RankingListBody({required this.entries});
+
+  final List<RankingEntry> entries;
 
   @override
   Widget build(BuildContext context) {
-    final entries = _entries;
-
     return ListView(
       padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
       children: [
@@ -191,19 +211,19 @@ class _RankingList extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   AppAvatar(
-                    initials: entries[i].$1.initials,
-                    imageUrl: entries[i].$1.avatarUrl,
+                    initials: entries[i].user.initials,
+                    imageUrl: entries[i].user.avatarUrl,
                     size: 40,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Text(
-                      entries[i].$1.name,
+                      entries[i].user.name,
                       style: AppTypography.bodyStrong,
                     ),
                   ),
                   Text(
-                    '💎 ${formatCompact(entries[i].$2)}',
+                    '💎 ${formatCompact(entries[i].score)}',
                     style: AppTypography.bodyStrong
                         .copyWith(color: AppColors.gold400),
                   ),
@@ -226,7 +246,7 @@ class _PodiumSpot extends StatelessWidget {
     this.crowned = false,
   });
 
-  final (MiniUser, int) entry;
+  final RankingEntry entry;
   final int rank;
   final double avatarSize;
   final FrameTier tier;
@@ -239,8 +259,8 @@ class _PodiumSpot extends StatelessWidget {
       children: [
         if (crowned) const Text('👑', style: TextStyle(fontSize: 26)),
         AppAvatar(
-          initials: entry.$1.initials,
-          imageUrl: entry.$1.avatarUrl,
+          initials: entry.user.initials,
+          imageUrl: entry.user.avatarUrl,
           size: avatarSize,
           frameTier: tier,
         ),
@@ -248,13 +268,13 @@ class _PodiumSpot extends StatelessWidget {
         RankBadge(rank: rank),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          entry.$1.name,
+          entry.user.name,
           style: AppTypography.bodyStrong,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         Text(
-          '💎 ${formatCompact(entry.$2)}',
+          '💎 ${formatCompact(entry.score)}',
           style: AppTypography.overline.copyWith(color: AppColors.gold400),
         ),
       ],

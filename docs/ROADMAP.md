@@ -201,7 +201,15 @@
       `RemoteChatRepository` (REST + WS, reconnexion), envoi optimiste,
       flux `incoming()` commun mock/réel — mock intact (mode démo)
 - [ ] 8.2b Présence (en ligne / dans le salon) sur Web PubSub
-- [ ] 8.3 Classements & profils sur API (agrégats du grand livre)
+- [x] 8.3 (06/06/2026) **Classements & profils sur API** : agrégats du
+      grand livre (`/rankings/:board?scope=` — richesse/donateurs = coins
+      offerts, charme/receveurs = diamants reçus ; `/profiles/me|:id` —
+      niveaux courbe √ + mur de cadeaux parsé des écritures) ; économie de
+      démo seedée (~120 écritures réelles datées sur 30 jours) ; app :
+      RankingsRepository (interface + mock + remote, l'écran ne calcule
+      plus rien) et RemoteProfileRepository (niveaux/mur réels, cosmétique
+      maquette — hybride documenté) ; CP/salons/étoiles/agences restent
+      maquette jusqu'à leurs systèmes
 
 ## Phase 9 — Trust & Safety
 - [ ] Modération texte/audio/image, signalements, sanctions, sécurité mineurs
@@ -295,3 +303,11 @@
   envoi depuis le composer flottant → réponse de ساره arrivée par le
   WebSocket ~2 s après.** 35 tests verts, lint zéro, mocks intacts.
   Reste 8.2b : présence en ligne + 2e device pour un duplex humain-humain.
+- **06/06/2026 — Phase 8.3 codée et vérifiée sur device.** Classements &
+  profils = **agrégats du grand livre** servis par l'API (le client ne
+  calcule jamais un score) ; économie de démo seedée (écritures réelles
+  datées sur 30 jours). **Vu sur le S21 :** الثروة/اليوم = mes vrais
+  envois (« أنا » 5K sur le podium 🥈), الكل = top 10 seedé (راشد 296K 👑),
+  profil avec niveaux réels (3/0) et mur de cadeaux honnêtement vide.
+  37 tests verts, lint zéro, mocks intacts (CP/salons/étoiles/agences
+  restent maquette jusqu'à leurs systèmes).

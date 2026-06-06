@@ -80,6 +80,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorTitle => 'حدث خطأ ما';
 
   @override
+  String get rankingEmpty => 'لا توجد بيانات لهذا التصنيف بعد';
+
+  @override
   String get errorSubtitle => 'تحقق من اتصالك ثم حاول مجدداً';
 
   @override

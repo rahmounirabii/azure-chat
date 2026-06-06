@@ -10,6 +10,8 @@ import { WalletController } from './ledger/wallet.controller';
 import { MomentsController } from './moments/moments.controller';
 import { MomentsService } from './moments/moments.service';
 import { RtcController } from './rtc/rtc.controller';
+import { StatsController } from './stats/stats.controller';
+import { StatsService } from './stats/stats.service';
 
 /**
  * Module racine — 6.1 : santé, catalogues, jetons RTC ; 6.2 : grand livre
@@ -26,7 +28,14 @@ import { RtcController } from './rtc/rtc.controller';
     GiftsController,
     MomentsController,
     ChatController,
+    StatsController,
   ],
-  providers: [LedgerService, MomentsService, ChatService, BearerGuard],
+  providers: [
+    LedgerService,
+    MomentsService,
+    ChatService,
+    StatsService,
+    BearerGuard,
+  ],
 })
 export class AppModule {}

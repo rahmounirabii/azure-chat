@@ -23,6 +23,7 @@
   "rankingWealth": "Wealth",
   "onlineCount": "{count} online",
   "errorTitle": "Something went wrong",
+  "rankingEmpty": "No data on this board yet",
   "errorSubtitle": "Check your connection and try again",
   "retry": "Retry",
   "emptyRoomsTitle": "No rooms here",

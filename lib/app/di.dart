@@ -26,7 +26,11 @@ import 'package:azure_chat/features/moments/data/mock_moments_repository.dart';
 import 'package:azure_chat/features/moments/data/remote_moments_repository.dart';
 import 'package:azure_chat/features/moments/domain/moments_repository.dart';
 import 'package:azure_chat/features/profile/data/mock_profile_repository.dart';
+import 'package:azure_chat/features/profile/data/remote_profile_repository.dart';
 import 'package:azure_chat/features/profile/domain/profile_repository.dart';
+import 'package:azure_chat/features/rankings/data/mock_rankings_repository.dart';
+import 'package:azure_chat/features/rankings/data/remote_rankings_repository.dart';
+import 'package:azure_chat/features/rankings/domain/rankings_repository.dart';
 import 'package:azure_chat/features/room/data/mock_room_repository.dart';
 import 'package:azure_chat/features/room/data/zego_room_audio_service.dart';
 import 'package:azure_chat/features/room/domain/room_audio_service.dart';
@@ -103,9 +107,22 @@ final shopRepositoryProvider = Provider<ShopRepository>(
       : const MockShopRepository(),
 );
 
-/// Profils (mock en phase maquette).
+/// Profils : en mode API, richesse/charme/mur de cadeaux viennent des
+/// **agrégats du grand livre** (le cosmétique reste maquette tant que ses
+/// systèmes ne sont pas câblés) ; sinon mock (mode démo permanent).
 final profileRepositoryProvider = Provider<ProfileRepository>(
-  (ref) => const MockProfileRepository(),
+  (ref) => AppConfig.apiConfigured
+      ? RemoteProfileRepository(ref.watch(apiClientProvider))
+      : const MockProfileRepository(),
+);
+
+/// Classements : **agrégats du grand livre via l'API** (richesse, charme,
+/// donateurs, receveurs) si configurée ; les autres tableaux et le mode
+/// démo restent maquette.
+final rankingsRepositoryProvider = Provider<RankingsRepository>(
+  (ref) => AppConfig.apiConfigured
+      ? RemoteRankingsRepository(ref.watch(apiClientProvider))
+      : const MockRankingsRepository(),
 );
 
 /// Fil Moments : **API backend** (persisté Azure SQL) si configurée,

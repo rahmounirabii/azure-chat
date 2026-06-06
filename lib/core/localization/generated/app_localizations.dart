@@ -236,6 +236,12 @@ abstract class AppLocalizations {
   /// **'حدث خطأ ما'**
   String get errorTitle;
 
+  /// No description provided for @rankingEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بيانات لهذا التصنيف بعد'**
+  String get rankingEmpty;
+
   /// No description provided for @errorSubtitle.
   ///
   /// In ar, this message translates to:

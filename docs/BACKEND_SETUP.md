@@ -87,6 +87,23 @@ le même flux `incoming()` — l'UI ne voit aucune différence.
 Vérifié de bout en bout (local + prod) : negotiate → WS ouvert → POST vers
 ساره → réponse du bot reçue **par le push WebSocket** ~1,5 s après.
 
+## ✅ 8.3 — Classements & profils (agrégats du grand livre, 06/06/2026)
+
+Aucune table nouvelle : tout est **`SUM(...)` sur `ledger_entries`** —
+le client ne calcule ni n'envoie jamais un score.
+
+| Méthode | Chemin | Rôle |
+|---|---|---|
+| GET | `/rankings/:board?scope=day\|week\|month\|all` | Top 10. `wealth`/`donors` = coins offerts (`spend_gift`), `charm`/`receivers` = diamants reçus (`receive_gift`) |
+| GET | `/profiles/me` · `/profiles/:userId` | Agrégats : coins dépensés, diamants reçus, **niveaux** (courbe √), **mur de cadeaux** (qty parsée des `ref_id gift:<id>x<qty>:…`) |
+
+Seed : une économie de démo (~120 écritures réelles, datées sur 30 jours,
+marquées `ref_id LIKE '%:seed'`) est insérée une fois pour que les
+tableaux vivent en dev. Côté app : `RemoteRankingsRepository`
+(richesse/charme/donateurs/receveurs servis par l'API, les tableaux sans
+système serveur — CP, salons, étoiles, agences — restent maquette) et
+`RemoteProfileRepository` (niveaux + mur réels, cosmétique maquette).
+
 ## Suite (6.3+)
 
 - **IAP + validation des reçus** côté serveur (remplace `/grant`).
