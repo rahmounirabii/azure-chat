@@ -173,7 +173,12 @@
       hôte 50 % en diamants) ; app : sync du solde (☁️✓) + envoi de cadeau
       via l'API en mode `API_BASE_URL` — **vérifié de bout en bout sur
       device (solde serveur 55K affiché)** ; mocks intacts (mode démo)
-- [ ] 6.2b Auth Bearer (Entra) sur l'API — userId extrait du jeton
+- [x] 6.2b (06/06/2026) **Auth Bearer Entra sur l'API** : BearerGuard
+      (jose/JWKS — signature, issuer, audience) → `userId = sub` du jeton,
+      plus jamais du client ; `/gifts/send` sans fromUserId ; grant isolé
+      sous /wallet/admin (x-admin-key) ; bascule dev DEV_ALLOW_ANON
+      (OFF en prod) ; app : ApiClient attache le Bearer de la session —
+      vérifié en prod (anon-dev ✓, jeton bidon → 401 ✓)
 - [ ] 6.3 IAP + validation des reçus côté serveur (conformité stores —
       docs/MONETIZATION_COMPLIANCE.md)
 
