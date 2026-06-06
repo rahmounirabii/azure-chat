@@ -114,4 +114,7 @@ class MockChatRepository implements ChatRepository {
 
   @override
   Stream<PresenceEvent> presence() => const Stream.empty();
+
+  @override
+  Stream<RoomSeatsEvent> roomSeats() => const Stream.empty();
 }

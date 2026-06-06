@@ -1,10 +1,14 @@
 import 'package:azure_chat/features/messages/domain/conversation.dart';
+import 'package:azure_chat/features/room/domain/seat.dart';
 
 /// Message entrant temps réel : (conversation, message).
 typedef ChatEvent = ({String conversationId, DmMessage message});
 
 /// Changement de présence d'un utilisateur (8.2b).
 typedef PresenceEvent = ({String userId, bool online});
+
+/// Snapshot des sièges d'un salon (8.2c — sièges autoritaires).
+typedef RoomSeatsEvent = ({String roomId, List<RemoteSeatState> seats});
 
 /// Messagerie privée — **interface** dont dépend l'UI.
 ///
@@ -29,4 +33,9 @@ abstract interface class ChatRepository {
   /// par les événements de connexion Web PubSub en mode API ; silencieux
   /// en démo (les pastilles mock restent statiques).
   Stream<PresenceEvent> presence();
+
+  /// Flux des snapshots de sièges (groupes `room_<id>` Web PubSub) —
+  /// la connexion temps réel de l'app est unique et vit ici ; silencieux
+  /// en démo (la simulation locale fait foi).
+  Stream<RoomSeatsEvent> roomSeats();
 }

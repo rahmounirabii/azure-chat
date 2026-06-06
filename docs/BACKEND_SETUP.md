@@ -87,6 +87,25 @@ le même flux `incoming()` — l'UI ne voit aucune différence.
 Vérifié de bout en bout (local + prod) : negotiate → WS ouvert → POST vers
 ساره → réponse du bot reçue **par le push WebSocket** ~1,5 s après.
 
+### 8.2c — Sièges de salon autoritaires (06/06/2026)
+
+| Méthode | Chemin | Rôle |
+|---|---|---|
+| POST | `/rooms/:id/join` | Abonne l'utilisateur au groupe `room_<id>` + snapshot des 9 sièges |
+| POST | `/rooms/:id/leave` | Désabonne + libère mes sièges |
+| POST | `/rooms/:id/seats/:i/take` | **Transaction** : refuse (409) si occupé/verrouillé ; libère mon siège précédent (un siège par personne) |
+| POST | `/rooms/:id/seats/release` | Je descends de scène |
+| POST | `/rooms/:id/seats/:i/mute\|unmute\|lock\|unlock\|kick` | **Hôte seulement** (occupant du siège 0 — 403 sinon) |
+
+Chaque changement diffuse le snapshot complet au groupe ; la déconnexion
+WebSocket **libère les sièges partout** (webhook `disconnected`). Côté
+app : la vérité serveur remplace les figurants mock en mode API ;
+re-join périodique (10 s) = ré-abonnement au groupe (course WS/join,
+reconnexions) + convergence du snapshot. Vérifié sur device : نور
+s'assoit **en direct** depuis un second client, son siège se libère
+automatiquement à sa déconnexion. Affinage futur : abonnement au groupe
+via la négociation (`groups`) pour supprimer le re-join.
+
 ### 8.2b — Présence (06/06/2026)
 
 Le hub `chat` notifie l'API des **événements système** `connected` /

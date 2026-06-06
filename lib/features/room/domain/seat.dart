@@ -39,3 +39,42 @@ abstract class Seat with _$Seat {
   /// Désérialise depuis JSON.
   factory Seat.fromJson(Map<String, dynamic> json) => _$SeatFromJson(json);
 }
+
+/// État d'un siège tel que **décidé par le serveur** (sièges autoritaires,
+/// Phase 5 backend) — poussé au groupe Web PubSub du salon.
+class RemoteSeatState {
+  /// Crée l'état.
+  const RemoteSeatState({
+    required this.index,
+    required this.userId,
+    required this.userName,
+    required this.isLocked,
+    required this.isMuted,
+  });
+
+  /// Désérialise une trame serveur.
+  factory RemoteSeatState.fromJson(Map<String, dynamic> json) {
+    return RemoteSeatState(
+      index: (json['index'] as num).toInt(),
+      userId: json['userId'] as String?,
+      userName: json['userName'] as String?,
+      isLocked: json['isLocked'] as bool? ?? false,
+      isMuted: json['isMuted'] as bool? ?? false,
+    );
+  }
+
+  /// Position (0 = hôte).
+  final int index;
+
+  /// Occupant (`null` = vide).
+  final String? userId;
+
+  /// Pseudo de l'occupant.
+  final String? userName;
+
+  /// Verrouillé par l'hôte.
+  final bool isLocked;
+
+  /// Micro coupé.
+  final bool isMuted;
+}

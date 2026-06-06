@@ -32,6 +32,7 @@ import 'package:azure_chat/features/rankings/data/mock_rankings_repository.dart'
 import 'package:azure_chat/features/rankings/data/remote_rankings_repository.dart';
 import 'package:azure_chat/features/rankings/domain/rankings_repository.dart';
 import 'package:azure_chat/features/room/data/mock_room_repository.dart';
+import 'package:azure_chat/features/room/data/rooms_api.dart';
 import 'package:azure_chat/features/room/data/zego_room_audio_service.dart';
 import 'package:azure_chat/features/room/domain/room_audio_service.dart';
 import 'package:azure_chat/features/room/domain/room_repository.dart';
@@ -67,6 +68,15 @@ final roomAudioServiceProvider = Provider<RoomAudioService>((ref) {
   }
   return const MockRoomAudioService();
 });
+
+/// Sièges de salon autoritaires (`null` hors mode API → simulation locale
+/// seule) : la liste des salons reste maquette (vitrine), mais l'état des
+/// sièges d'une session vient du serveur (Web PubSub).
+final roomsApiProvider = Provider<RoomsApi?>(
+  (ref) => AppConfig.apiConfigured
+      ? RoomsApi(ref.watch(apiClientProvider))
+      : null,
+);
 
 /// Accès au contenu de l'accueil (mock en phase maquette).
 final homeRepositoryProvider = Provider<HomeRepository>(

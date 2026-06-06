@@ -12,6 +12,8 @@ import { LedgerService } from './ledger/ledger.service';
 import { WalletController } from './ledger/wallet.controller';
 import { MomentsController } from './moments/moments.controller';
 import { MomentsService } from './moments/moments.service';
+import { RoomsController } from './rooms/rooms.controller';
+import { RoomsService } from './rooms/rooms.service';
 import { RtcController } from './rtc/rtc.controller';
 import { StatsController } from './stats/stats.controller';
 import { StatsService } from './stats/stats.service';
@@ -34,6 +36,7 @@ import { StatsService } from './stats/stats.service';
     ChatEventsController,
     StatsController,
     IapController,
+    RoomsController,
   ],
   providers: [
     LedgerService,
@@ -41,6 +44,7 @@ import { StatsService } from './stats/stats.service';
     ChatService,
     StatsService,
     IapService,
+    RoomsService,
     BearerGuard,
   ],
 })

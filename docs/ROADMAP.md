@@ -214,8 +214,16 @@
       messages+présence, `presenceProvider` superpose le temps réel aux
       pastilles (liste + en-tête DM) ; `x-dev-user` (dev-only) pour
       simuler un 2ᵉ utilisateur — duplex humain↔humain vérifié
-- [ ] 8.2c Présence « dans le salon » (sièges/groupes Web PubSub — avec le
-      câblage salons Phase 5 backend)
+- [x] 8.2c (06/06/2026) **Sièges de salon autoritaires** (Phase 5 backend) :
+      table `room_seats`, prise de siège **transactionnelle** (409 si
+      occupé/verrouillé, un siège par personne, déplacement atomique),
+      actions hôte (mute/lock/kick) réservées à l'occupant du siège 0
+      (403 sinon), snapshot diffusé au **groupe Web PubSub** `room_<id>`,
+      **libération automatique à la déconnexion** (webhook) ; app :
+      en mode API la vérité serveur remplace les figurants mock
+      (RoomsApi + flux `roomSeats()` sur la connexion WS unique,
+      re-join périodique anti-course/reconnexion) ; liste des salons et
+      mode démo inchangés
 - [x] 8.3 (06/06/2026) **Classements & profils sur API** : agrégats du
       grand livre (`/rankings/:board?scope=` — richesse/donateurs = coins
       offerts, charme/receveurs = diamants reçus ; `/profiles/me|:id` —
@@ -346,3 +354,11 @@
   direct quand un client u2 se connecte, s'éteint à sa déconnexion** ;
   duplex humain↔humain prouvé (vrai message de نور reçu en push).
   Bots de démo toujours en ligne. 37 tests verts, lint zéro.
+- **06/06/2026 — Sièges de salon autoritaires (8.2c / Phase 5 backend)
+  codés et vérifiés sur device.** Le serveur tranche tout : 409 sur siège
+  occupé, 403 pour non-hôte, déplacement atomique, libération à la
+  déconnexion. **Vu sur le S21 : salon 66400 avec sièges serveur (vides
+  → vérité), je m'assois via le serveur, نور s'assoit EN DIRECT depuis un
+  2ᵉ client à côté de moi, son siège se libère seul à sa déconnexion.**
+  Un bug de course WS/join trouvé sur device et corrigé (re-join
+  périodique). 37 tests verts, lint zéro, mode démo inchangé.

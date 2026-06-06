@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:azure_chat/app/di.dart';
+import 'package:azure_chat/features/messages/domain/chat_repository.dart';
+import 'package:azure_chat/features/room/data/rooms_api.dart';
 import 'package:azure_chat/features/room/domain/chat_message.dart';
 import 'package:azure_chat/features/room/domain/mini_user.dart';
 import 'package:azure_chat/features/room/domain/room.dart';
@@ -210,6 +212,11 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
   Timer? _bagTimer;
   StreamSubscription<Map<String, double>>? _levelsSub;
   StreamSubscription<RoomAudioUserEvent>? _audioUsersSub;
+  StreamSubscription<RoomSeatsEvent>? _seatsSub;
+  Timer? _liveRefreshTimer;
+
+  /// Salon « live » courant (sièges autoritaires serveur en mode API).
+  String? _liveRoomId;
   final _random = Random(7); // déterministe : démos reproductibles.
   var _messageId = 0;
   var _eventId = 0;
@@ -308,6 +315,28 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
       (_) => _pushVipEntry(),
     );
 
+    // ─── Sièges autoritaires (backend) quand l'API est configurée ───
+    // La simulation construit le décor ; la VÉRITÉ des sièges arrive du
+    // serveur (snapshot au join + push Web PubSub à chaque changement).
+    final roomsApi = ref.read(roomsApiProvider);
+    if (roomsApi != null) {
+      _liveRoomId = room.id;
+      _seatsSub = ref
+          .read(chatRepositoryProvider)
+          .roomSeats()
+          .listen((event) {
+        if (event.roomId == _liveRoomId) _applyServerSeats(event.seats);
+      });
+      unawaited(_joinLive(roomsApi, room.id, asOwner: asOwner));
+      // Re-join périodique : ré-abonne la connexion WebSocket au groupe
+      // (elle peut s'ouvrir APRÈS le premier join, ou se reconnecter) et
+      // ré-applique le snapshot — l'état converge toujours.
+      _liveRefreshTimer = Timer.periodic(
+        const Duration(seconds: 10),
+        (_) => unawaited(_refreshLive()),
+      );
+    }
+
     // ─── Audio réel (ZEGOCLOUD) quand configuré ───
     final audio = ref.read(roomAudioServiceProvider);
     unawaited(audio.join(roomId: room.id, userId: 'me', userName: 'أنا'));
@@ -341,8 +370,95 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
   /// Quitte le salon (stoppe la simulation et l'audio, masque le PiP).
   void leave() {
     _cancelTimers();
+    final liveId = _liveRoomId;
+    if (liveId != null) {
+      _liveRoomId = null;
+      unawaited(ref.read(roomsApiProvider)?.leave(liveId));
+    }
     unawaited(ref.read(roomAudioServiceProvider).leave());
     state = null;
+  }
+
+  /// Rejoint le salon côté serveur : snapshot + (hôte) prise du siège 0.
+  Future<void> _joinLive(
+    RoomsApi api,
+    String roomId, {
+    required bool asOwner,
+  }) async {
+    try {
+      final seats = await api.join(roomId);
+      _applyServerSeats(seats);
+      if (asOwner) {
+        // Mon salon : je réclame le siège d'hôte — le serveur tranche et
+        // le snapshot diffusé fera foi.
+        await api.takeSeat(roomId, 0, 'أنا');
+      }
+      // Le WebSocket peut s'être ouvert pendant le join : un second join
+      // rapide garantit l'abonnement au groupe dès le départ.
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
+      await _refreshLive();
+    } on Exception {
+      _system('تعذّر الاتصال بمقاعد الخادم — وضع العرض فقط ⚠️');
+    }
+  }
+
+  /// Re-join silencieux : ré-abonnement au groupe + snapshot frais.
+  Future<void> _refreshLive() async {
+    final api = ref.read(roomsApiProvider);
+    final roomId = _liveRoomId;
+    if (api == null || roomId == null) return;
+    try {
+      _applyServerSeats(await api.join(roomId));
+    } on Exception {
+      // Réseau : le prochain tick réessaiera.
+    }
+  }
+
+  /// Applique le snapshot serveur : la vérité remplace la simulation.
+  void _applyServerSeats(List<RemoteSeatState> server) {
+    final s = state;
+    if (s == null) return;
+    final previous = {
+      for (final seat in s.seats)
+        if (seat.user != null) seat.user!.id: seat,
+    };
+    state = s.copyWith(
+      seats: [
+        for (final remote in server)
+          Seat(
+            index: remote.index,
+            user: remote.userId == null
+                ? null
+                : _resolveUser(remote.userId!, remote.userName ?? ''),
+            isLocked: remote.isLocked,
+            isMuted: remote.isMuted,
+            // L'anneau de voix suit l'occupant s'il était déjà là.
+            isSpeaking: remote.userId != null &&
+                (previous[remote.userId]?.isSpeaking ?? false),
+            charmLevel: remote.userId == 'me'
+                ? 24
+                : previous[remote.userId]?.charmLevel ?? 0,
+            frameTier: remote.index == 0 && remote.userId != null
+                ? (s.room.tier == RoomTier.none
+                    ? RoomTier.gold
+                    : s.room.tier)
+                : previous[remote.userId]?.frameTier ?? RoomTier.none,
+          ),
+      ],
+    );
+  }
+
+  MiniUser _resolveUser(String id, String name) {
+    if (id == 'me') {
+      return const MiniUser(id: 'me', name: 'أنا', initials: 'أ');
+    }
+    final known = MockUsers.all.where((u) => u.id == id);
+    if (known.isNotEmpty) return known.first;
+    return MiniUser(
+      id: id,
+      name: name.isEmpty ? 'مستخدم' : name,
+      initials: name.isEmpty ? '؟' : name.substring(0, 1),
+    );
   }
 
   void _cancelTimers() {
@@ -353,6 +469,10 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
     _bagTimer?.cancel();
     unawaited(_levelsSub?.cancel());
     unawaited(_audioUsersSub?.cancel());
+    unawaited(_seatsSub?.cancel());
+    _seatsSub = null;
+    _liveRefreshTimer?.cancel();
+    _liveRefreshTimer = null;
   }
 
   void _toggleRandomSpeaker() {
@@ -525,8 +645,27 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
     );
   }
 
+  /// Vrai si les sièges sont pilotés par le serveur (mode API).
+  bool get _live => _liveRoomId != null;
+
+  /// Envoie une action d'hôte au serveur (le push mettra l'état à jour).
+  void _hostActionLive(int index, String action) {
+    final api = ref.read(roomsApiProvider);
+    final roomId = _liveRoomId;
+    if (api == null || roomId == null) return;
+    unawaited(() async {
+      final ok = await api.hostAction(roomId, index, action);
+      if (!ok) _system('هذا الإجراء للمضيف فقط ✋');
+    }());
+  }
+
   /// Coupe/rétablit le micro d'un siège.
   void hostToggleMute(int index) {
+    if (_live) {
+      final muted = _seatAt(index)?.isMuted ?? false;
+      _hostActionLive(index, muted ? 'unmute' : 'mute');
+      return;
+    }
     _updateSeat(
       index,
       (seat) => seat.copyWith(isMuted: !seat.isMuted, isSpeaking: false),
@@ -537,6 +676,10 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
   void hostKick(int index) {
     final seat = _seatAt(index);
     final name = seat?.user?.name;
+    if (_live) {
+      _hostActionLive(index, 'kick');
+      return;
+    }
     _updateSeat(
       index,
       (s) => Seat(index: s.index),
@@ -554,6 +697,11 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
 
   /// Verrouille/déverrouille un siège vide.
   void hostToggleLock(int index) {
+    if (_live) {
+      final locked = _seatAt(index)?.isLocked ?? false;
+      _hostActionLive(index, locked ? 'unlock' : 'lock');
+      return;
+    }
     _updateSeat(
       index,
       (seat) => seat.user == null
@@ -566,6 +714,18 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
   void takeSeat(int index) {
     final seat = _seatAt(index);
     if (seat == null || seat.user != null || seat.isLocked) return;
+    if (_live) {
+      // Le serveur tranche (transaction) ; le push appliquera l'état.
+      final api = ref.read(roomsApiProvider)!;
+      final roomId = _liveRoomId!;
+      unawaited(() async {
+        final ok = await api.takeSeat(roomId, index, 'أنا');
+        _system(
+          ok ? 'أنا صعد إلى المسرح 🎤' : 'المقعد غير متاح — سبقك أحدهم ✋',
+        );
+      }());
+      return;
+    }
     _updateSeat(
       index,
       (s) => s.copyWith(

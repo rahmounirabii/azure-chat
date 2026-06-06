@@ -6,6 +6,7 @@ import 'package:azure_chat/core/utils/relative_time.dart';
 import 'package:azure_chat/features/messages/domain/chat_repository.dart';
 import 'package:azure_chat/features/messages/domain/conversation.dart';
 import 'package:azure_chat/features/room/domain/mini_user.dart';
+import 'package:azure_chat/features/room/domain/seat.dart';
 import 'package:azure_chat/mock/mock_users.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
@@ -34,12 +35,17 @@ class RemoteChatRepository implements ChatRepository {
     onListen: _ensureConnected,
     onCancel: _maybeDisconnect,
   );
+  late final StreamController<RoomSeatsEvent> _seats =
+      StreamController<RoomSeatsEvent>.broadcast(
+    onListen: _ensureConnected,
+    onCancel: _maybeDisconnect,
+  );
   WebSocketChannel? _channel;
   var _connecting = false;
   var _closed = false;
 
   bool get _hasListeners =>
-      _events.hasListener || _presence.hasListener;
+      _events.hasListener || _presence.hasListener || _seats.hasListener;
 
   void _ensureConnected() {
     if (_connecting) return;
@@ -126,6 +132,9 @@ class RemoteChatRepository implements ChatRepository {
   @override
   Stream<PresenceEvent> presence() => _presence.stream;
 
+  @override
+  Stream<RoomSeatsEvent> roomSeats() => _seats.stream;
+
   /// Négocie l'URL d'accès Web PubSub puis ouvre le WebSocket ; reconnexion
   /// automatique (3 s) tant qu'un des flux a des auditeurs.
   Future<void> _connect() async {
@@ -153,6 +162,17 @@ class RemoteChatRepository implements ChatRepository {
                 (
                   userId: json['userId'] as String,
                   online: json['online'] as bool,
+                ),
+              );
+            case 'seats':
+              _seats.add(
+                (
+                  roomId: json['roomId'] as String,
+                  seats: [
+                    for (final item in (json['seats'] as List<dynamic>)
+                        .cast<Map<String, dynamic>>())
+                      RemoteSeatState.fromJson(item),
+                  ],
                 ),
               );
           }

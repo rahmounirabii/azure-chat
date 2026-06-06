@@ -10,6 +10,7 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { RoomsService } from '../rooms/rooms.service';
 import { ChatService } from './chat.service';
 
 /**
@@ -21,7 +22,10 @@ import { ChatService } from './chat.service';
  */
 @Controller('chat/events')
 export class ChatEventsController {
-  constructor(private readonly chat: ChatService) {}
+  constructor(
+    private readonly chat: ChatService,
+    private readonly rooms: RoomsService,
+  ) {}
 
   /** Clé d'accès extraite de la chaîne de connexion. */
   private get accessKey(): string {
@@ -50,6 +54,8 @@ export class ChatEventsController {
       await this.chat.handleConnection(userId, true);
     } else if (type === 'azure.webpubsub.sys.disconnected') {
       await this.chat.handleConnection(userId, false);
+      // Déconnecté = on libère ses sièges partout (état autoritaire).
+      await this.rooms.releaseAllSeats(userId);
     }
     return { ok: true };
   }
