@@ -1,11 +1,29 @@
+import 'dart:async';
+
 import 'package:azure_chat/features/messages/domain/chat_repository.dart';
 import 'package:azure_chat/features/messages/domain/conversation.dart';
 import 'package:azure_chat/mock/mock_users.dart';
 
-/// Implémentation **mock** de [ChatRepository] (phase maquette).
+/// Implémentation **mock** de [ChatRepository] (mode démo permanent).
+///
+/// La « vie » de la maquette : après chaque envoi, l'interlocuteur répond
+/// ~1,6 s plus tard via le flux [incoming] — exactement le canal qu'emprunte
+/// le vrai push WebSocket en mode API.
 class MockChatRepository implements ChatRepository {
   /// Crée le repository mock.
-  const MockChatRepository();
+  MockChatRepository();
+
+  final _events = StreamController<ChatEvent>.broadcast();
+  var _nextId = 5000;
+
+  static const _replies = <String>[
+    'تمام 👌',
+    'هههه 😂',
+    'أكيد، متى ما تبغى',
+    'تعال الغرفة الحين 🔥',
+    'و الله فكرة حلوة ✨',
+    '🌹🌹',
+  ];
 
   @override
   Future<List<Conversation>> fetchConversations() async {
@@ -71,4 +89,26 @@ class MockChatRepository implements ChatRepository {
       ),
     ];
   }
+
+  @override
+  Future<void> send(String conversationId, DmMessage message) async {
+    // Réponse simulée de l'interlocuteur, livrée par le flux entrant.
+    Timer(const Duration(milliseconds: 1600), () {
+      if (_events.isClosed) return;
+      _events.add(
+        (
+          conversationId: conversationId,
+          message: DmMessage(
+            id: _nextId++,
+            fromMe: false,
+            type: DmType.text,
+            text: _replies[_nextId % _replies.length],
+          ),
+        ),
+      );
+    });
+  }
+
+  @override
+  Stream<ChatEvent> incoming() => _events.stream;
 }

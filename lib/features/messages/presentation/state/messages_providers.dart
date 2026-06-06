@@ -4,33 +4,26 @@ import 'package:azure_chat/app/di.dart';
 import 'package:azure_chat/features/messages/domain/conversation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Conversations (épinglées d'abord, mock).
+/// Conversations (épinglées d'abord).
 final conversationsProvider = FutureProvider<List<Conversation>>((ref) {
   return ref.watch(chatRepositoryProvider).fetchConversations();
 });
 
-/// Messages d'une conversation, avec **réponse automatique simulée** : après
-/// mon message, l'interlocuteur répond ~1,6 s plus tard (la maquette vit).
+/// Messages par conversation.
+///
+/// Envoi **optimiste** (la bulle apparaît immédiatement) puis remis au
+/// repository ; les messages de l'interlocuteur arrivent par le flux
+/// `incoming()` — réponse simulée en démo, **push WebSocket** en mode API.
 class DmNotifier extends Notifier<Map<String, List<DmMessage>>> {
-  var _nextId = 1000;
-  final _timers = <Timer>[];
-
-  static const _replies = <String>[
-    'تمام 👌',
-    'هههه 😂',
-    'أكيد، متى ما تبغى',
-    'تعال الغرفة الحين 🔥',
-    'و الله فكرة حلوة ✨',
-    '🌹🌹',
-  ];
+  var _nextLocalId = 1000;
 
   @override
   Map<String, List<DmMessage>> build() {
-    ref.onDispose(() {
-      for (final t in _timers) {
-        t.cancel();
-      }
-    });
+    final subscription = ref
+        .watch(chatRepositoryProvider)
+        .incoming()
+        .listen((event) => _append(event.conversationId, event.message));
+    ref.onDispose(subscription.cancel);
     return {};
   }
 
@@ -45,13 +38,15 @@ class DmNotifier extends Notifier<Map<String, List<DmMessage>>> {
 
   void _append(String conversationId, DmMessage message) {
     final current = state[conversationId] ?? const <DmMessage>[];
+    // Garde anti-doublon (un push peut répéter un message déjà affiché).
+    if (current.any((m) => m.id == message.id)) return;
     state = {
       ...state,
       conversationId: [...current, message],
     };
   }
 
-  /// Envoie un message (texte/vocal/image/cadeau) et programme la réponse.
+  /// Envoie un message (texte/vocal/image/cadeau).
   void send(
     String conversationId, {
     required DmType type,
@@ -60,31 +55,19 @@ class DmNotifier extends Notifier<Map<String, List<DmMessage>>> {
     int? voiceSeconds,
     String? imageUrl,
   }) {
-    _append(
-      conversationId,
-      DmMessage(
-        id: _nextId++,
-        fromMe: true,
-        type: type,
-        text: text,
-        giftEmoji: giftEmoji,
-        voiceSeconds: voiceSeconds,
-        imageUrl: imageUrl,
-      ),
+    final message = DmMessage(
+      id: _nextLocalId++,
+      fromMe: true,
+      type: type,
+      text: text,
+      giftEmoji: giftEmoji,
+      voiceSeconds: voiceSeconds,
+      imageUrl: imageUrl,
     );
-    // Réponse simulée de l'interlocuteur.
-    final timer = Timer(const Duration(milliseconds: 1600), () {
-      _append(
-        conversationId,
-        DmMessage(
-          id: _nextId++,
-          fromMe: false,
-          type: DmType.text,
-          text: _replies[_nextId % _replies.length],
-        ),
-      );
-    });
-    _timers.add(timer);
+    _append(conversationId, message);
+    unawaited(
+      ref.read(chatRepositoryProvider).send(conversationId, message),
+    );
   }
 }
 

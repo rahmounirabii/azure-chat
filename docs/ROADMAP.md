@@ -193,7 +193,14 @@
       horodatage relatif arabe, avatars cohérents avec le vivier) —
       **vérifié sur device : publication serveur visible dans le fil avec
       « منذ ٩ د »** ; mock intact (mode démo)
-- [ ] 8.2 Messages privés temps réel (Azure Web PubSub) + présence
+- [x] 8.2 (06/06/2026) **Messages privés temps réel** : Azure Web PubSub
+      (`azurechat-pubsub`, Free_F1, hub `chat`) ; table `dm_messages`,
+      endpoints Bearer `/chat/*` (negotiate = URL WebSocket signée — jamais
+      de clé côté app), envoi persisté + **poussé au destinataire**, bots de
+      bienvenue qui répondent par le vrai pipeline push ; app :
+      `RemoteChatRepository` (REST + WS, reconnexion), envoi optimiste,
+      flux `incoming()` commun mock/réel — mock intact (mode démo)
+- [ ] 8.2b Présence (en ligne / dans le salon) sur Web PubSub
 - [ ] 8.3 Classements & profils sur API (agrégats du grand livre)
 
 ## Phase 9 — Trust & Safety
@@ -275,3 +282,16 @@
 - **Prochaine action :** revue visuelle du catalogue sur device (APK), retouches
   éventuelles, puis **Phase 2 — maquette navigable** (coquille + OrnateBottomNav,
   données fictives, écrans).
+- **06/06/2026 — Composer flottant unifié (perfection UX chat).** Le pattern
+  du salon est devenu un composant du design system
+  (`core/widgets/floating_composer.dart` : ouverture animée slide+fade,
+  plein écran mobile / 560 dp centré ≥ 600 dp, bouton or+glow RTL,
+  haptique) — appliqué au **chat privé** (pilule + boutons ronds 🎁🖼️🎤),
+  aux **commentaires Moments** et au salon. Vérifié sur device ; la
+  contrainte tablette se vérifie au code (pas de tablette sous la main).
+- **06/06/2026 — Phase 8.2 codée et vérifiée sur device.** Azure Web PubSub
+  provisionné par CLI (Free_F1) ; messages privés persistés (Azure SQL) et
+  **poussés en temps réel** ; bots de bienvenue serveur. **Vu sur le S21 :
+  envoi depuis le composer flottant → réponse de ساره arrivée par le
+  WebSocket ~2 s après.** 35 tests verts, lint zéro, mocks intacts.
+  Reste 8.2b : présence en ligne + 2e device pour un duplex humain-humain.

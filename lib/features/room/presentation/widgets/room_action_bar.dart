@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
-import 'package:azure_chat/core/theme/app_typography.dart';
-import 'package:azure_chat/features/room/presentation/widgets/room_message_composer.dart';
+import 'package:azure_chat/core/widgets/floating_composer.dart';
 import 'package:flutter/material.dart';
 
 /// Barre d'action du salon : déclencheur de message (le composer flottant
@@ -53,28 +52,13 @@ class RoomActionBar extends StatelessWidget {
           // Déclencheur : ouvre le composer flottant (cf. étude UX —
           // la saisie ne se fait jamais dans la barre elle-même).
           Expanded(
-            child: InkWell(
+            child: ComposerTrigger(
+              hint: l10n.chatHint,
               onTap: () => unawaited(
-                showRoomMessageComposer(context, onSend: onSendMessage),
-              ),
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              child: Container(
-                height: 40,
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: AppSpacing.lg,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.bg800,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  border: Border.all(color: AppColors.outline, width: 0.5),
-                ),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    l10n.chatHint,
-                    style: AppTypography.caption
-                        .copyWith(color: AppColors.textDisabled),
-                  ),
+                showFloatingComposer(
+                  context,
+                  hint: l10n.chatHint,
+                  onSend: onSendMessage,
                 ),
               ),
             ),

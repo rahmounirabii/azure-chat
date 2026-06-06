@@ -20,6 +20,7 @@ import 'package:azure_chat/features/gifts/domain/gift_repository.dart';
 import 'package:azure_chat/features/home/data/mock_home_repository.dart';
 import 'package:azure_chat/features/home/domain/home_repository.dart';
 import 'package:azure_chat/features/messages/data/mock_chat_repository.dart';
+import 'package:azure_chat/features/messages/data/remote_chat_repository.dart';
 import 'package:azure_chat/features/messages/domain/chat_repository.dart';
 import 'package:azure_chat/features/moments/data/mock_moments_repository.dart';
 import 'package:azure_chat/features/moments/data/remote_moments_repository.dart';
@@ -115,7 +116,11 @@ final momentsRepositoryProvider = Provider<MomentsRepository>(
       : const MockMomentsRepository(),
 );
 
-/// Messagerie privée (mock en phase maquette).
+/// Messagerie privée : **API backend + push Azure Web PubSub** si
+/// configurée, sinon mock (mode démo permanent — la réponse simulée passe
+/// par le même flux `incoming()` que le vrai temps réel).
 final chatRepositoryProvider = Provider<ChatRepository>(
-  (ref) => const MockChatRepository(),
+  (ref) => AppConfig.apiConfigured
+      ? RemoteChatRepository(ref.watch(apiClientProvider))
+      : MockChatRepository(),
 );

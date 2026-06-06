@@ -1,0 +1,3 @@
+# Dépendances et build — jamais versionnés (le déploiement zippe src/).
+node_modules/
+dist/

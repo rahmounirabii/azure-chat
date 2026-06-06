@@ -11,6 +11,7 @@ import 'package:azure_chat/core/utils/feel.dart';
 import 'package:azure_chat/core/utils/format_compact.dart';
 import 'package:azure_chat/core/widgets/app_avatar.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
+import 'package:azure_chat/core/widgets/floating_composer.dart';
 import 'package:azure_chat/core/widgets/state_views.dart';
 import 'package:azure_chat/features/activities/presentation/screens/activities_screens.dart';
 import 'package:azure_chat/features/moments/domain/moment.dart';
@@ -365,17 +366,10 @@ class MomentDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _MomentDetailScreenState extends ConsumerState<MomentDetailScreen> {
-  final _controller = TextEditingController();
   final _extraComments = <MomentComment>[];
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _comment() {
-    final text = _controller.text.trim();
+  void _comment(String raw) {
+    final text = raw.trim();
     if (text.isEmpty) return;
     setState(() {
       _extraComments.add(
@@ -389,7 +383,6 @@ class _MomentDetailScreenState extends ConsumerState<MomentDetailScreen> {
     ref
         .read(momentsFeedProvider.notifier)
         .comment(widget.moment.id, text);
-    _controller.clear();
   }
 
   @override
@@ -464,29 +457,19 @@ class _MomentDetailScreenState extends ConsumerState<MomentDetailScreen> {
                 ],
               ),
             ),
-            // Composer de commentaire.
+            // Commentaire : même composer flottant que salon et chat.
             SafeArea(
               child: Padding(
                 padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _controller,
-                        style: AppTypography.body,
-                        decoration: InputDecoration(
-                          hintText: l10n.writeComment,
-                        ),
-                        onSubmitted: (_) => _comment(),
-                      ),
+                child: ComposerTrigger(
+                  hint: l10n.writeComment,
+                  onTap: () => unawaited(
+                    showFloatingComposer(
+                      context,
+                      hint: l10n.writeComment,
+                      onSend: _comment,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    AzIconButton(
-                      icon: Icons.send_rounded,
-                      color: AppColors.gold400,
-                      onPressed: _comment,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

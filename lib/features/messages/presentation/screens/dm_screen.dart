@@ -5,7 +5,9 @@ import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
+import 'package:azure_chat/core/utils/feel.dart';
 import 'package:azure_chat/core/widgets/app_avatar.dart';
+import 'package:azure_chat/core/widgets/floating_composer.dart';
 import 'package:azure_chat/core/widgets/sound_wave_bars.dart';
 import 'package:azure_chat/core/widgets/state_views.dart';
 import 'package:azure_chat/features/messages/domain/conversation.dart';
@@ -28,8 +30,6 @@ class DmScreen extends ConsumerStatefulWidget {
 }
 
 class _DmScreenState extends ConsumerState<DmScreen> {
-  final _controller = TextEditingController();
-
   @override
   void initState() {
     super.initState();
@@ -38,19 +38,12 @@ class _DmScreenState extends ConsumerState<DmScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _sendText() {
-    final text = _controller.text.trim();
+  void _sendText(String raw) {
+    final text = raw.trim();
     if (text.isEmpty) return;
     ref
         .read(dmProvider.notifier)
         .send(widget.conversation.id, type: DmType.text, text: text);
-    _controller.clear();
   }
 
   @override
@@ -94,73 +87,59 @@ class _DmScreenState extends ConsumerState<DmScreen> {
                     _DmBubble(message: messages[messages.length - 1 - i]),
               ),
             ),
-            // Composer + pièces jointes.
+            // Barre d'action : pièces jointes + déclencheur — la saisie
+            // réelle se fait dans le composer flottant (même pattern que
+            // le salon : anim d'ouverture, plein écran mobile, 560 dp
+            // centré sur tablette).
             SafeArea(
               child: Padding(
-                padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
                 child: Row(
                   children: [
-                    IconButton(
-                      onPressed: () => notifier.send(
+                    _AttachAction(
+                      icon: Icons.card_giftcard,
+                      color: AppColors.gold400,
+                      onTap: () => notifier.send(
                         widget.conversation.id,
                         type: DmType.gift,
                         text: l10n.giftDmText,
                         giftEmoji: '🌹',
                       ),
-                      icon: const Icon(
-                        Icons.card_giftcard,
-                        color: AppColors.gold400,
-                      ),
                     ),
-                    IconButton(
-                      onPressed: () => notifier.send(
+                    const SizedBox(width: AppSpacing.sm),
+                    _AttachAction(
+                      icon: Icons.image,
+                      color: AppColors.wealthCyan,
+                      onTap: () => notifier.send(
                         widget.conversation.id,
                         type: DmType.image,
                         text: l10n.imageMessage,
                         imageUrl:
                             'https://picsum.photos/seed/azdm${messages.length}/400/260',
                       ),
-                      icon: const Icon(
-                        Icons.image,
-                        color: AppColors.wealthCyan,
-                      ),
                     ),
-                    IconButton(
-                      onPressed: () => notifier.send(
+                    const SizedBox(width: AppSpacing.sm),
+                    _AttachAction(
+                      icon: Icons.mic,
+                      color: AppColors.cpMagenta,
+                      onTap: () => notifier.send(
                         widget.conversation.id,
                         type: DmType.voice,
                         voiceSeconds: 5 + messages.length % 20,
                       ),
-                      icon: const Icon(
-                        Icons.mic,
-                        color: AppColors.cpMagenta,
-                      ),
-                    ),
-                    Expanded(
-                      child: TextField(
-                        controller: _controller,
-                        style: AppTypography.body,
-                        decoration:
-                            InputDecoration(hintText: l10n.chatHint),
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (_) => _sendText(),
-                      ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    DecoratedBox(
-                      decoration: const BoxDecoration(
-                        gradient: AppGradients.gold,
-                        shape: BoxShape.circle,
-                      ),
-                      child: IconButton(
-                        onPressed: _sendText,
-                        icon: Transform.flip(
-                          flipX: Directionality.of(context) ==
-                              TextDirection.rtl,
-                          child: const Icon(
-                            Icons.send_rounded,
-                            size: 18,
-                            color: Color(0xFF231A05),
+                    Expanded(
+                      child: ComposerTrigger(
+                        hint: l10n.chatHint,
+                        onTap: () => unawaited(
+                          showFloatingComposer(
+                            context,
+                            hint: l10n.chatHint,
+                            onSend: _sendText,
                           ),
                         ),
                       ),
@@ -170,6 +149,45 @@ class _DmScreenState extends ConsumerState<DmScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Bouton rond de pièce jointe (cadeau / image / vocal) — même langage
+/// visuel que la barre d'action du salon.
+class _AttachAction extends StatelessWidget {
+  const _AttachAction({
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.bg800,
+        shape: BoxShape.circle,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () {
+            Feel.tap();
+            onTap();
+          },
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(icon, size: 20, color: color),
+          ),
         ),
       ),
     );

@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { BearerGuard } from './auth/bearer.guard';
 import { CatalogController } from './catalog/catalog.controller';
+import { ChatController } from './chat/chat.controller';
+import { ChatService } from './chat/chat.service';
 import { HealthController } from './health.controller';
 import { GiftsController } from './ledger/gifts.controller';
 import { LedgerService } from './ledger/ledger.service';
@@ -12,7 +14,8 @@ import { RtcController } from './rtc/rtc.controller';
 /**
  * Module racine — 6.1 : santé, catalogues, jetons RTC ; 6.2 : grand livre
  * des coins (Azure SQL, append-only double entrée) + portefeuille + envoi
- * de cadeaux où le serveur fait autorité sur la valeur.
+ * de cadeaux où le serveur fait autorité sur la valeur ; 8.x : Moments
+ * persistés + messagerie privée temps réel (Web PubSub).
  */
 @Module({
   controllers: [
@@ -22,7 +25,8 @@ import { RtcController } from './rtc/rtc.controller';
     WalletController,
     GiftsController,
     MomentsController,
+    ChatController,
   ],
-  providers: [LedgerService, MomentsService, BearerGuard],
+  providers: [LedgerService, MomentsService, ChatService, BearerGuard],
 })
 export class AppModule {}

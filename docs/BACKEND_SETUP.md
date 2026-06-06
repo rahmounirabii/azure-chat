@@ -64,6 +64,29 @@ tout reste local (mocks préservés).
 Vérifié de bout en bout : grant 10000 → قصر 5000 débité → hôte +2500 💎 →
 402 sur dépense trop grande → device affichant le solde serveur (55K).
 
+## ✅ 8.2 — Messages privés temps réel (Azure Web PubSub, 06/06/2026)
+
+| Ressource | Valeur |
+|---|---|
+| Web PubSub | `azurechat-pubsub.webpubsub.azure.com` — **Free_F1** (20 connexions, 20K msgs/jour), hub `chat` |
+| Schéma | `dm_messages` (expéditeur/destinataire/type/contenu) — créé au boot par `ChatService` |
+| Secret | Appsetting `WEBPUBSUB_CONNECTION` (App Service) — ⚠️ Key Vault en prod |
+
+| Méthode | Chemin | Rôle |
+|---|---|---|
+| GET | `/chat/negotiate` | **URL WebSocket signée** pour l'utilisateur du jeton (2 h) — jamais de clé côté app |
+| GET | `/chat/conversations` | Conversations (dernière activité d'abord) ; au 1er passage, **bots de bienvenue** (ساره, حسن) |
+| GET | `/chat/:peerId/messages` | Historique avec un interlocuteur (`fromMe` calculé serveur) |
+| POST | `/chat/:peerId/messages` | Persiste + **pousse au destinataire** via Web PubSub ; si l'interlocuteur est un bot de démo, sa réponse est persistée et poussée ~1,5 s après — le chemin exact d'un vrai message |
+
+Convention : l'id de conversation **est** l'id de l'interlocuteur (une
+conversation par paire). Côté app : `RemoteChatRepository` (REST +
+WebSocket avec reconnexion 3 s) ; en démo, `MockChatRepository` répond par
+le même flux `incoming()` — l'UI ne voit aucune différence.
+
+Vérifié de bout en bout (local + prod) : negotiate → WS ouvert → POST vers
+ساره → réponse du bot reçue **par le push WebSocket** ~1,5 s après.
+
 ## Suite (6.3+)
 
 - **IAP + validation des reçus** côté serveur (remplace `/grant`).
