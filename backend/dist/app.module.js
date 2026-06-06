@@ -14,6 +14,8 @@ const health_controller_1 = require("./health.controller");
 const gifts_controller_1 = require("./ledger/gifts.controller");
 const ledger_service_1 = require("./ledger/ledger.service");
 const wallet_controller_1 = require("./ledger/wallet.controller");
+const moments_controller_1 = require("./moments/moments.controller");
+const moments_service_1 = require("./moments/moments.service");
 const rtc_controller_1 = require("./rtc/rtc.controller");
 /**
  * Module racine — 6.1 : santé, catalogues, jetons RTC ; 6.2 : grand livre
@@ -31,7 +33,8 @@ exports.AppModule = AppModule = __decorate([
             rtc_controller_1.RtcController,
             wallet_controller_1.WalletController,
             gifts_controller_1.GiftsController,
+            moments_controller_1.MomentsController,
         ],
-        providers: [ledger_service_1.LedgerService, bearer_guard_1.BearerGuard],
+        providers: [ledger_service_1.LedgerService, moments_service_1.MomentsService, bearer_guard_1.BearerGuard],
     })
 ], AppModule);

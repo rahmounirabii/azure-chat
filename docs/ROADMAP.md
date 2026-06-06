@@ -186,21 +186,31 @@
 - [ ] Brancher les jeux du SDK dans les salons (pas de moteur maison)
 
 ## Phase 8 — Social réel
-- [ ] Moments, messages, classements, agences sur APIs backend
+- [x] 8.1 (06/06/2026) **Moments réels** : tables moments/likes/comments
+      (Azure SQL, seed arabe au 1er boot), endpoints Bearer GET/POST
+      /moments, like idempotent (toggle), commentaires ; app :
+      RemoteMomentsRepository (publication/like/commentaire persistés,
+      horodatage relatif arabe, avatars cohérents avec le vivier) —
+      **vérifié sur device : publication serveur visible dans le fil avec
+      « منذ ٩ د »** ; mock intact (mode démo)
+- [ ] 8.2 Messages privés temps réel (Azure Web PubSub) + présence
+- [ ] 8.3 Classements & profils sur API (agrégats du grand livre)
 
 ## Phase 9 — Trust & Safety
 - [ ] Modération texte/audio/image, signalements, sanctions, sécurité mineurs
 
-## Phase 10 — Panneau admin (web)
-- [ ] Next.js : comptes, salons, signalements, recharges, prix cadeaux, agences/payouts,
-      RBAC Admin/Team/Client
-
-## Phase 11 — Payouts & agences
+## Phase 10 — Payouts & agences
 - [ ] KYC/AML, flux de retrait, fiscalité
 
-## Phase 12 — Publication
+## Phase 11 — Publication
 - [ ] Conformité paiement + modération + confidentialité, fiches stores, revues
       App Store + Google Play
+
+## Phase finale — Panneau admin (web)
+> Décision client (06/06/2026) : le panneau admin est **LA toute dernière
+> phase**, après tout le reste (publication comprise).
+- [ ] Next.js : comptes, salons, signalements, recharges, prix cadeaux,
+      agences/payouts, RBAC Admin/Team/Client
 
 ---
 

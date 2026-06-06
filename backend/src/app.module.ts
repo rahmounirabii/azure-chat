@@ -5,6 +5,8 @@ import { HealthController } from './health.controller';
 import { GiftsController } from './ledger/gifts.controller';
 import { LedgerService } from './ledger/ledger.service';
 import { WalletController } from './ledger/wallet.controller';
+import { MomentsController } from './moments/moments.controller';
+import { MomentsService } from './moments/moments.service';
 import { RtcController } from './rtc/rtc.controller';
 
 /**
@@ -19,7 +21,8 @@ import { RtcController } from './rtc/rtc.controller';
     RtcController,
     WalletController,
     GiftsController,
+    MomentsController,
   ],
-  providers: [LedgerService, BearerGuard],
+  providers: [LedgerService, MomentsService, BearerGuard],
 })
 export class AppModule {}

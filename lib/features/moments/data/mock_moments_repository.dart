@@ -1,5 +1,6 @@
 import 'package:azure_chat/features/moments/domain/moment.dart';
 import 'package:azure_chat/features/moments/domain/moments_repository.dart';
+import 'package:azure_chat/features/room/domain/mini_user.dart';
 import 'package:azure_chat/mock/mock_users.dart';
 
 /// Implémentation **mock** de [MomentsRepository] (phase maquette).
@@ -36,6 +37,29 @@ class MockMomentsRepository implements MomentsRepository {
         ),
     ];
   }
+
+  @override
+  Future<Moment> publish({
+    required String text,
+    bool withImage = false,
+  }) async {
+    // Mode démo : le moment est construit localement.
+    final id = 'mine${text.hashCode.abs()}';
+    return Moment(
+      id: id,
+      author: const MiniUser(id: 'me', name: 'أنا', initials: 'أ'),
+      text: text.trim(),
+      timeLabel: 'الآن',
+      imageUrl:
+          withImage ? 'https://picsum.photos/seed/az$id/600/360' : null,
+    );
+  }
+
+  @override
+  Future<void> toggleLike(String momentId) async {}
+
+  @override
+  Future<void> addComment(String momentId, String text) async {}
 
   @override
   Future<List<MomentComment>> fetchComments(String momentId) async {

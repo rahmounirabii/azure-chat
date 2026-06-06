@@ -22,6 +22,7 @@ import 'package:azure_chat/features/home/domain/home_repository.dart';
 import 'package:azure_chat/features/messages/data/mock_chat_repository.dart';
 import 'package:azure_chat/features/messages/domain/chat_repository.dart';
 import 'package:azure_chat/features/moments/data/mock_moments_repository.dart';
+import 'package:azure_chat/features/moments/data/remote_moments_repository.dart';
 import 'package:azure_chat/features/moments/domain/moments_repository.dart';
 import 'package:azure_chat/features/profile/data/mock_profile_repository.dart';
 import 'package:azure_chat/features/profile/domain/profile_repository.dart';
@@ -106,9 +107,12 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => const MockProfileRepository(),
 );
 
-/// Fil Moments (mock en phase maquette).
+/// Fil Moments : **API backend** (persisté Azure SQL) si configurée,
+/// sinon mock (mode démo permanent).
 final momentsRepositoryProvider = Provider<MomentsRepository>(
-  (ref) => const MockMomentsRepository(),
+  (ref) => AppConfig.apiConfigured
+      ? RemoteMomentsRepository(ref.watch(apiClientProvider))
+      : const MockMomentsRepository(),
 );
 
 /// Messagerie privée (mock en phase maquette).

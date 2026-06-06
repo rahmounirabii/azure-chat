@@ -29,7 +29,7 @@ void main() {
 
     test('publish ajoute mon moment en tête', () async {
       await container.read(momentsFeedProvider.future);
-      container
+      await container
           .read(momentsFeedProvider.notifier)
           .publish(text: 'لحظة تجريبية');
       final feed = container.read(momentsFeedProvider).value!;

@@ -119,12 +119,12 @@ class MomentsTabScreen extends ConsumerWidget {
                     label: l10n.publish,
                     expand: true,
                     onPressed: () {
-                      ref
-                          .read(momentsFeedProvider.notifier)
-                          .publish(
-                            text: controller.text,
-                            withImage: withImage,
-                          );
+                      unawaited(
+                        ref.read(momentsFeedProvider.notifier).publish(
+                              text: controller.text,
+                              withImage: withImage,
+                            ),
+                      );
                       Navigator.of(context).pop();
                     },
                   ),
@@ -386,7 +386,9 @@ class _MomentDetailScreenState extends ConsumerState<MomentDetailScreen> {
         ),
       );
     });
-    ref.read(momentsFeedProvider.notifier).bumpComments(widget.moment.id);
+    ref
+        .read(momentsFeedProvider.notifier)
+        .comment(widget.moment.id, text);
     _controller.clear();
   }
 
