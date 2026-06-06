@@ -119,24 +119,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skip => 'تخطي';
 
   @override
-  String get onboarding1Title => 'صالونات صوتية حيّة';
+  String get onboarding1Tag => 'صوت مباشر';
+
+  @override
+  String get onboarding1Title => 'عِش أجواء الصالونات الصوتية';
 
   @override
   String get onboarding1Subtitle =>
-      'انضم إلى غرف الدردشة الصوتية والتقِ بأصدقاء جدد من كل مكان';
+      'غرف نابضة بالحياة، أصدقاء جدد، ومقعد على المسرح بانتظارك';
 
   @override
-  String get onboarding2Title => 'هدايا تخطف الأنظار';
+  String get onboarding2Tag => 'هدايا أسطورية';
+
+  @override
+  String get onboarding2Title => 'أرسل هدايا تُضيء الشاشة';
 
   @override
   String get onboarding2Subtitle =>
-      'أرسل هدايا متحركة مبهرة وتألّق في قوائم الصدارة';
+      'تأثيرات مبهرة، كومبو ×٩٩، وتألّق في صدارة الترتيب';
 
   @override
-  String get onboarding3Title => 'العب وتسلَّ مع أصدقائك';
+  String get onboarding3Tag => 'تحدَّ أصدقاءك';
 
   @override
-  String get onboarding3Subtitle => 'ألعاب جماعية ممتعة داخل الغرف مباشرة';
+  String get onboarding3Title => 'ألعاب جماعية داخل الغرفة';
+
+  @override
+  String get onboarding3Subtitle =>
+      'لودو، أونو والمزيد — العب وأنت تدردش بصوتك';
+
+  @override
+  String get startNow => 'ابدأ الآن';
 
   @override
   String get loginWelcome => 'أهلاً بك في أزور شات';

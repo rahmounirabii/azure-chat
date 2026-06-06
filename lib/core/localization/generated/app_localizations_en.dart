@@ -120,24 +120,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skip => 'Skip';
 
   @override
-  String get onboarding1Title => 'Live audio rooms';
+  String get onboarding1Tag => 'Live voice';
+
+  @override
+  String get onboarding1Title => 'Feel the live audio rooms';
 
   @override
   String get onboarding1Subtitle =>
-      'Join voice chat rooms and meet new friends from everywhere';
+      'Vibrant rooms, new friends, and a seat on stage waiting for you';
 
   @override
-  String get onboarding2Title => 'Stunning gifts';
+  String get onboarding2Tag => 'Legendary gifts';
+
+  @override
+  String get onboarding2Title => 'Send gifts that light up the screen';
 
   @override
   String get onboarding2Subtitle =>
-      'Send dazzling animated gifts and shine on the leaderboards';
+      'Dazzling effects, ×99 combos, and shine at the top of the rankings';
 
   @override
-  String get onboarding3Title => 'Play with your friends';
+  String get onboarding3Tag => 'Challenge your friends';
 
   @override
-  String get onboarding3Subtitle => 'Fun group games right inside the rooms';
+  String get onboarding3Title => 'Group games inside the room';
+
+  @override
+  String get onboarding3Subtitle => 'Ludo, Uno and more — play while you talk';
+
+  @override
+  String get startNow => 'Start now';
 
   @override
   String get loginWelcome => 'Welcome to Azure Chat';

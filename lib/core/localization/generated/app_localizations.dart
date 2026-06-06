@@ -314,41 +314,65 @@ abstract class AppLocalizations {
   /// **'تخطي'**
   String get skip;
 
+  /// No description provided for @onboarding1Tag.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت مباشر'**
+  String get onboarding1Tag;
+
   /// No description provided for @onboarding1Title.
   ///
   /// In ar, this message translates to:
-  /// **'صالونات صوتية حيّة'**
+  /// **'عِش أجواء الصالونات الصوتية'**
   String get onboarding1Title;
 
   /// No description provided for @onboarding1Subtitle.
   ///
   /// In ar, this message translates to:
-  /// **'انضم إلى غرف الدردشة الصوتية والتقِ بأصدقاء جدد من كل مكان'**
+  /// **'غرف نابضة بالحياة، أصدقاء جدد، ومقعد على المسرح بانتظارك'**
   String get onboarding1Subtitle;
+
+  /// No description provided for @onboarding2Tag.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدايا أسطورية'**
+  String get onboarding2Tag;
 
   /// No description provided for @onboarding2Title.
   ///
   /// In ar, this message translates to:
-  /// **'هدايا تخطف الأنظار'**
+  /// **'أرسل هدايا تُضيء الشاشة'**
   String get onboarding2Title;
 
   /// No description provided for @onboarding2Subtitle.
   ///
   /// In ar, this message translates to:
-  /// **'أرسل هدايا متحركة مبهرة وتألّق في قوائم الصدارة'**
+  /// **'تأثيرات مبهرة، كومبو ×٩٩، وتألّق في صدارة الترتيب'**
   String get onboarding2Subtitle;
+
+  /// No description provided for @onboarding3Tag.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدَّ أصدقاءك'**
+  String get onboarding3Tag;
 
   /// No description provided for @onboarding3Title.
   ///
   /// In ar, this message translates to:
-  /// **'العب وتسلَّ مع أصدقائك'**
+  /// **'ألعاب جماعية داخل الغرفة'**
   String get onboarding3Title;
 
   /// No description provided for @onboarding3Subtitle.
   ///
   /// In ar, this message translates to:
-  /// **'ألعاب جماعية ممتعة داخل الغرف مباشرة'**
+  /// **'لودو، أونو والمزيد — العب وأنت تدردش بصوتك'**
   String get onboarding3Subtitle;
+
+  /// No description provided for @startNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الآن'**
+  String get startNow;
 
   /// No description provided for @loginWelcome.
   ///
