@@ -980,6 +980,12 @@ abstract class AppLocalizations {
   /// **'ابدأ اللعبة'**
   String get gameLaunch;
 
+  /// No description provided for @gameAddAi.
+  ///
+  /// In ar, this message translates to:
+  /// **'العب ضد الروبوتات 🤖'**
+  String get gameAddAi;
+
   /// No description provided for @gameQuit.
   ///
   /// In ar, this message translates to:

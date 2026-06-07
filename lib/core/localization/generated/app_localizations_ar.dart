@@ -466,6 +466,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gameLaunch => 'ابدأ اللعبة';
 
   @override
+  String get gameAddAi => 'العب ضد الروبوتات 🤖';
+
+  @override
   String get gameQuit => 'خروج من اللعبة';
 
   @override

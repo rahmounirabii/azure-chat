@@ -147,6 +147,7 @@
   "gameUno": "Uno",
   "gameSdkNote": "SDK integration — UI preview only",
   "gameLaunch": "Launch game",
+  "gameAddAi": "Play vs bots 🤖",
   "gameQuit": "Leave game",
   "gameWinnerLabel": "Winner",
   "gameTableWaiting": "Players are joining the table…",

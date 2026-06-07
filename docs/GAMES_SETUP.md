@@ -54,6 +54,30 @@ flutter build apk --dart-define=API_BASE_URL=https://… \
 En dev (`DEV_ALLOW_ANON=true`) sans secret, le backend **proxifie le login de
 démo SUD** (`prod-hellosud-base.s00.tech/login/v3`) — voir « Mode test ».
 
+## Protocole APP↔jeu (états)
+
+Le canvas pilote le jeu via `notifyStateChange` (états officiels, cf.
+`SudMGPAPPState` du wrapper hello-sud) et écoute les états remontés :
+
+- **Auto-join** : `app_common_self_in` envoyé à `onGameStarted` —
+  ⚠️ pas avant : envoyé juste après `loadGame`, l'état se perd (vérifié
+  sur device, `isIn` restait `false`).
+- **Jouer contre les robots** : `app_common_game_add_ai_players` (bots du
+  vivier mock, `isReady:1`) puis `self_ready` + `self_playing`
+  (`isPlaying:true` émis par le capitaine = démarrage de la partie).
+  Match Ludo complet vérifié sur device : `gameState 0→1→2`, rotation
+  des tours, `mg_common_game_settle` avec classement final structuré
+  (rank/score/isAI/extras par joueur).
+- **Fin de partie** : `mg_common_game_settle` → republie
+  `GameEventType.ended` dans notre flux. Les **récompenses** ne se règlent
+  JAMAIS depuis cet événement client : en prod, callbacks serveur SUD →
+  notre backend (le client n'a pas autorité sur la valeur).
+- **Habillage** : `gameConfig` de `loadGame` masque le chrome du jeu
+  (ping, version, rang, logo, aide) pour rester « Azure Chat » ; le
+  re-skin complet de l'art du jeu est un sujet business avec SUD
+  (white-label). Langue : paramètre `language` (`ar` — les jeux de prod
+  annoncent leurs langues ; certains jeux de TEST n'ont que l'anglais).
+
 ## Mode test actuel (credentials publics SUD)
 
 - APP_ID `1461564080052506636` / APP_KEY `03pNxK2lEXsKiiwrBQ9GbH541Fk2Sfnc`

@@ -469,6 +469,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameLaunch => 'Launch game';
 
   @override
+  String get gameAddAi => 'Play vs bots 🤖';
+
+  @override
   String get gameQuit => 'Leave game';
 
   @override

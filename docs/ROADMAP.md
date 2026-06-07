@@ -212,6 +212,13 @@
       orientés MENA (لودو، أونو، جاكارو، دومينو، السلم والثعبان،
       بلياردو، رماية السهام، كيرم، خمسة في صف، ارسم وخمّن، المستذئبون،
       قنبلة الأرقام), grille scrollable (78 % de l'écran)
+- [x] 7.2c (07/06/2026) **Protocole APP↔jeu + partie complète** :
+      auto-join à `onGameStarted` (`app_common_self_in`), bouton
+      « العب ضد الروبوتات 🤖 » (IA officielles + `self_ready` +
+      `self_playing` capitaine = démarrage), `gameConfig` épuré (ping/
+      version/rang/logo masqués), règlement `mg_common_game_settle` →
+      flux d'événements — **match Ludo entier joué sur device contre
+      3 bots (هدى gagnante, classement final structuré)**
 - [ ] 7.3 Compte SUD de production — **bloquant externe client** :
       formulaire <https://www.sud.tech>, obtenir AppID/Key/Secret +
       gameIds licenciés + enregistrement du package

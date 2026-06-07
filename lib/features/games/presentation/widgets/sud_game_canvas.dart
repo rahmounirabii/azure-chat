@@ -60,12 +60,66 @@ class _SudGameCanvasState extends State<SudGameCanvas> {
         _session.emit(
           const GameSessionEvent(type: GameEventType.started),
         );
+        // La scène du jeu est prête : c'est SEULEMENT maintenant
+        // qu'elle accepte les états APP→jeu (envoyé plus tôt, le
+        // `self_in` se perdait — vu sur device : isIn restait false).
+        unawaited(_autoJoin());
       },
       onGameDestroyed: () {},
       onExpireCode: (_) => unawaited(_refreshCode()),
-      onGameStateChange: (_, _) {},
-      onPlayerStateChange: (_, _, _) {},
+      onGameStateChange: (state, data) {
+        // Trace de diagnostic (états MG→APP, précieux sur device).
+        debugPrint('SUD mg state=$state data=$data');
+        if (state == 'mg_common_game_settle') _onSettle(data);
+      },
+      onPlayerStateChange: (uid, state, data) =>
+          debugPrint('SUD mg player=$uid state=$state data=$data'),
     );
+  }
+
+  var _joinSent = false;
+
+  /// Fin de partie (`mg_common_game_settle`) : republie le résultat
+  /// dans NOTRE flux (annonce, podium…). Les **récompenses** ne se
+  /// règlent jamais ici : côté serveur via les callbacks SUD
+  /// (docs/GAMES_SETUP.md — le client n'a pas autorité sur la valeur).
+  void _onSettle(String dataJson) {
+    try {
+      final settle = jsonDecode(dataJson) as Map<String, dynamic>;
+      final results = (settle['results'] as List<dynamic>? ?? [])
+          .cast<Map<String, dynamic>>();
+      final winner = results.firstWhere(
+        (r) => r['rank'] == 1,
+        orElse: () => const {},
+      );
+      _session.emit(
+        GameSessionEvent(
+          type: GameEventType.ended,
+          text: '${winner['uid'] ?? ''}',
+        ),
+      );
+    } on FormatException {
+      // Règlement illisible : on n'émet rien (le jeu affiche le sien).
+    }
+  }
+
+  /// Rejoint la table d'office : l'utilisateur a déjà choisi le jeu
+  /// dans NOTRE UI, le bouton « rejoindre » du jeu est redondant.
+  Future<void> _autoJoin() async {
+    final viewId = _viewId;
+    if (viewId == null || _joinSent) return;
+    _joinSent = true;
+    final joined = await SudGipPlugin.notifyStateChange(
+      viewId,
+      'app_common_self_in',
+      jsonEncode({
+        'isIn': true,
+        'seatIndex': -1, // siège aléatoire.
+        'isSeatRandom': true,
+        'teamId': 1,
+      }),
+    );
+    debugPrint('SUD app→mg self_in → $joined');
   }
 
   /// Code expiré : on re-signe côté serveur et on le pousse au jeu.
@@ -107,14 +161,38 @@ class _SudGameCanvasState extends State<SudGameCanvas> {
         _session.game.id,
         'ar', // les jeux SUD parlent arabe nativement.
         _viewInfoJson(),
-        '{}', // gameConfig par défaut (UI standard du jeu).
+        _gameConfigJson(),
       );
       if (load['retCode'] != 0) {
         throw StateError('loadGame → ${load['retCode']} ${load['retMsg']}');
       }
+      // Canal APP→jeu (IA, sièges, sons… — protocole d'états SUD).
+      _session.bindNotifier((state, dataJson) async {
+        final res =
+            await SudGipPlugin.notifyStateChange(viewId, state, dataJson);
+        debugPrint('SUD app→mg $state → $res');
+      });
     } on Exception catch (error) {
       if (mounted) setState(() => _error = '$error');
     }
+  }
+
+  /// Habillage du jeu accordé à NOTRE design system (`onGetGameCfg`,
+  /// cf. GameConfigModel du wrapper officiel) : on masque le chrome
+  /// technique du jeu (ping, version, rang, logo SUD) pour que la scène
+  /// reste « Azure Chat ». L'art du jeu lui-même n'est pas re-skinnable
+  /// côté client (white-label : à négocier avec SUD, docs/GAMES_SETUP.md).
+  String _gameConfigJson() {
+    return jsonEncode({
+      'ui': {
+        'ping': {'hide': true},
+        'version': {'hide': true},
+        'level': {'hide': true},
+        'logo': {'hide': true},
+        'lobby_help_btn': {'hide': true},
+        'nft_avatar': {'hide': true},
+      },
+    });
   }
 
   /// Taille physique de la surface (le SDK travaille en pixels réels).

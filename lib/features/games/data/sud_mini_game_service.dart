@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:azure_chat/core/network/api_client.dart';
 import 'package:azure_chat/features/games/domain/mini_game_service.dart';
 import 'package:azure_chat/features/room/domain/mini_user.dart';
+import 'package:azure_chat/mock/mock_users.dart';
 
 /// Auth d'un joueur pour le SDK : le `code` signé par **notre** serveur
 /// et l'`uid` qu'il y a inscrit. L'app passe cet uid tel quel au SDK
@@ -159,6 +161,54 @@ class SudGameSession implements MiniGameSession {
   final Future<SudGameAuth> Function() authProvider;
 
   final _events = StreamController<GameSessionEvent>.broadcast();
+
+  /// Canal APP→jeu (protocole d'états SUD), branché par le canvas quand
+  /// le jeu est chargé (`notifyStateChange`). `null` avant le chargement.
+  Future<void> Function(String state, String dataJson)? _notify;
+
+  /// Branche le canal APP→jeu (appelé par le canvas après `loadGame`).
+  // ignore: use_setters_to_change_properties — sémantique de branchement.
+  void bindNotifier(
+    Future<void> Function(String state, String dataJson) notifier,
+  ) {
+    _notify = notifier;
+  }
+
+  /// Remplit la table de **joueurs IA** puis lance la partie
+  /// (états officiels `app_common_game_add_ai_players` →
+  /// `self_ready` → `self_playing`, séquence du démo hello-sud :
+  /// `isPlaying=true` émis par le capitaine = démarrage). Indispensable
+  /// pour tester un jeu multijoueur sans 2ᵉ appareil ; en prod, c'est
+  /// aussi le remplissage des sièges vides. Bots du vivier mock.
+  Future<void> addAiPlayers({int count = 3}) async {
+    final notify = _notify;
+    if (notify == null) return;
+    final bots = MockUsers.pick(4, count);
+    await notify(
+      'app_common_game_add_ai_players',
+      jsonEncode({
+        'aiPlayers': [
+          for (final bot in bots)
+            {
+              'userId': 'ai_${bot.id}',
+              'name': bot.name,
+              'avatar': bot.avatarUrl,
+              'gender': 'male',
+            },
+        ],
+        'isReady': 1, // les bots se mettent prêts tout seuls.
+      }),
+    );
+    await notify('app_common_self_ready', jsonEncode({'isReady': true}));
+    await notify(
+      'app_common_self_playing',
+      jsonEncode({
+        'isPlaying': true,
+        'reportGameInfoExtras': '',
+        'reportGameInfoKey': '',
+      }),
+    );
+  }
 
   @override
   final List<MiniUser> players = [];

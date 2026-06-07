@@ -199,6 +199,7 @@
   "gameUno": "أونو",
   "gameSdkNote": "تكامل عبر SDK — هذه معاينة الواجهة فقط",
   "gameLaunch": "ابدأ اللعبة",
+  "gameAddAi": "العب ضد الروبوتات 🤖",
   "gameQuit": "خروج من اللعبة",
   "gameWinnerLabel": "الفائز",
   "gameTableWaiting": "اللاعبون ينضمون إلى الطاولة…",

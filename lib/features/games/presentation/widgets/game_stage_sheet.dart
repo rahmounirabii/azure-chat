@@ -224,6 +224,20 @@ class _GameStageState extends State<_GameStage> {
                     ),
             ),
             const SizedBox(height: AppSpacing.lg),
+            // Session SUD : remplir la table avec des joueurs IA (état
+            // officiel du SDK) — test solo et sièges vides en prod.
+            if (widget.session case final SudGameSession sud) ...[
+              AzButton(
+                label: l10n.gameAddAi,
+                variant: AzButtonVariant.ghost,
+                expand: true,
+                onPressed: () {
+                  Feel.select();
+                  unawaited(sud.addAiPlayers());
+                },
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
             AzButton(
               label: l10n.gameQuit,
               expand: true,
