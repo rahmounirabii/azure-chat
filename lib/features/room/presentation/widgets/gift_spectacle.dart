@@ -49,8 +49,11 @@ class _GiftSpectacleState extends State<GiftSpectacle>
         _ => 0,
       };
 
+  /// Durées calées sur l'étude UX (GIFTS_SYSTEM.md §6bis) : entrée et
+  /// sortie fixes (~0,6 s / ~0,9 s), tout le reste est de la **tenue
+  /// vivante** — le cadeau doit habiter l'écran, pas le traverser.
   Duration get _duration => Duration(
-        milliseconds: switch (_tier) { 2 => 3400, 1 => 2000, _ => 1300 },
+        milliseconds: switch (_tier) { 2 => 8000, 1 => 5000, _ => 2800 },
       );
 
   @override
@@ -202,25 +205,42 @@ class _GiftSpectacleState extends State<GiftSpectacle>
     );
   }
 
-  /// L'emoji du cadeau : naît en fondu, **monte vers le centre**
-  /// (paliers 1-2, easeOutQuart très fluide), impact moelleux
-  /// (easeOutBack adouci), vit, puis s'évanouit lentement au zoom.
+  /// Cycle de vie du cadeau (étude UX, GIFTS_SYSTEM.md §6bis) — phases
+  /// en **millisecondes absolues** (la durée du palier n'étire que la
+  /// tenue, jamais les transitions) :
+  ///
+  /// 1. **Naissance** (0 → 600 ms) : grandit en s'opacifiant (fondu +
+  ///    croissance, slow-in) + trajectoire vers le centre (paliers 1-2) ;
+  /// 2. **Tenue vivante** : continue de grandir lentement (+14 %) et
+  ///    **respire** (flottement sinusoïdal) — une présence, pas une
+  ///    image figée ;
+  /// 3. **Envol** (900 dernières ms) : fondu lent + zoom léger.
+  ///
   /// Aucun fond derrière lui — transparence totale.
   Widget _emoji(double t) {
+    final ms = _duration.inMilliseconds.toDouble();
+    // Fenêtre en millisecondes absolues → fraction de la timeline.
+    double win(double fromMs, double toMs) =>
+        _window(t, fromMs / ms, toMs / ms);
+
     final size = switch (_tier) { 2 => 150.0, 1 => 110.0, _ => 84.0 };
-    final fadeIn = Curves.easeOut.transform(_window(t, 0, .14));
-    final entry = .5 +
-        .5 * Curves.easeOutBack.transform(_window(t, 0, .24));
+    // 1. Naissance : fondu + croissance simultanés.
+    final fadeIn = Curves.easeOut.transform(win(0, 550));
+    final birth = .45 + .55 * Curves.easeOutBack.transform(win(0, 650));
     final travel = _tier >= 1
-        ? (1 - Curves.easeOutQuart.transform(_window(t, 0, .26))) * 220
+        ? (1 - Curves.easeOutQuart.transform(win(0, 700))) * 220
         : 0.0;
-    final exit = Curves.easeInOut.transform(_window(t, .82, 1));
+    // 2. Tenue : croissance lente continue + respiration.
+    final hold = Curves.easeInOut.transform(win(650, ms - 900));
+    final breath = sin(t * ms / 520) * 4 * hold;
+    // 3. Envol : fondu lent, zoom léger.
+    final exit = Curves.easeInOut.transform(win(ms - 900, ms));
     return Transform.translate(
-      offset: Offset(0, travel),
+      offset: Offset(0, travel + breath),
       child: Opacity(
         opacity: (fadeIn * (1 - exit)).clamp(0, 1),
         child: Transform.scale(
-          scale: entry * (1 + exit * .5),
+          scale: birth * (1 + hold * .14) * (1 + exit * .35),
           child: Text(_event.emoji, style: TextStyle(fontSize: size)),
         ),
       ),
@@ -282,15 +302,15 @@ class _GiftSpectacleState extends State<GiftSpectacle>
             style: TextStyle(fontSize: 22 + random.nextInt(14).toDouble()),
           )
               .animate(key: ValueKey('rain-${_event.id}-$i'))
-              .fadeIn(delay: (250 + i * 130).ms, duration: 150.ms)
+              .fadeIn(delay: (400 + i * 320).ms, duration: 250.ms)
               .moveY(
-                delay: (250 + i * 130).ms,
+                delay: (400 + i * 320).ms,
                 begin: 0,
                 end: height * (0.55 + random.nextDouble() * 0.35),
-                duration: 1700.ms,
+                duration: 2800.ms,
                 curve: Curves.easeIn,
               )
-              .fadeOut(delay: (1500 + i * 130).ms, duration: 380.ms),
+              .fadeOut(delay: (2600 + i * 320).ms, duration: 500.ms),
         ),
     ];
   }

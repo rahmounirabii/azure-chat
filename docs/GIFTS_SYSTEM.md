@@ -122,6 +122,37 @@ Le spectacle de cadeau (`gift_spectacle.dart`, 100 % code : CustomPainter
 Ce langage est le **fallback définitif** : les assets Rive/Lottie (8.4e)
 viendront s'y superposer sans changer le modèle ni les paliers.
 
+### Étude UX — durées et courbe de vie (07/06/2026)
+
+**Référence marché (Bigo Live)** : 1-99 coins → 1-2 s ; 100-999 →
+5-12 s ; 1000+ → **15-20 s**. Nos premières durées (1,3/2/3,4 s)
+étaient très en dessous — retour client confirmé : « ça disparaît
+trop vite ».
+
+**Principes retenus** (animation classique + motion design) :
+1. **Entrée en croissance + fondu** (~0,6 s) : le cadeau naît petit et
+   translucide, grandit en s'opacifiant (slow-in) — pas de pop sec.
+2. **Tenue vivante** (la majorité de la durée) : le cadeau **continue
+   de grandir lentement** (+14 %) et **respire** (flottement sinusoïdal
+   doux) — une présence, pas une image figée. C'est la phase qui donne
+   la sensation de valeur (peak-end rule : ce qu'on retient, c'est le
+   sommet et la fin).
+3. **Sortie lente** (~0,9 s) : fondu + léger zoom — le cadeau « monte
+   au ciel », jamais de coupe.
+
+**Durées retenues** (fallback emoji ; les assets 8.4e pourront allonger
+le palier 2 vers les 15-20 s du marché avec une vraie chorégraphie) :
+
+| Palier | Avant | Maintenant | Marché |
+|---|---|---|---|
+| 0 (< 100) | 1,3 s | **2,8 s** | 1-2 s |
+| 1 (100-999) | 2 s | **5 s** | 5-12 s |
+| 2 (≥ 1000) | 3,4 s | **8 s** | 15-20 s |
+
+Les phases d'entrée/sortie sont calées en **millisecondes absolues**
+(0,6 s / 0,9 s) : allonger une durée allonge la tenue, jamais les
+transitions.
+
 ## 6. Pipeline d'animation (assets)
 
 - **Standard industrie** : SVGA (séquences PNG alpha < 500 Ko) ou
