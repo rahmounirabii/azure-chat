@@ -237,12 +237,14 @@
       (loginRoom + token, renouvellement `onRoomTokenWillExpire`),
       AppSign relégué au dev sans backend ;
       `zegoConfigured = AppID + (API ou AppSign)`
-- [ ] 8b.2 Compte ZEGOCLOUD — **bloquant externe client** (gratuit,
-      self-service ≈ 5 min) : <https://console.zegocloud.com> → projet
-      Live Audio Room → fournir **AppID + ServerSecret** (32 car.) ;
-      activation = 2 appsettings + 1 dart-define (docs/AUDIO_SETUP.md)
-- [ ] 8b.3 Test device : voix réelle dans un salon (micro→onde du
-      siège), 2ᵉ client en écoute, arrivées/départs 🎧 dans le chat
+- [x] 8b.2 (07/06/2026) **Compte ZEGOCLOUD actif** : projet « azurechat »
+      (AppID 1599505193, Custom SDKs), `ZEGO_APP_ID` +
+      `ZEGO_SERVER_SECRET` posés sur l'App Service ; `/rtc/token` frappe
+      des token04 (`uid: me`) ; **vérifié sur device :
+      `loginRoom(66400, token serveur) → 0`** (connexion au canal réussie)
+- [ ] 8b.3 Test humain : parler dans un salon assis au micro (onde du
+      siège = vraie voix), 2ᵉ client en écoute croisée, arrivées/départs
+      🎧 dans le chat — à juger à l'oreille sur device
 
 ## Phase 8 — Social réel
 - [x] 8.1 (06/06/2026) **Moments réels** : tables moments/likes/comments

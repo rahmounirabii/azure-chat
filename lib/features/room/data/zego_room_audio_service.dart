@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:azure_chat/core/config/app_config.dart';
 import 'package:azure_chat/features/room/domain/room_audio_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:zego_express_engine/zego_express_engine.dart';
 
 /// Auth RTC frappée par **notre** serveur (`POST /rtc/token`) : jeton
@@ -136,10 +137,15 @@ class ZegoRoomAudioService implements RoomAudioService {
     _roomId = roomId;
     _myUserId = effectiveUserId;
     _myStreamId = 'azc_$effectiveUserId';
-    await ZegoExpressEngine.instance.loginRoom(
+    final result = await ZegoExpressEngine.instance.loginRoom(
       roomId,
       ZegoUser(effectiveUserId, userName),
       config: config,
+    );
+    // Trace de diagnostic (0 = succès — docs ZEGO).
+    debugPrint(
+      'ZEGO loginRoom($roomId, uid=$effectiveUserId, '
+      'token=${config != null}) → ${result.errorCode}',
     );
     // Monitor des niveaux (300 ms : assez fluide pour l'onde, économe).
     await ZegoExpressEngine.instance.startSoundLevelMonitor(
