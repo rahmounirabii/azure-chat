@@ -43,6 +43,7 @@ class GiftEvent {
     required this.emoji,
     required this.qty,
     required this.priceCoins,
+    this.comboCount = 1,
   });
 
   /// Identifiant croissant.
@@ -51,11 +52,15 @@ class GiftEvent {
   /// Emoji du cadeau.
   final String emoji;
 
-  /// Quantité (combo ×N).
+  /// Quantité de CET envoi.
   final int qty;
 
   /// Prix unitaire — calibre l'ampleur de l'animation.
   final int priceCoins;
+
+  /// Combo cumulé ×N (compteur **serveur**, fenêtre 8 s — 8.4b) :
+  /// toute la salle voit le même chiffre.
+  final int comboCount;
 }
 
 /// Sac de la chance largué dans le salon (distribution de coins).
@@ -342,6 +347,7 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
             qty: event.qty,
             priceCoins: event.priceCoins,
             recipientName: _nameOf(event.toUserId),
+            comboCount: event.comboCount,
           );
         }
       });
@@ -606,15 +612,32 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
     );
   }
 
+  /// Fenêtre de combo locale (mode démo, et repli si le serveur ne
+  /// fournit pas le compteur) — même règle que le serveur : 8 s.
+  final _localCombos = <String, ({int count, DateTime at})>{};
+
+  int _bumpLocalCombo(String key, int qty) {
+    final now = DateTime.now();
+    final current = _localCombos[key];
+    final count = current != null &&
+            now.difference(current.at).inMilliseconds <= 8000
+        ? current.count + qty
+        : qty;
+    _localCombos[key] = (count: count, at: now);
+    return count;
+  }
+
   /// Envoie un cadeau (moi) : affichage optimiste immédiat — la salle
   /// recevra le même événement via le frame serveur (8.4) et moi je
-  /// l'ignorerai (déjà joué).
+  /// l'ignorerai (déjà joué). [comboCount] vient de la réponse serveur
+  /// (vérité commune) ; `null` = mode démo → fenêtre locale.
   void sendGift({
     required String emoji,
     required String giftName,
     required int qty,
     required int priceCoins,
     required String recipientName,
+    int? comboCount,
   }) {
     _displayGift(
       senderName: 'أنا',
@@ -623,6 +646,8 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
       qty: qty,
       priceCoins: priceCoins,
       recipientName: recipientName,
+      comboCount:
+          comboCount ?? _bumpLocalCombo('me|$emoji|$recipientName', qty),
     );
   }
 
@@ -636,6 +661,7 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
     required int qty,
     required int priceCoins,
     required String recipientName,
+    int comboCount = 1,
   }) {
     final s = state;
     if (s == null) return;
@@ -657,6 +683,7 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
         emoji: emoji,
         qty: qty,
         priceCoins: priceCoins,
+        comboCount: comboCount,
       ),
       // En PK, chaque cadeau soutient notre salon.
       pk: pk == null

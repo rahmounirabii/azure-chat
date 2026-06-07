@@ -80,10 +80,11 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
 
     final total = request.gift.priceCoins * request.qty;
     final api = ref.read(walletApiProvider);
+    int? serverCombo;
     if (api != null) {
       // Mode API : le serveur fait autorité (débit conditionnel sur le
       // grand livre Azure SQL) ; le solde local est réaligné.
-      final newBalance = await api.sendGift(
+      final result = await api.sendGift(
         toUserId: session.room.ownerId,
         giftId: request.gift.id,
         qty: request.qty,
@@ -91,15 +92,16 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
         fromName: 'أنا',
       );
       if (!mounted) return;
-      if (newBalance == null) {
+      if (result == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.insufficientCoins)),
         );
         return;
       }
+      serverCombo = result.combo;
       ref
           .read(coinsBalanceProvider.notifier)
-          .syncFromServer(newBalance);
+          .syncFromServer(result.coins);
     } else {
       // Mode démo : portefeuille local.
       final ok = ref.read(coinsBalanceProvider.notifier).spend(total);
@@ -116,6 +118,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
           qty: request.qty,
           priceCoins: request.gift.priceCoins,
           recipientName: preselectedRecipient ?? request.recipientName,
+          comboCount: serverCombo,
         );
   }
 

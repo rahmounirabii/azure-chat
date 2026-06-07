@@ -200,6 +200,8 @@ class RemoteChatRepository implements ChatRepository {
                   emoji: gift['emoji'] as String? ?? '🎁',
                   priceCoins: (gift['priceCoins'] as num?)?.toInt() ?? 0,
                   qty: (json['qty'] as num?)?.toInt() ?? 1,
+                  comboCount:
+                      (json['comboCount'] as num?)?.toInt() ?? 1,
                 ),
               );
           }

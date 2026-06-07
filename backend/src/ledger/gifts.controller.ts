@@ -15,6 +15,34 @@ import { LedgerService } from './ledger.service';
 /** Part de la valeur d'un cadeau reversée à l'hôte (en diamants). */
 const HOST_SHARE = 0.5;
 
+/** Fenêtre de combo (docs/GIFTS_SYSTEM.md §5) : rafales < 8 s cumulent. */
+const COMBO_WINDOW_MS = 8000;
+
+/**
+ * Compteurs de combo en mémoire — **cosmétique uniquement** (la valeur
+ * est dans le ledger), donc la perte au redémarrage est sans enjeu.
+ * Clé : envoyeur|cadeau|receveur|salon.
+ */
+const combos = new Map<string, { count: number; at: number }>();
+
+/** Incrémente le combo de [qty] dans la fenêtre, sinon repart à [qty]. */
+function bumpCombo(key: string, qty: number): number {
+  const now = Date.now();
+  const current = combos.get(key);
+  const count =
+    current && now - current.at <= COMBO_WINDOW_MS
+      ? current.count + qty
+      : qty;
+  combos.set(key, { count, at: now });
+  // Nettoyage paresseux : borne la mémoire sans timer dédié.
+  if (combos.size > 5000) {
+    for (const [k, v] of combos) {
+      if (now - v.at > COMBO_WINDOW_MS) combos.delete(k);
+    }
+  }
+  return count;
+}
+
 /**
  * Envoi de cadeau — **le serveur fait autorité sur la valeur**
  * (CLAUDE.md §8) : prix lu dans le catalogue serveur, débit conditionnel
@@ -41,7 +69,13 @@ export class GiftsController {
       /** Nom d'affichage de l'envoyeur — cosmétique uniquement. */
       fromName?: string;
     },
-  ): Promise<{ ok: boolean; coins: number; totalCost: number }> {
+  ): Promise<{
+    ok: boolean;
+    coins: number;
+    totalCost: number;
+    /** Combo courant (×N) — pour l'affichage optimiste de l'envoyeur. */
+    combo: number;
+  }> {
     if (!this.ledger.configured) {
       throw new HttpException(
         'Grand livre non configuré (SQL_*).',
@@ -94,6 +128,11 @@ export class GiftsController {
         refId,
       );
     }
+    // Combo (8.4b) : compteur serveur — la salle entière voit le même ×N.
+    const comboCount = bumpCombo(
+      `${fromUserId}|${giftId}|${toUserId}|${body.roomId ?? '-'}`,
+      qty,
+    );
     // Diffusion temps réel à la salle (docs/GIFTS_SYSTEM.md §4) —
     // APRÈS le débit : l'événement cosmétique ne précède jamais la
     // valeur. Fire-and-forget : un raté d'animation n'est pas une
@@ -115,6 +154,7 @@ export class GiftsController {
           tier: gift.tier,
         },
         qty,
+        comboCount,
         totalCoins: totalCost,
         at: new Date().toISOString(),
       });
@@ -123,6 +163,7 @@ export class GiftsController {
       ok: true,
       coins: await this.ledger.balance(fromUserId, 'coins'),
       totalCost,
+      combo: comboCount,
     };
   }
 }

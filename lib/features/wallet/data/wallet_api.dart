@@ -43,9 +43,10 @@ class WalletApi {
     );
   }
 
-  /// Envoi de cadeau côté serveur. Renvoie le nouveau solde coins, ou
+  /// Envoi de cadeau côté serveur. Renvoie le nouveau solde coins et le
+  /// **combo serveur** (×N, fenêtre 8 s — la salle voit le même), ou
   /// `null` si le serveur a refusé (solde insuffisant — HTTP 402).
-  Future<int?> sendGift({
+  Future<({int coins, int combo})?> sendGift({
     required String toUserId,
     required String giftId,
     required int qty,
@@ -65,6 +66,9 @@ class WalletApi {
     if (status != 200 && status != 201) {
       throw StateError('gifts/send → HTTP $status : ${json['message']}');
     }
-    return (json['coins'] as num).toInt();
+    return (
+      coins: (json['coins'] as num).toInt(),
+      combo: (json['combo'] as num?)?.toInt() ?? qty,
+    );
   }
 }

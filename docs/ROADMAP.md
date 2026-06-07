@@ -239,9 +239,16 @@
       (optimiste) et toute la salle (événement serveur) — **vérifié sur
       device : نور envoie 3 ورود depuis un 2ᵉ client, la ligne apparaît
       en direct dans le salon**
-- [ ] 8.4b Combo serveur (fenêtre 8 s, bannière ×N) ; 8.4c lucky engine
-      serveur (RNG, TRJ, plafonds) ; 8.4d marquee inter-salons ;
-      8.4e assets Rive/Lottie des cadeaux phares — voir GIFTS_SYSTEM.md §9
+- [x] 8.4b (07/06/2026) **Combo serveur** : compteur en mémoire serveur
+      (fenêtre 8 s par envoyeur|cadeau|receveur|salon — cosmétique, la
+      valeur reste au ledger), `combo` dans la réponse (affichage
+      optimiste de l'envoyeur) + `comboCount` dans le frame (même ×N
+      pour toute la salle), pilule ×N rebranchée sur le compteur
+      serveur (pop à chaque incrément) — **vérifié sur device : rafale
+      de 5 ورود de نور comptée 1→5 par le serveur, lignes en direct et
+      pilule combo rendue sur le S21**
+- [ ] 8.4c lucky engine serveur (RNG, TRJ, plafonds) ; 8.4d marquee
+      inter-salons ; 8.4e assets Rive/Lottie — voir GIFTS_SYSTEM.md §9
 
 ## Phase 8b — Audio réel (ZEGOCLOUD)
 - [x] 8b.1 (07/06/2026) **Mode jeton serveur** : `POST /rtc/token`

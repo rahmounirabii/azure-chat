@@ -85,8 +85,10 @@ class GiftAnimationOverlay extends StatelessWidget {
           children: [
             emoji,
             const SizedBox(height: AppSpacing.sm),
-            // Compteur de combo ×N.
-            if (event.qty > 1)
+            // Compteur de combo ×N — **compteur serveur** (8.4b,
+            // fenêtre 8 s) : toute la salle voit le même chiffre, qui
+            // « pop » à chaque rafale (clé = valeur du combo).
+            if (event.comboCount > 1)
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: AppGradients.cp,
@@ -98,13 +100,15 @@ class GiftAnimationOverlay extends StatelessWidget {
                     vertical: AppSpacing.xs,
                   ),
                   child: Text(
-                    '×${event.qty}',
+                    '×${event.comboCount}',
                     style: AppTypography.h1
                         .copyWith(color: AppColors.textHigh),
                   ),
                 ),
               )
-                  .animate(key: ValueKey('combo-${event.id}'))
+                  .animate(
+                    key: ValueKey('combo-${event.comboCount}'),
+                  )
                   .scale(
                     begin: const Offset(0.3, 0.3),
                     duration: 400.ms,

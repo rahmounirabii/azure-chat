@@ -22,6 +22,7 @@ typedef RoomGiftEvent = ({
   String emoji,
   int priceCoins,
   int qty,
+  int comboCount,
 });
 
 /// Messagerie privée — **interface** dont dépend l'UI.
