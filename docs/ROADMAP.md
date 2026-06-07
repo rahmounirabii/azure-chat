@@ -247,6 +247,15 @@
       serveur (pop à chaque incrément) — **vérifié sur device : rafale
       de 5 ورود de نور comptée 1→5 par le serveur, lignes en direct et
       pilule combo rendue sur le S21**
+- [x] 8.4-ui (07/06/2026) **Signature visuelle « الانفجار السماوي »** :
+      spectacle proportionné à la valeur (pop scintillant < 100 ;
+      trajectoire vers la scène + ondes de choc 100-999 ; rideau sombre
+      + soleil d'or tournant + double gerbe + pluie d'emojis ≥ 1000),
+      palette or/azur/magenta (marque), pilule combo qui chauffe
+      (or ×5, braise ×10), haptique par palier — 100 % code (CustomPainter),
+      fallback définitif sous les futurs assets Rive/Lottie ;
+      **vérifié sur device** (gerbe or+azur détectée au pixel, spectacle
+      plein écran) — beauté/fluidité à juger à l'œil
 - [ ] 8.4c lucky engine serveur (RNG, TRJ, plafonds) ; 8.4d marquee
       inter-salons ; 8.4e assets Rive/Lottie — voir GIFTS_SYSTEM.md §9
 

@@ -98,6 +98,30 @@ Web PubSub `room_<id>` (même canal que les sièges) :
   vérif d'appartenance au salon, journal complet (ref_id
   `gift:<id>x<qty>:<roomId>`), pas de remboursement client.
 
+## 6bis. Signature visuelle implémentée — « الانفجار السماوي »
+
+Le spectacle de cadeau (`gift_spectacle.dart`, 100 % code : CustomPainter
++ flutter_animate) est notre langage artistique de référence :
+
+- **Palette de marque** : or dominant (gold400/500), **accent azur**
+  (wealthCyan — Azure Chat), pointe magenta CP.
+- **Palier 0** (< 100) : pop scintillant, gerbe courte de 10 étincelles
+  (disques + éclats 4 branches), 1,3 s.
+- **Palier 1** (100-999) : l'emoji **monte vers la scène** (trajectoire
+  easeOutCubic + impact easeOutBack), 2 ondes de choc d'or, 22
+  étincelles, haptique success, 2 s.
+- **Palier 2** (≥ 1000) : rideau sombre (la salle s'efface), **soleil
+  d'or à 12 rayons en rotation** + halo radial, 3 ondes de choc, double
+  gerbe (36 étincelles), **pluie d'emojis** (densité liée à la
+  quantité), sortie au zoom-fondu, haptique heavy, 3,4 s.
+- **Pilule combo qui chauffe** : magenta→violet, **or à ×5** (+ glow),
+  **braise magenta-or à ×10** ; pop élastique à chaque incrément.
+- Déterministe par événement (Random(id)) : toute la salle voit
+  exactement le même spectacle.
+
+Ce langage est le **fallback définitif** : les assets Rive/Lottie (8.4e)
+viendront s'y superposer sans changer le modèle ni les paliers.
+
 ## 6. Pipeline d'animation (assets)
 
 - **Standard industrie** : SVGA (séquences PNG alpha < 500 Ko) ou

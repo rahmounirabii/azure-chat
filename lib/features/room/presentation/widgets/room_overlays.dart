@@ -5,11 +5,13 @@ import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/features/room/presentation/state/room_session_provider.dart';
+import 'package:azure_chat/features/room/presentation/widgets/gift_spectacle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-/// Overlay d'animation de cadeau 🎞️ — **proportionné à la valeur** :
-/// petit prix = pop discret ; luxe = plein écran, halo, secousse.
+/// Overlay d'animation de cadeau 🎞️ — délègue au **spectacle signature**
+/// « الانفجار السماوي » ([GiftSpectacle]) : trajectoire, ondes de choc,
+/// gerbe or/azur, soleil tournant et pluie d'emojis pour le luxe.
 class GiftAnimationOverlay extends StatelessWidget {
   /// Crée l'overlay pour [event].
   const GiftAnimationOverlay({required this.event, super.key});
@@ -17,110 +19,8 @@ class GiftAnimationOverlay extends StatelessWidget {
   /// Événement de cadeau à rejouer.
   final GiftEvent event;
 
-  /// Ampleur (0 = petit, 1 = moyen, 2 = spectaculaire).
-  int get _magnitude => switch (event.priceCoins) {
-        >= 1000 => 2,
-        >= 100 => 1,
-        _ => 0,
-      };
-
   @override
-  Widget build(BuildContext context) {
-    final size = switch (_magnitude) { 2 => 150.0, 1 => 110.0, _ => 80.0 };
-    final duration = switch (_magnitude) { 2 => 2000, 1 => 1400, _ => 900 };
-
-    Widget emoji = Text(
-      event.emoji,
-      style: TextStyle(fontSize: size),
-    );
-
-    emoji = emoji
-        .animate(key: ValueKey('gift-${event.id}'))
-        .scale(
-          begin: const Offset(0.2, 0.2),
-          end: const Offset(1, 1),
-          duration: 450.ms,
-          curve: Curves.easeOutBack,
-        )
-        .then(delay: (duration - 800).ms)
-        .scale(
-          end: const Offset(1.6, 1.6),
-          duration: 350.ms,
-        )
-        .fadeOut(duration: 350.ms);
-
-    if (_magnitude == 2) {
-      // Le gros cadeau « claque » : halo tournant + secousse.
-      emoji = Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            width: 280,
-            height: 280,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: SweepGradient(
-                colors: [
-                  Color(0x00E6B450),
-                  Color(0x59E6B450),
-                  Color(0x00E6B450),
-                  Color(0x59FF3D77),
-                  Color(0x00E6B450),
-                ],
-              ),
-            ),
-          )
-              .animate(key: ValueKey('halo-${event.id}'))
-              .rotate(duration: duration.ms)
-              .fadeOut(delay: (duration - 400).ms, duration: 400.ms),
-          emoji.animate().shake(hz: 3, duration: 500.ms, delay: 450.ms),
-        ],
-      );
-    }
-
-    return IgnorePointer(
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            emoji,
-            const SizedBox(height: AppSpacing.sm),
-            // Compteur de combo ×N — **compteur serveur** (8.4b,
-            // fenêtre 8 s) : toute la salle voit le même chiffre, qui
-            // « pop » à chaque rafale (clé = valeur du combo).
-            if (event.comboCount > 1)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: AppGradients.cp,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: Text(
-                    '×${event.comboCount}',
-                    style: AppTypography.h1
-                        .copyWith(color: AppColors.textHigh),
-                  ),
-                ),
-              )
-                  .animate(
-                    key: ValueKey('combo-${event.comboCount}'),
-                  )
-                  .scale(
-                    begin: const Offset(0.3, 0.3),
-                    duration: 400.ms,
-                    delay: 250.ms,
-                    curve: Curves.elasticOut,
-                  )
-                  .fadeOut(delay: (duration - 350).ms, duration: 300.ms),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => GiftSpectacle(event: event);
 }
 
 /// Bannière d'entrée VIP 🎞️ qui traverse l'écran (véhicule/monture).
