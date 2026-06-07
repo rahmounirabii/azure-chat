@@ -318,7 +318,20 @@
       maquette jusqu'à leurs systèmes
 
 ## Phase 9 — Trust & Safety
-- [ ] Modération texte/audio/image, signalements, sanctions, sécurité mineurs
+- [x] 9.1 (07/06/2026) **Signalements + blocages serveur** : tables
+      `reports` (journal append-only, statut open → file de modération
+      du futur panneau admin) et `blocks` ; endpoints Bearer
+      `/safety/report|block/:id|blocks` (auteur = identité du jeton,
+      jamais le corps) ; **la messagerie n'achemine plus les DM d'un
+      utilisateur bloqué** (persisté chez l'envoyeur, jamais livré —
+      silence total, standard du marché) ; app : signaler depuis le
+      profil et la mini-carte du salon, bloquer depuis le profil,
+      liste des bloqués branchée serveur (déblocage réel) — mock
+      intact en mode démo
+- [ ] 9.2 Modération de contenu (Azure AI Content Safety : texte chat/
+      pseudos/bios, images avatars/moments) ; 9.3 sanctions
+      (mute/kick/ban journalisés) ; 9.4 sécurité mineurs (âge,
+      restrictions) — voir docs/TRUST_SAFETY.md
 
 ## Phase 10 — Payouts & agences
 - [ ] KYC/AML, flux de retrait, fiscalité

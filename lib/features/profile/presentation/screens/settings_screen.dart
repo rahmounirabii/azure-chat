@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:azure_chat/app/di.dart';
 import 'package:azure_chat/app/router.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/localization/locale_provider.dart';
@@ -378,17 +379,52 @@ class _SwitchTile extends StatelessWidget {
   }
 }
 
-/// Liste de blocage (D12) : déblocage en un tap.
-class BlockListScreen extends StatefulWidget {
+/// Liste de blocage (D12) : déblocage en un tap. En mode API, la liste
+/// vient du **serveur** (Phase 9.1) ; en démo, vitrine mock.
+class BlockListScreen extends ConsumerStatefulWidget {
   /// Crée la liste de blocage.
   const BlockListScreen({super.key});
 
   @override
-  State<BlockListScreen> createState() => _BlockListScreenState();
+  ConsumerState<BlockListScreen> createState() => _BlockListScreenState();
 }
 
-class _BlockListScreenState extends State<BlockListScreen> {
-  late final List<MiniUser> _blocked = [...MockUsers.pick(9, 3)];
+class _BlockListScreenState extends ConsumerState<BlockListScreen> {
+  late List<MiniUser> _blocked = [...MockUsers.pick(9, 3)];
+
+  @override
+  void initState() {
+    super.initState();
+    final safety = ref.read(safetyApiProvider);
+    if (safety != null) {
+      // Mode API : la vérité serveur remplace la vitrine mock.
+      unawaited(
+        safety.blocks().then((ids) {
+          if (!mounted) return;
+          setState(() {
+            _blocked = [
+              for (final id in ids)
+                MockUsers.all.firstWhere(
+                  (u) => u.id == id,
+                  orElse: () => MiniUser(
+                    id: id,
+                    name: id,
+                    initials: id.isEmpty ? '؟' : id.substring(0, 1),
+                  ),
+                ),
+            ];
+          });
+        }),
+      );
+    }
+  }
+
+  void _unblock(int index) {
+    final user = _blocked[index];
+    final safety = ref.read(safetyApiProvider);
+    if (safety != null) unawaited(safety.unblock(user.id));
+    setState(() => _blocked.removeAt(index));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -426,8 +462,7 @@ class _BlockListScreenState extends State<BlockListScreen> {
                       label: l10n.unblock,
                       dense: true,
                       variant: AzButtonVariant.secondary,
-                      onPressed: () =>
-                          setState(() => _blocked.removeAt(i)),
+                      onPressed: () => _unblock(i),
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.lg),

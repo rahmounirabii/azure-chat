@@ -175,6 +175,22 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
         notifier.hostToggleMute(seat.index);
       case MiniCardAction.kick:
         notifier.hostKick(seat.index);
+      case MiniCardAction.report:
+        // Journalisé côté serveur (Phase 9.1) ; toast en mode démo.
+        final safety = ref.read(safetyApiProvider);
+        if (safety != null) {
+          unawaited(
+            safety.report(
+              targetType: 'user',
+              targetId: seat.user!.id,
+              reason: 'room_report',
+              roomId: ref.read(roomSessionProvider)?.room.id,
+            ),
+          );
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.reportedToast)),
+        );
       case null:
         break;
     }

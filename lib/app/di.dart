@@ -39,6 +39,7 @@ import 'package:azure_chat/features/room/data/rooms_api.dart';
 import 'package:azure_chat/features/room/data/zego_room_audio_service.dart';
 import 'package:azure_chat/features/room/domain/room_audio_service.dart';
 import 'package:azure_chat/features/room/domain/room_repository.dart';
+import 'package:azure_chat/features/safety/data/safety_api.dart';
 import 'package:azure_chat/features/wallet/data/iap_purchase_service.dart';
 import 'package:azure_chat/features/wallet/data/mock_shop_repository.dart';
 import 'package:azure_chat/features/wallet/data/remote_shop_repository.dart';
@@ -123,6 +124,15 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     },
   );
 });
+
+/// Trust & Safety serveur (`null` hors mode API → comportement local
+/// de la maquette) : signalements journalisés + blocages appliqués par
+/// la messagerie.
+final safetyApiProvider = Provider<SafetyApi?>(
+  (ref) => AppConfig.apiConfigured
+      ? SafetyApi(ref.watch(apiClientProvider))
+      : null,
+);
 
 /// Grand livre serveur (`null` hors mode API → tout reste local/démo).
 final walletApiProvider = Provider<WalletApi?>(

@@ -16,6 +16,8 @@ import { MomentsService } from './moments/moments.service';
 import { RoomsController } from './rooms/rooms.controller';
 import { RoomsService } from './rooms/rooms.service';
 import { RtcController } from './rtc/rtc.controller';
+import { SafetyController } from './safety/safety.controller';
+import { SafetyService } from './safety/safety.service';
 import { StatsController } from './stats/stats.controller';
 import { StatsService } from './stats/stats.service';
 
@@ -39,6 +41,7 @@ import { StatsService } from './stats/stats.service';
     IapController,
     RoomsController,
     GamesController,
+    SafetyController,
   ],
   providers: [
     LedgerService,
@@ -47,6 +50,7 @@ import { StatsService } from './stats/stats.service';
     StatsService,
     IapService,
     RoomsService,
+    SafetyService,
     BearerGuard,
   ],
 })

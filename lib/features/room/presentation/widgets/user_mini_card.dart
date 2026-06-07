@@ -21,6 +21,9 @@ enum MiniCardAction {
 
   /// 🔒 L'expulser du salon.
   kick,
+
+  /// Le signaler (Trust & Safety).
+  report,
 }
 
 /// Ouvre la mini-carte d'un occupant de siège ; renvoie l'action choisie.
@@ -128,7 +131,8 @@ class _UserMiniCard extends StatelessWidget {
                   icon: Icons.flag,
                   label: l10n.report,
                   color: AppColors.textMedium,
-                  onTap: () => Navigator.of(context).pop(),
+                  onTap: () =>
+                      Navigator.of(context).pop(MiniCardAction.report),
                 ),
               ],
             ),

@@ -1,4 +1,6 @@
+import 'dart:async';
 
+import 'package:azure_chat/app/di.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
@@ -36,10 +38,23 @@ class OtherProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         actions: [
-          // ⋯ : signaler / bloquer.
+          // ⋯ : signaler / bloquer — journalisés côté serveur en mode
+          // API (Phase 9.1, fire-and-forget) ; toast inchangé en démo.
           PopupMenuButton<String>(
             color: AppColors.surfaceElevated,
             onSelected: (value) {
+              final safety = ref.read(safetyApiProvider);
+              if (safety != null) {
+                unawaited(
+                  value == 'report'
+                      ? safety.report(
+                          targetType: 'user',
+                          targetId: user.id,
+                          reason: 'profile_report',
+                        )
+                      : safety.block(user.id),
+                );
+              }
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(

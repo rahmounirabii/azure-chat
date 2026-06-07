@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { WebPubSubServiceClient } from '@azure/web-pubsub';
+import { SafetyService } from '../safety/safety.service';
 import * as sql from 'mssql';
 
 /** Message privé renvoyé à l'app (fromMe calculé pour le lecteur). */
@@ -65,6 +66,8 @@ const BOT_REPLIES = [
  */
 @Injectable()
 export class ChatService implements OnModuleInit {
+  constructor(private readonly safety: SafetyService) {}
+
   private readonly logger = new Logger(ChatService.name);
   private pool: sql.ConnectionPool | null = null;
   private pubsub: WebPubSubServiceClient | null = null;
@@ -247,8 +250,14 @@ export class ChatService implements OnModuleInit {
       ...body,
       type,
     });
-    // Push au destinataire (s'il est connecté).
-    await this.push(peerId, userId, message);
+    // Blocage (Phase 9.1) : si le destinataire m'a bloqué, le message
+    // est persisté chez MOI mais jamais livré ni notifié — silence
+    // total (le bloqué ne sait pas qu'il l'est, standard du marché).
+    const blocked = await this.safety.isBlocked(peerId, userId);
+    if (!blocked) {
+      // Push au destinataire (s'il est connecté).
+      await this.push(peerId, userId, message);
+    }
     // Bot de démo : réponse persistée + poussée ~1,5 s plus tard.
     const botName = BOTS[peerId];
     if (botName) {

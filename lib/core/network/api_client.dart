@@ -83,4 +83,19 @@ class ApiClient {
       jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
     );
   }
+
+  /// DELETE [path] ; renvoie (statusCode, corps décodé — `{}` si vide).
+  Future<(int, Map<String, dynamic>)> deleteJson(String path) async {
+    final response = await _inner
+        .delete(
+          Uri.parse('${AppConfig.apiBaseUrl}$path'),
+          headers: await _headers(),
+        )
+        .timeout(_timeout);
+    final body = response.bodyBytes.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes))
+            as Map<String, dynamic>;
+    return (response.statusCode, body);
+  }
 }
