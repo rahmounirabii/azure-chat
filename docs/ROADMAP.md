@@ -219,6 +219,11 @@
       version/rang/logo masqués), règlement `mg_common_game_settle` →
       flux d'événements — **match Ludo entier joué sur device contre
       3 bots (هدى gagnante, classement final structuré)**
+- [x] 7.2d (07/06/2026) **Theming avancé** : fond du jeu masqué (notre
+      Dark Mode derrière le plateau — vérifié au pixel : bg900), table
+      de cartes masquée, écran de résultats du jeu remplacé par **notre
+      podium or** (`mg_common_game_settle` → MiniUser résolu → couronne
+      + avatar + « الفائز : … 🏆 » — vu sur device avec هدى gagnante)
 - [ ] 7.3 Compte SUD de production — **bloquant externe client** :
       formulaire <https://www.sud.tech>, obtenir AppID/Key/Secret +
       gameIds licenciés + enregistrement du package

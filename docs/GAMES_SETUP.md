@@ -72,11 +72,15 @@ Le canvas pilote le jeu via `notifyStateChange` (états officiels, cf.
   `GameEventType.ended` dans notre flux. Les **récompenses** ne se règlent
   JAMAIS depuis cet événement client : en prod, callbacks serveur SUD →
   notre backend (le client n'a pas autorité sur la valeur).
-- **Habillage** : `gameConfig` de `loadGame` masque le chrome du jeu
-  (ping, version, rang, logo, aide) pour rester « Azure Chat » ; le
-  re-skin complet de l'art du jeu est un sujet business avec SUD
-  (white-label). Langue : paramètre `language` (`ar` — les jeux de prod
-  annoncent leurs langues ; certains jeux de TEST n'ont que l'anglais).
+- **Habillage** (vérifié sur device) : `gameConfig` de `loadGame` masque
+  le chrome du jeu (ping, version, rang, logo, aide), **le fond du jeu**
+  (`game_bg` → notre Dark Mode transparaît derrière le plateau), **la
+  table de cartes** (`game_table_image`, jeux de cartes) et **l'écran de
+  résultats** (`game_settle` → c'est notre podium or animé qui célèbre
+  le gagnant). Le re-skin de l'art du jeu (pions, plateau) est un sujet
+  business avec SUD (white-label). Langue : paramètre `language` (`ar` —
+  les jeux de prod annoncent leurs langues ; certains jeux de TEST n'ont
+  que l'anglais).
 
 ## Mode test actuel (credentials publics SUD)
 

@@ -5,6 +5,8 @@ import 'dart:ui' as ui;
 import 'package:azure_chat/core/config/app_config.dart';
 import 'package:azure_chat/features/games/data/sud_mini_game_service.dart';
 import 'package:azure_chat/features/games/domain/mini_game_service.dart';
+import 'package:azure_chat/features/room/domain/mini_user.dart';
+import 'package:azure_chat/mock/mock_users.dart';
 import 'package:flutter/material.dart';
 import 'package:sud_gip_plugin/sud_gip_plugin.dart';
 
@@ -80,9 +82,11 @@ class _SudGameCanvasState extends State<SudGameCanvas> {
   var _joinSent = false;
 
   /// Fin de partie (`mg_common_game_settle`) : republie le résultat
-  /// dans NOTRE flux (annonce, podium…). Les **récompenses** ne se
-  /// règlent jamais ici : côté serveur via les callbacks SUD
-  /// (docs/GAMES_SETUP.md — le client n'a pas autorité sur la valeur).
+  /// dans NOTRE flux — la scène remplace alors le canvas par **notre
+  /// podium or** (l'écran de résultats du jeu est masqué, cf.
+  /// [_gameConfigJson]). Les **récompenses** ne se règlent jamais ici :
+  /// côté serveur via les callbacks SUD (docs/GAMES_SETUP.md — le
+  /// client n'a pas autorité sur la valeur).
   void _onSettle(String dataJson) {
     try {
       final settle = jsonDecode(dataJson) as Map<String, dynamic>;
@@ -95,12 +99,26 @@ class _SudGameCanvasState extends State<SudGameCanvas> {
       _session.emit(
         GameSessionEvent(
           type: GameEventType.ended,
+          player: _resolvePlayer('${winner['uid'] ?? ''}'),
           text: '${winner['uid'] ?? ''}',
         ),
       );
     } on FormatException {
       // Règlement illisible : on n'émet rien (le jeu affiche le sien).
     }
+  }
+
+  /// Retrouve le joueur derrière un uid du jeu : `me` = moi, `ai_<id>` =
+  /// bot du vivier mock ([SudGameSession.addAiPlayers]).
+  MiniUser _resolvePlayer(String uid) {
+    if (uid.startsWith('ai_')) {
+      final id = uid.substring(3);
+      return MockUsers.all.firstWhere(
+        (u) => u.id == id,
+        orElse: () => MiniUser(id: uid, name: uid, initials: '🤖'),
+      );
+    }
+    return const MiniUser(id: 'me', name: 'أنا', initials: 'أ');
   }
 
   /// Rejoint la table d'office : l'utilisateur a déjà choisi le jeu
@@ -178,10 +196,18 @@ class _SudGameCanvasState extends State<SudGameCanvas> {
   }
 
   /// Habillage du jeu accordé à NOTRE design system (`onGetGameCfg`,
-  /// cf. GameConfigModel du wrapper officiel) : on masque le chrome
-  /// technique du jeu (ping, version, rang, logo SUD) pour que la scène
-  /// reste « Azure Chat ». L'art du jeu lui-même n'est pas re-skinnable
-  /// côté client (white-label : à négocier avec SUD, docs/GAMES_SETUP.md).
+  /// cf. GameConfigModel du wrapper officiel) :
+  ///
+  /// - chrome technique masqué (ping, version, rang, logo SUD) ;
+  /// - **fond du jeu masqué** (`game_bg`) : notre scène Dark Mode
+  ///   transparaît derrière le plateau ;
+  /// - **table de cartes masquée** (`game_table_image`, jeux de cartes) ;
+  /// - **écran de résultats du jeu masqué** (`game_settle`) : c'est NOTRE
+  ///   podium or (`_WinnerView`) qui célèbre le gagnant, via
+  ///   `mg_common_game_settle` → [GameEventType.ended].
+  ///
+  /// L'art du jeu lui-même (pions, plateau) n'est pas re-skinnable côté
+  /// client (white-label : à négocier avec SUD, docs/GAMES_SETUP.md).
   String _gameConfigJson() {
     return jsonEncode({
       'ui': {
@@ -191,6 +217,9 @@ class _SudGameCanvasState extends State<SudGameCanvas> {
         'logo': {'hide': true},
         'lobby_help_btn': {'hide': true},
         'nft_avatar': {'hide': true},
+        'game_bg': {'hide': true},
+        'game_table_image': {'hide': true},
+        'game_settle': {'hide': true},
       },
     });
   }

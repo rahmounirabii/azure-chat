@@ -157,11 +157,18 @@ class _GameStageState extends State<_GameStage> {
                 border: Border.all(color: AppColors.outline, width: 0.5),
               ),
               // Session SUD : le VRAI jeu se charge dans la surface
-              // native ; sinon, la simulation de démo anime la zone.
+              // native — remplacé par NOTRE podium or au règlement
+              // (l'écran de résultats du jeu est masqué via gameConfig).
+              // Sinon, la simulation de démo anime la zone.
               child: widget.session is SudGameSession
-                  ? SudGameCanvas(
-                      session: widget.session as SudGameSession,
-                    )
+                  ? (_winner != null
+                      ? _WinnerView(
+                          winner: _winner!,
+                          label: l10n.gameWinnerLabel,
+                        )
+                      : SudGameCanvas(
+                          session: widget.session as SudGameSession,
+                        ))
                   : _winner != null
                   ? _WinnerView(
                       winner: _winner!,
@@ -226,7 +233,9 @@ class _GameStageState extends State<_GameStage> {
             const SizedBox(height: AppSpacing.lg),
             // Session SUD : remplir la table avec des joueurs IA (état
             // officiel du SDK) — test solo et sièges vides en prod.
-            if (widget.session case final SudGameSession sud) ...[
+            // Plus de sens une fois la partie réglée (podium affiché).
+            if (widget.session case final SudGameSession sud
+                when _winner == null) ...[
               AzButton(
                 label: l10n.gameAddAi,
                 variant: AzButtonVariant.ghost,
