@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:azure_chat/app/di.dart';
+import 'package:azure_chat/app/router.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
@@ -13,10 +14,12 @@ import 'package:azure_chat/core/widgets/identity_chips.dart';
 import 'package:azure_chat/core/widgets/level_badges.dart';
 import 'package:azure_chat/core/widgets/ornate_frame.dart';
 import 'package:azure_chat/core/widgets/vip_badge.dart';
+import 'package:azure_chat/features/messages/domain/conversation.dart';
 import 'package:azure_chat/features/profile/presentation/state/profile_providers.dart';
 import 'package:azure_chat/features/room/domain/mini_user.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Profil d'un autre utilisateur (D6-29) : suivre, message, cadeau,
 /// inviter en CP, signaler/bloquer.
@@ -232,9 +235,18 @@ class OtherProfileScreen extends ConsumerWidget {
                       icon: Icons.chat_bubble_outline,
                       variant: AzButtonVariant.secondary,
                       expand: true,
-                      onPressed: () =>
-                          ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.comingSoon)),
+                      // Ouvre la conversation avec cet utilisateur
+                      // (l'id de conversation EST l'id du pair).
+                      onPressed: () => unawaited(
+                        context.push(
+                          AppRoutes.dm,
+                          extra: Conversation(
+                            id: user.id,
+                            peer: user,
+                            lastMessage: '',
+                            timeLabel: '',
+                          ),
+                        ),
                       ),
                     ),
                   ),
