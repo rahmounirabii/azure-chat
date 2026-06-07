@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:azure_chat/app/di.dart';
+import 'package:azure_chat/core/config/app_config.dart';
 import 'package:azure_chat/features/messages/domain/chat_repository.dart';
 import 'package:azure_chat/features/room/data/rooms_api.dart';
 import 'package:azure_chat/features/room/domain/chat_message.dart';
@@ -339,7 +340,8 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
           .read(chatRepositoryProvider)
           .roomGifts()
           .listen((event) {
-        if (event.roomId == _liveRoomId && event.fromUserId != 'me') {
+        if (event.roomId == _liveRoomId &&
+            event.fromUserId != AppConfig.devUserId) {
           _displayGift(
             senderName: event.fromName,
             emoji: event.emoji,
@@ -363,7 +365,13 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
 
     // ─── Audio réel (ZEGOCLOUD) quand configuré ───
     final audio = ref.read(roomAudioServiceProvider);
-    unawaited(audio.join(roomId: room.id, userId: 'me', userName: 'أنا'));
+    unawaited(
+      audio.join(
+        roomId: room.id,
+        userId: AppConfig.devUserId,
+        userName: AppConfig.devUserName,
+      ),
+    );
     // Mon vrai niveau de voix anime mon siège (remplace la simulation
     // pour MOI ; les utilisateurs fictifs gardent leurs timers).
     _levelsSub = audio.soundLevels.listen((levels) {
@@ -415,7 +423,7 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
       if (asOwner) {
         // Mon salon : je réclame le siège d'hôte — le serveur tranche et
         // le snapshot diffusé fera foi.
-        await api.takeSeat(roomId, 0, 'أنا');
+        await api.takeSeat(roomId, 0, AppConfig.devUserName);
       }
       // Le WebSocket peut s'être ouvert pendant le join : un second join
       // rapide garantit l'abonnement au groupe dès le départ.
@@ -803,7 +811,8 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
       final api = ref.read(roomsApiProvider)!;
       final roomId = _liveRoomId!;
       unawaited(() async {
-        final ok = await api.takeSeat(roomId, index, 'أنا');
+        final ok =
+          await api.takeSeat(roomId, index, AppConfig.devUserName);
         _system(
           ok ? 'أنا صعد إلى المسرح 🎤' : 'المقعد غير متاح — سبقك أحدهم ✋',
         );

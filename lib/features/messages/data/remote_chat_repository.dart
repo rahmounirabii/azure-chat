@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:azure_chat/core/config/app_config.dart';
 import 'package:azure_chat/core/network/api_client.dart';
 import 'package:azure_chat/core/utils/relative_time.dart';
 import 'package:azure_chat/features/messages/domain/chat_repository.dart';
@@ -121,7 +122,10 @@ class RemoteChatRepository implements ChatRepository {
   @override
   Future<void> send(String conversationId, DmMessage message) async {
     final (status, json) =
-        await _client.postJson('/chat/$conversationId/messages', {
+        await _client.postJson(
+      '/chat/$conversationId/messages'
+      '?userName=${Uri.encodeComponent(AppConfig.devUserName)}',
+      {
       'type': message.type.name,
       'text': message.text,
       if (message.giftEmoji != null) 'giftEmoji': message.giftEmoji,

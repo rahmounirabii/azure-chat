@@ -82,6 +82,10 @@ class ZegoRoomAudioService implements RoomAudioService {
     ZegoExpressEngine.onRoomStreamUpdate =
         (roomId, updateType, streams, _) {
       for (final stream in streams) {
+        // Trace de diagnostic : flux distant (preuve duplex device).
+        debugPrint(
+          'ZEGO stream ${updateType.name}: ${stream.streamID}',
+        );
         if (updateType == ZegoUpdateType.Add) {
           unawaited(
             ZegoExpressEngine.instance.startPlayingStream(stream.streamID),
@@ -159,6 +163,7 @@ class ZegoRoomAudioService implements RoomAudioService {
     if (on) {
       await ZegoExpressEngine.instance.muteMicrophone(false);
       await ZegoExpressEngine.instance.startPublishingStream(_myStreamId!);
+      debugPrint('ZEGO publish: $_myStreamId');
     } else {
       await ZegoExpressEngine.instance.muteMicrophone(true);
       await ZegoExpressEngine.instance.stopPublishingStream();

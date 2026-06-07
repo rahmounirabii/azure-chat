@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:azure_chat/app/di.dart';
 import 'package:azure_chat/app/router.dart';
+import 'package:azure_chat/core/config/app_config.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
@@ -97,7 +98,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
         giftId: request.gift.id,
         qty: request.qty,
         roomId: session.room.id,
-        fromName: 'أنا',
+        fromName: AppConfig.devUserName,
       );
       if (!mounted) return;
       if (result == null) {

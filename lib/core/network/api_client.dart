@@ -30,6 +30,9 @@ class ApiClient {
       if (json) 'Content-Type': 'application/json',
       if (token != null && token.isNotEmpty)
         'Authorization': 'Bearer $token',
+      // Identité de dev multi-appareils (ignorée en production).
+      if ((token == null || token.isEmpty) && AppConfig.devUserId != 'me')
+        'x-dev-user': AppConfig.devUserId,
     };
   }
 

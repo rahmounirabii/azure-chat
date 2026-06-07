@@ -55,6 +55,17 @@ abstract final class AppConfig {
   /// Ex. `https://azurechat-api-dev.azurewebsites.net`.
   static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
+  /// Identité de **développement multi-appareils** : envoyée en
+  /// `x-dev-user` (honorée par l'API uniquement quand
+  /// `DEV_ALLOW_ANON=true`). Permet de tester à 2 vrais téléphones
+  /// avec 2 identités. Sans effet en production (Bearer fait foi).
+  static const String devUserId =
+      String.fromEnvironment('DEV_USER_ID', defaultValue: 'me');
+
+  /// Nom d'affichage associé (cosmétique : sièges, cadeaux, DM).
+  static const String devUserName =
+      String.fromEnvironment('DEV_USER_NAME', defaultValue: 'أنا');
+
   /// Vrai quand le backend est configuré → catalogues servis par l'API
   /// (les mocks restent le mode démo, jamais supprimés).
   static bool get apiConfigured => apiBaseUrl.isNotEmpty;
