@@ -88,6 +88,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
         giftId: request.gift.id,
         qty: request.qty,
         roomId: session.room.id,
+        fromName: 'أنا',
       );
       if (!mounted) return;
       if (newBalance == null) {

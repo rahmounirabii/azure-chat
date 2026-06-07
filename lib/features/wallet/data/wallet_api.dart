@@ -50,12 +50,16 @@ class WalletApi {
     required String giftId,
     required int qty,
     String? roomId,
+    String? fromName,
   }) async {
     final (status, json) = await _client.postJson('/gifts/send', {
       'toUserId': toUserId,
       'giftId': giftId,
       'qty': qty,
       'roomId': ?roomId,
+      // Nom d'affichage pour le frame diffusé à la salle (cosmétique —
+      // la valeur, elle, est 100 % serveur).
+      'fromName': ?fromName,
     });
     if (status == 402) return null;
     if (status != 200 && status != 201) {

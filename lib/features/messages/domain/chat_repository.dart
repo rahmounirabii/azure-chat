@@ -10,6 +10,20 @@ typedef PresenceEvent = ({String userId, bool online});
 /// Snapshot des sièges d'un salon (8.2c — sièges autoritaires).
 typedef RoomSeatsEvent = ({String roomId, List<RemoteSeatState> seats});
 
+/// Cadeau diffusé à la salle (8.4 — docs/GIFTS_SYSTEM.md §4). Émis par
+/// le **serveur** après le débit du grand livre — jamais par un client.
+typedef RoomGiftEvent = ({
+  String roomId,
+  String fromUserId,
+  String fromName,
+  String toUserId,
+  String giftId,
+  String giftName,
+  String emoji,
+  int priceCoins,
+  int qty,
+});
+
 /// Messagerie privée — **interface** dont dépend l'UI.
 ///
 /// Symétrie mock/réel : `send` transmet mon message, `incoming` est le flux
@@ -38,4 +52,9 @@ abstract interface class ChatRepository {
   /// la connexion temps réel de l'app est unique et vit ici ; silencieux
   /// en démo (la simulation locale fait foi).
   Stream<RoomSeatsEvent> roomSeats();
+
+  /// Flux des cadeaux du salon (frame `gift` du serveur) — toute la
+  /// salle rejoue le même événement ; silencieux en démo (l'animation
+  /// locale de l'envoyeur fait le spectacle).
+  Stream<RoomGiftEvent> roomGifts();
 }

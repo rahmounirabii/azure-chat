@@ -230,6 +230,19 @@
       `com.azurechat.azure_chat` (les credentials de test sont liés au
       package de démo SUD — erreur 10005 sinon)
 
+- [x] 8.4a (07/06/2026) **Cadeaux temps réel** (étude complète :
+      docs/GIFTS_SYSTEM.md — empreinte pro, mécaniques marché, pipeline
+      d'assets, conformité) : après le débit ledger, le serveur publie
+      le frame `gift` au groupe `room_<id>` (jamais émis par un client) ;
+      app : flux `roomGifts()` sur la connexion WS unique, affichage
+      unifié `_displayGift` (chat 🎁 + animation + PK) pour l'envoyeur
+      (optimiste) et toute la salle (événement serveur) — **vérifié sur
+      device : نور envoie 3 ورود depuis un 2ᵉ client, la ligne apparaît
+      en direct dans le salon**
+- [ ] 8.4b Combo serveur (fenêtre 8 s, bannière ×N) ; 8.4c lucky engine
+      serveur (RNG, TRJ, plafonds) ; 8.4d marquee inter-salons ;
+      8.4e assets Rive/Lottie des cadeaux phares — voir GIFTS_SYSTEM.md §9
+
 ## Phase 8b — Audio réel (ZEGOCLOUD)
 - [x] 8b.1 (07/06/2026) **Mode jeton serveur** : `POST /rtc/token`
       gardé Bearer (identité du jeton = Bearer, jamais le corps ; rend

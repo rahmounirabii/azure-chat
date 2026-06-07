@@ -40,12 +40,20 @@ class RemoteChatRepository implements ChatRepository {
     onListen: _ensureConnected,
     onCancel: _maybeDisconnect,
   );
+  late final StreamController<RoomGiftEvent> _gifts =
+      StreamController<RoomGiftEvent>.broadcast(
+    onListen: _ensureConnected,
+    onCancel: _maybeDisconnect,
+  );
   WebSocketChannel? _channel;
   var _connecting = false;
   var _closed = false;
 
   bool get _hasListeners =>
-      _events.hasListener || _presence.hasListener || _seats.hasListener;
+      _events.hasListener ||
+      _presence.hasListener ||
+      _seats.hasListener ||
+      _gifts.hasListener;
 
   void _ensureConnected() {
     if (_connecting) return;
@@ -135,6 +143,9 @@ class RemoteChatRepository implements ChatRepository {
   @override
   Stream<RoomSeatsEvent> roomSeats() => _seats.stream;
 
+  @override
+  Stream<RoomGiftEvent> roomGifts() => _gifts.stream;
+
   /// Négocie l'URL d'accès Web PubSub puis ouvre le WebSocket ; reconnexion
   /// automatique (3 s) tant qu'un des flux a des auditeurs.
   Future<void> _connect() async {
@@ -173,6 +184,22 @@ class RemoteChatRepository implements ChatRepository {
                         .cast<Map<String, dynamic>>())
                       RemoteSeatState.fromJson(item),
                   ],
+                ),
+              );
+            case 'gift':
+              final from = json['from'] as Map<String, dynamic>;
+              final gift = json['gift'] as Map<String, dynamic>;
+              _gifts.add(
+                (
+                  roomId: json['roomId'] as String,
+                  fromUserId: from['id'] as String,
+                  fromName: from['name'] as String? ?? '',
+                  toUserId: json['toUserId'] as String? ?? '',
+                  giftId: gift['id'] as String,
+                  giftName: gift['name'] as String? ?? '',
+                  emoji: gift['emoji'] as String? ?? '🎁',
+                  priceCoins: (gift['priceCoins'] as num?)?.toInt() ?? 0,
+                  qty: (json['qty'] as num?)?.toInt() ?? 1,
                 ),
               );
           }

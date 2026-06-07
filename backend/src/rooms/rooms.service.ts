@@ -231,6 +231,23 @@ export class RoomsService implements OnModuleInit {
     return `room_${roomId}`;
   }
 
+  /**
+   * Publie un événement applicatif au groupe du salon (ex. cadeau —
+   * docs/GIFTS_SYSTEM.md §4). Émis UNIQUEMENT par le serveur, après
+   * l'opération de valeur : le client ne fabrique jamais ce frame.
+   */
+  async publish(
+    roomId: string,
+    message: Record<string, unknown>,
+  ): Promise<void> {
+    if (!this.pubsub) return;
+    try {
+      await this.pubsub.group(this.group(roomId)).sendToAll(message);
+    } catch (error) {
+      this.logger.warn(`publish ${roomId} : ${String(error)}`);
+    }
+  }
+
   private async broadcast(roomId: string): Promise<void> {
     if (!this.pubsub) return;
     try {

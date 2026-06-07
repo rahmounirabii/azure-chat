@@ -213,6 +213,7 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
   StreamSubscription<Map<String, double>>? _levelsSub;
   StreamSubscription<RoomAudioUserEvent>? _audioUsersSub;
   StreamSubscription<RoomSeatsEvent>? _seatsSub;
+  StreamSubscription<RoomGiftEvent>? _giftsSub;
   Timer? _liveRefreshTimer;
 
   /// Salon « live » courant (sièges autoritaires serveur en mode API).
@@ -326,6 +327,23 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
           .roomSeats()
           .listen((event) {
         if (event.roomId == _liveRoomId) _applyServerSeats(event.seats);
+      });
+      // Cadeaux de la salle (8.4) : tout le monde rejoue l'événement
+      // serveur ; l'envoyeur l'ignore (il a déjà joué l'optimiste).
+      _giftsSub = ref
+          .read(chatRepositoryProvider)
+          .roomGifts()
+          .listen((event) {
+        if (event.roomId == _liveRoomId && event.fromUserId != 'me') {
+          _displayGift(
+            senderName: event.fromName,
+            emoji: event.emoji,
+            giftName: event.giftName,
+            qty: event.qty,
+            priceCoins: event.priceCoins,
+            recipientName: _nameOf(event.toUserId),
+          );
+        }
       });
       unawaited(_joinLive(roomsApi, room.id, asOwner: asOwner));
       // Re-join périodique : ré-abonne la connexion WebSocket au groupe
@@ -471,6 +489,8 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
     unawaited(_audioUsersSub?.cancel());
     unawaited(_seatsSub?.cancel());
     _seatsSub = null;
+    unawaited(_giftsSub?.cancel());
+    _giftsSub = null;
     _liveRefreshTimer?.cancel();
     _liveRefreshTimer = null;
   }
@@ -586,8 +606,31 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
     );
   }
 
-  /// Envoie un cadeau : message + événement d'animation plein écran.
+  /// Envoie un cadeau (moi) : affichage optimiste immédiat — la salle
+  /// recevra le même événement via le frame serveur (8.4) et moi je
+  /// l'ignorerai (déjà joué).
   void sendGift({
+    required String emoji,
+    required String giftName,
+    required int qty,
+    required int priceCoins,
+    required String recipientName,
+  }) {
+    _displayGift(
+      senderName: 'أنا',
+      emoji: emoji,
+      giftName: giftName,
+      qty: qty,
+      priceCoins: priceCoins,
+      recipientName: recipientName,
+    );
+  }
+
+  /// Affichage unifié d'un cadeau (envoi local optimiste OU événement
+  /// serveur d'un autre membre) : ligne de chat 🎁 + animation de salon
+  /// + score PK. **Aucune valeur** ne se règle ici (ledger serveur).
+  void _displayGift({
+    required String senderName,
     required String emoji,
     required String giftName,
     required int qty,
@@ -600,7 +643,7 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
       ChatMessage(
         id: _messageId++,
         type: ChatMessageType.gift,
-        senderName: 'أنا',
+        senderName: senderName,
         vipLevel: 8,
         text: 'أرسل $giftName إلى $recipientName',
         giftEmoji: emoji,
@@ -624,6 +667,20 @@ class RoomSessionNotifier extends Notifier<RoomSessionState?> {
               secondsLeft: pk.secondsLeft,
             ),
     );
+  }
+
+  /// Nom affichable d'un membre : occupant de siège connu, sinon vivier
+  /// mock, sinon « المضيف » (receveur par défaut des cadeaux).
+  String _nameOf(String userId) {
+    final s = state;
+    if (s != null) {
+      for (final seat in s.seats) {
+        if (seat.user?.id == userId) return seat.user!.name;
+      }
+    }
+    final known = MockUsers.all.where((u) => u.id == userId);
+    if (known.isNotEmpty) return known.first.name;
+    return 'المضيف';
   }
 
   // ─── Contrôles hôte 🔒 (la maquette te donne le rôle hôte) ───

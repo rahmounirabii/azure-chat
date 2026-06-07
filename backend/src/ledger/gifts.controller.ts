@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { AuthedRequest, BearerGuard } from '../auth/bearer.guard';
 import { gifts } from '../catalog/catalog.data';
+import { RoomsService } from '../rooms/rooms.service';
 import { LedgerService } from './ledger.service';
 
 /** Part de la valeur d'un cadeau reversée à l'hôte (en diamants). */
@@ -22,7 +23,10 @@ const HOST_SHARE = 0.5;
  */
 @Controller('gifts')
 export class GiftsController {
-  constructor(private readonly ledger: LedgerService) {}
+  constructor(
+    private readonly ledger: LedgerService,
+    private readonly rooms: RoomsService,
+  ) {}
 
   @Post('send')
   @UseGuards(BearerGuard)
@@ -34,6 +38,8 @@ export class GiftsController {
       giftId?: string;
       qty?: number;
       roomId?: string;
+      /** Nom d'affichage de l'envoyeur — cosmétique uniquement. */
+      fromName?: string;
     },
   ): Promise<{ ok: boolean; coins: number; totalCost: number }> {
     if (!this.ledger.configured) {
@@ -87,6 +93,31 @@ export class GiftsController {
         'receive_gift',
         refId,
       );
+    }
+    // Diffusion temps réel à la salle (docs/GIFTS_SYSTEM.md §4) —
+    // APRÈS le débit : l'événement cosmétique ne précède jamais la
+    // valeur. Fire-and-forget : un raté d'animation n'est pas une
+    // erreur de paiement.
+    if (body.roomId) {
+      const fromName = String(body.fromName ?? '')
+        .trim()
+        .slice(0, 32);
+      void this.rooms.publish(body.roomId, {
+        type: 'gift',
+        roomId: body.roomId,
+        from: { id: fromUserId, name: fromName || fromUserId },
+        toUserId,
+        gift: {
+          id: gift.id,
+          name: gift.name,
+          emoji: gift.emoji,
+          priceCoins: gift.priceCoins,
+          tier: gift.tier,
+        },
+        qty,
+        totalCoins: totalCost,
+        at: new Date().toISOString(),
+      });
     }
     return {
       ok: true,
