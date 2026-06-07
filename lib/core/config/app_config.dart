@@ -39,15 +39,17 @@ abstract final class AppConfig {
   /// AppID ZEGOCLOUD (console.zegocloud.com — projet Live Audio Room).
   static const int zegoAppId = int.fromEnvironment('ZEGO_APP_ID');
 
-  /// AppSign ZEGOCLOUD.
-  ///
-  /// ⚠️ Mode **développement uniquement** : en production les jetons RTC
-  /// doivent être générés côté serveur (docs/ARCHITECTURE.md §sécurité) —
-  /// le backend (Phase 6+) remplacera l'AppSign par un token serveur.
+  /// AppSign ZEGOCLOUD — repli **développement uniquement** (sans
+  /// backend). En production : **jeton serveur** via `POST /rtc/token`
+  /// (aucun secret dans l'app — docs/ARCHITECTURE.md §sécurité) ; ne pas
+  /// fournir ce define suffit à activer le mode jeton.
   static const String zegoAppSign = String.fromEnvironment('ZEGO_APP_SIGN');
 
-  /// Vrai quand l'audio réel est configuré → la DI injecte le service ZEGO.
-  static bool get zegoConfigured => zegoAppId != 0 && zegoAppSign.isNotEmpty;
+  /// Vrai quand l'audio réel est configuré → la DI injecte le service
+  /// ZEGO. Deux modes : **jeton serveur** (AppID + API) — le mode normal —
+  /// ou AppSign embarqué (dev sans backend).
+  static bool get zegoConfigured =>
+      zegoAppId != 0 && (apiConfigured || zegoAppSign.isNotEmpty);
 
   /// Base URL de l'API backend (App Service Azure), sans slash final.
   /// Ex. `https://azurechat-api-dev.azurewebsites.net`.

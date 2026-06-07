@@ -4,6 +4,11 @@ import 'package:azure_chat/core/config/app_config.dart';
 import 'package:azure_chat/features/room/domain/room_audio_service.dart';
 import 'package:zego_express_engine/zego_express_engine.dart';
 
+/// Auth RTC frappée par **notre** serveur (`POST /rtc/token`) : jeton
+/// court + uid signé dedans (l'app se connecte avec — identité = vérité
+/// serveur, même schéma que les mini-jeux).
+typedef RtcAuth = ({String token, String uid});
+
 /// Implémentation **réelle** de [RoomAudioService] sur **ZEGOCLOUD**
 /// (`zego_express_engine`, scénario High-Quality Chatroom).
 ///
@@ -12,11 +17,19 @@ import 'package:zego_express_engine/zego_express_engine.dart';
 /// - les niveaux sonores (capturé + distants) alimentent [soundLevels],
 ///   qui anime l'anneau d'onde des sièges.
 ///
-/// ⚠️ AppSign embarqué = **développement uniquement** ; les jetons RTC
-/// serveur arriveront avec le backend (docs/ARCHITECTURE.md).
+/// **Deux modes d'authentification** :
+/// - [tokenProvider] fourni (API configurée) : **jeton serveur** —
+///   le mode production, aucun secret dans l'app, renouvelé via
+///   `onRoomTokenWillExpire` ;
+/// - sinon repli **AppSign embarqué** (`ZEGO_APP_SIGN`) : développement
+///   uniquement (docs/AUDIO_SETUP.md).
 class ZegoRoomAudioService implements RoomAudioService {
   /// Crée le service (le moteur est créé au premier [join]).
-  ZegoRoomAudioService();
+  ZegoRoomAudioService({this.tokenProvider});
+
+  /// Frappe un jeton RTC frais auprès de notre API (`null` = mode dev
+  /// AppSign).
+  final Future<RtcAuth> Function()? tokenProvider;
 
   final _levels = StreamController<Map<String, double>>.broadcast();
   final _users = StreamController<RoomAudioUserEvent>.broadcast();
@@ -35,14 +48,17 @@ class ZegoRoomAudioService implements RoomAudioService {
     if (_engineReady) return;
     assert(
       AppConfig.zegoConfigured,
-      'ZegoRoomAudioService requiert ZEGO_APP_ID et ZEGO_APP_SIGN '
+      'ZegoRoomAudioService requiert ZEGO_APP_ID + (API ou ZEGO_APP_SIGN) '
       '(voir docs/AUDIO_SETUP.md).',
     );
     await ZegoExpressEngine.createEngineWithProfile(
       ZegoEngineProfile(
         AppConfig.zegoAppId,
         ZegoScenario.HighQualityChatroom,
-        appSign: AppConfig.zegoAppSign,
+        // Mode jeton serveur : aucun secret embarqué (prod). Le repli
+        // AppSign ne sert qu'en développement sans backend.
+        appSign:
+            AppConfig.zegoAppSign.isEmpty ? null : AppConfig.zegoAppSign,
       ),
     );
     _wireCallbacks();
@@ -88,6 +104,17 @@ class ZegoRoomAudioService implements RoomAudioService {
         );
       }
     };
+    // Jeton serveur sur le point d'expirer : on en re-frappe un.
+    ZegoExpressEngine.onRoomTokenWillExpire = (roomId, _) async {
+      final provider = tokenProvider;
+      if (provider == null) return;
+      try {
+        final auth = await provider();
+        await ZegoExpressEngine.instance.renewToken(roomId, auth.token);
+      } on Exception {
+        // Transitoire : ZEGO relancera le callback avant l'expiration.
+      }
+    };
   }
 
   @override
@@ -97,12 +124,22 @@ class ZegoRoomAudioService implements RoomAudioService {
     required String userName,
   }) async {
     await _ensureEngine();
+    // Mode jeton serveur : identité et jeton frappés par notre API.
+    ZegoRoomConfig? config;
+    var effectiveUserId = userId;
+    final provider = tokenProvider;
+    if (provider != null && AppConfig.zegoAppSign.isEmpty) {
+      final auth = await provider();
+      effectiveUserId = auth.uid; // l'uid signé dans le jeton fait foi.
+      config = ZegoRoomConfig.defaultConfig()..token = auth.token;
+    }
     _roomId = roomId;
-    _myUserId = userId;
-    _myStreamId = 'azc_$userId';
+    _myUserId = effectiveUserId;
+    _myStreamId = 'azc_$effectiveUserId';
     await ZegoExpressEngine.instance.loginRoom(
       roomId,
-      ZegoUser(userId, userName),
+      ZegoUser(effectiveUserId, userName),
+      config: config,
     );
     // Monitor des niveaux (300 ms : assez fluide pour l'onde, économe).
     await ZegoExpressEngine.instance.startSoundLevelMonitor(

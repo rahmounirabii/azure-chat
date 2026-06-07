@@ -61,11 +61,27 @@ final roomRepositoryProvider = Provider<RoomRepository>(
 );
 
 /// Audio temps réel des salons : **ZEGOCLOUD** si configuré
-/// (`--dart-define=ZEGO_APP_ID/ZEGO_APP_SIGN`, voir docs/AUDIO_SETUP.md),
-/// sinon service muet (la simulation reste seule).
+/// (`--dart-define=ZEGO_APP_ID` + API → **jeton serveur** `/rtc/token` ;
+/// ou `ZEGO_APP_SIGN` en dev sans backend — docs/AUDIO_SETUP.md), sinon
+/// service muet (la simulation reste seule).
 final roomAudioServiceProvider = Provider<RoomAudioService>((ref) {
   if (AppConfig.zegoConfigured) {
-    final service = ZegoRoomAudioService();
+    final service = ZegoRoomAudioService(
+      tokenProvider: AppConfig.apiConfigured
+          ? () async {
+              final (status, json) = await ref
+                  .read(apiClientProvider)
+                  .postJson('/rtc/token', const {});
+              if (status != 200 && status != 201) {
+                throw StateError('rtc/token → HTTP $status');
+              }
+              return (
+                token: json['token'] as String,
+                uid: json['uid'] as String? ?? 'me',
+              );
+            }
+          : null,
+    );
     ref.onDispose(service.dispose);
     return service;
   }

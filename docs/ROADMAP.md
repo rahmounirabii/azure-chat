@@ -230,6 +230,20 @@
       `com.azurechat.azure_chat` (les credentials de test sont liés au
       package de démo SUD — erreur 10005 sinon)
 
+## Phase 8b — Audio réel (ZEGOCLOUD)
+- [x] 8b.1 (07/06/2026) **Mode jeton serveur** : `POST /rtc/token`
+      gardé Bearer (identité du jeton = Bearer, jamais le corps ; rend
+      aussi l'`uid`), `ZegoRoomAudioService` avec `tokenProvider`
+      (loginRoom + token, renouvellement `onRoomTokenWillExpire`),
+      AppSign relégué au dev sans backend ;
+      `zegoConfigured = AppID + (API ou AppSign)`
+- [ ] 8b.2 Compte ZEGOCLOUD — **bloquant externe client** (gratuit,
+      self-service ≈ 5 min) : <https://console.zegocloud.com> → projet
+      Live Audio Room → fournir **AppID + ServerSecret** (32 car.) ;
+      activation = 2 appsettings + 1 dart-define (docs/AUDIO_SETUP.md)
+- [ ] 8b.3 Test device : voix réelle dans un salon (micro→onde du
+      siège), 2ᵉ client en écoute, arrivées/départs 🎧 dans le chat
+
 ## Phase 8 — Social réel
 - [x] 8.1 (06/06/2026) **Moments réels** : tables moments/likes/comments
       (Azure SQL, seed arabe au 1er boot), endpoints Bearer GET/POST

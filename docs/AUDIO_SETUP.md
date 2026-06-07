@@ -1,49 +1,66 @@
 # Activation de l'audio temps réel (ZEGOCLOUD)
 
-L'app est **déjà câblée** (Phase 5) : `RoomAudioService` (interface) avec
+L'app est **déjà câblée** : `RoomAudioService` (interface) avec
 `ZegoRoomAudioService` (zego_express_engine, scénario High-Quality
-Chatroom). Sans identifiants, le service muet laisse la simulation de la
-maquette. Il manque un **compte ZEGOCLOUD** (gratuit : 10 000 minutes/mois).
+Chatroom) en **mode jeton serveur** (`POST /rtc/token`, token04, identité
+du Bearer — jamais du corps —, renouvellement à `onRoomTokenWillExpire` :
+aucun secret dans l'app). Sans identifiants, le service muet laisse la
+simulation de la maquette. Il manque un **compte ZEGOCLOUD** (gratuit :
+10 000 minutes/mois).
 
-## 1. Créer le projet ZEGOCLOUD (≈ 5 min)
+## 1. Créer le projet ZEGOCLOUD (≈ 5 min — action client)
 
 1. S'inscrire sur <https://console.zegocloud.com>.
 2. Créer un projet → cas d'usage **Voice Call / Live Audio Room**.
-3. Récupérer **AppID** (nombre) et **AppSign** (chaîne hexadécimale) dans
-   la page du projet.
+3. Récupérer dans la page du projet : **AppID** (nombre) et
+   **ServerSecret** (32 caractères — pour le backend). L'**AppSign**
+   n'est utile qu'au mode dev sans backend.
 
-## 2. Lancer en mode audio réel
+## 2. Activer
+
+**Mode normal (jeton serveur)** — 2 appsettings + 1 dart-define :
 
 ```bash
+az webapp config appsettings set -g rg-azurechat -n azurechat-api-dev \
+  --settings ZEGO_APP_ID=1234567890 ZEGO_SERVER_SECRET=<32 caractères>
+
 flutter run \
-  --dart-define=ZEGO_APP_ID=1234567890 \
-  --dart-define=ZEGO_APP_SIGN=abcdef0123... \
-  # (cumulable avec les dart-define Entra de docs/AUTH_SETUP.md)
+  --dart-define=API_BASE_URL=https://azurechat-api-dev.azurewebsites.net \
+  --dart-define=ZEGO_APP_ID=1234567890
+```
+
+**Mode dev sans backend** (AppSign embarqué — jamais en production) :
+
+```bash
+flutter run --dart-define=ZEGO_APP_ID=… --dart-define=ZEGO_APP_SIGN=…
 ```
 
 ## 3. Ce qui s'active alors
 
-- Entrer dans un salon **rejoint réellement le canal** (`loginRoom`).
+- Entrer dans un salon **rejoint réellement le canal** (`loginRoom`,
+  avec jeton serveur ; l'uid de connexion = celui signé dans le jeton).
 - **S'asseoir + ouvrir le micro** publie ton flux audio ; l'anneau d'onde
   de TON siège est piloté par **ton vrai niveau de voix** (les
   utilisateurs fictifs gardent leur simulation pour que la maquette reste
   vivante).
-- Un **second appareil** (ou le même AppID dans une autre app de test)
-  rejoignant la même room s'entend en direct ; ses arrivées/départs
-  apparaissent dans le chat (« انضم إلى الغرفة (صوت مباشر) 🎧 »).
+- Un **second appareil** rejoignant la même room s'entend en direct ; ses
+  arrivées/départs apparaissent dans le chat
+  (« انضم إلى الغرفة (صوت مباشر) 🎧 »).
 - La permission micro est demandée au priming D1-8 (et requise par le
   manifeste).
 
-## 4. Sécurité — à faire en phase backend
+## 4. Sécurité
 
-⚠️ L'**AppSign embarqué est un mode développement**. En production
-(docs/ARCHITECTURE.md) : jetons RTC générés côté serveur (courte durée,
-par salon et rôle), AppSign jamais distribué. Le backend NestJS exposera
-`POST /rtc-token` et `ZegoRoomAudioService` basculera sur
-`loginRoom(..., config: token)` — sans toucher l'UI.
+- `POST /rtc/token` est **gardé par Bearer** ; l'uid signé dans le jeton
+  vient de l'identité authentifiée (anti-usurpation). Jetons courts
+  (1 h), renouvelés par le SDK avant expiration.
+- L'AppSign ne doit **jamais** être distribué dans un build de
+  production ; le mode jeton est le mode par défaut dès que l'API est
+  configurée.
 
-## 5. Périmètre restant côté salon réel
+## 5. Vérifiable vs. à juger à l'œil
 
-- Sièges/mute/kick **autoritaires côté backend** (Web PubSub) — aujourd'hui
-  l'état des sièges reste local/maquette.
-- Mini-jeux du SDK (Phase 7).
+- **Auto** : `loginRoom` retCode 0 dans les logs ZEGO, publication
+  `azc_<uid>`, niveaux sonores reçus.
+- **À l'œil/à l'oreille** : voix réelle entre 2 appareils, latence,
+  anneau d'onde du siège calé sur la voix — revue humaine sur device.
