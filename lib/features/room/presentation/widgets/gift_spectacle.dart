@@ -89,62 +89,90 @@ class _GiftSpectacleState extends State<GiftSpectacle>
         animation: _controller,
         builder: (context, _) {
           final t = _controller.value;
-          return LayoutBuilder(
-            builder: (context, constraints) => Stack(
-              alignment: Alignment.center,
-              children: [
-                // ─── Rideau sombre (luxe) : la salle s'efface ───
-                if (_tier == 2)
-                  Positioned.fill(
-                    child: ColoredBox(
-                      color: Colors.black.withValues(
-                        alpha: 0.5 *
-                            _window(t, 0, .10) *
-                            (1 - _window(t, .82, 1)),
+          // Fondu d'ensemble : le spectacle naît et meurt en douceur —
+          // jamais d'apparition/disparition sèche.
+          final presence = Curves.easeInOut.transform(_window(t, 0, .08)) *
+              (1 - Curves.easeInOut.transform(_window(t, .92, 1)));
+          return Opacity(
+            opacity: presence.clamp(0, 1),
+            child: LayoutBuilder(
+              builder: (context, constraints) => Stack(
+                // Ancre unique : TOUT est composé autour du centre
+                // exact de l'écran (emoji, gerbes, ondes, soleil).
+                alignment: Alignment.center,
+                children: [
+                  // ─── Vignette radiale (luxe) : le centre reste 100 %
+                  // transparent (le cadeau respire), seuls les bords
+                  // s'assombrissent — fondu très doux. ───
+                  if (_tier == 2)
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            radius: 1.1,
+                            colors: [
+                              Colors.transparent,
+                              Colors.transparent,
+                              Colors.black.withValues(
+                                alpha: .55 *
+                                    Curves.easeInOut.transform(
+                                      _window(t, 0, .16),
+                                    ) *
+                                    (1 -
+                                        Curves.easeInOut.transform(
+                                          _window(t, .78, .98),
+                                        )),
+                              ),
+                            ],
+                            stops: const [0, .42, 1],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                // ─── Soleil d'or tournant (luxe) ───
-                if (_tier == 2)
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _SunburstPainter(progress: t),
+                  // ─── Soleil d'or tournant (luxe) ───
+                  if (_tier == 2)
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _SunburstPainter(progress: t),
+                      ),
                     ),
-                  ),
-                // ─── Ondes de choc ───
-                if (_tier >= 1)
+                  // ─── Ondes de choc ───
+                  if (_tier >= 1)
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _ShockwavePainter(
+                          progress: t,
+                          rings: _tier == 2 ? 3 : 2,
+                        ),
+                      ),
+                    ),
+                  // ─── Gerbe d'étincelles (or + azur + magenta) ───
                   Positioned.fill(
                     child: CustomPaint(
-                      painter: _ShockwavePainter(
+                      painter: _BurstPainter(
                         progress: t,
-                        rings: _tier == 2 ? 3 : 2,
+                        seed: _event.id,
+                        count:
+                            switch (_tier) { 2 => 36, 1 => 22, _ => 10 },
+                        secondWave: _tier == 2,
                       ),
                     ),
                   ),
-                // ─── Gerbe d'étincelles (or + azur + magenta) ───
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _BurstPainter(
-                      progress: t,
-                      seed: _event.id,
-                      count: switch (_tier) { 2 => 36, 1 => 22, _ => 10 },
-                      secondWave: _tier == 2,
+                  // ─── Pluie d'emojis (luxe) ───
+                  if (_tier == 2)
+                    ..._rain(constraints.maxWidth, constraints.maxHeight),
+                  // ─── Halo doux derrière le cadeau (tous paliers) ───
+                  _glow(t),
+                  // ─── Le cadeau : PLEIN CENTRE, toujours ───
+                  Align(child: _emoji(t)),
+                  // ─── Pilule combo : sous le cadeau, sans le décaler ───
+                  if (_event.comboCount > 1)
+                    Align(
+                      alignment: const Alignment(0, .26),
+                      child: _comboPill(),
                     ),
-                  ),
-                ),
-                // ─── Pluie d'emojis (luxe) ───
-                if (_tier == 2)
-                  ..._rain(constraints.maxWidth, constraints.maxHeight),
-                // ─── Le cadeau : trajectoire → impact → sortie ───
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _emoji(t),
-                    const SizedBox(height: AppSpacing.sm),
-                    if (_event.comboCount > 1) _comboPill(),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -152,21 +180,47 @@ class _GiftSpectacleState extends State<GiftSpectacle>
     );
   }
 
-  /// L'emoji du cadeau : il **monte vers la scène** (paliers 1-2), tape
-  /// (easeOutBack), vit, puis sort au zoom-fondu.
+  /// Halo radial doux derrière le cadeau — il « porte » l'emoji sans
+  /// jamais former de fond opaque (transparence garantie).
+  Widget _glow(double t) {
+    final strength = switch (_tier) { 2 => .30, 1 => .20, _ => .12 };
+    final visible = Curves.easeInOut.transform(_window(t, .04, .25)) *
+        (1 - Curves.easeInOut.transform(_window(t, .8, 1)));
+    final size = switch (_tier) { 2 => 340.0, 1 => 250.0, _ => 180.0 };
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [
+            AppColors.gold400.withValues(alpha: strength * visible),
+            Colors.transparent,
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// L'emoji du cadeau : naît en fondu, **monte vers le centre**
+  /// (paliers 1-2, easeOutQuart très fluide), impact moelleux
+  /// (easeOutBack adouci), vit, puis s'évanouit lentement au zoom.
+  /// Aucun fond derrière lui — transparence totale.
   Widget _emoji(double t) {
     final size = switch (_tier) { 2 => 150.0, 1 => 110.0, _ => 84.0 };
-    final entry = Curves.easeOutBack.transform(_window(t, 0, .20));
+    final fadeIn = Curves.easeOut.transform(_window(t, 0, .14));
+    final entry = .5 +
+        .5 * Curves.easeOutBack.transform(_window(t, 0, .24));
     final travel = _tier >= 1
-        ? (1 - Curves.easeOutCubic.transform(_window(t, 0, .22))) * 240
+        ? (1 - Curves.easeOutQuart.transform(_window(t, 0, .26))) * 220
         : 0.0;
-    final exit = _window(t, .86, 1);
+    final exit = Curves.easeInOut.transform(_window(t, .82, 1));
     return Transform.translate(
       offset: Offset(0, travel),
       child: Opacity(
-        opacity: 1 - exit,
+        opacity: (fadeIn * (1 - exit)).clamp(0, 1),
         child: Transform.scale(
-          scale: entry * (1 + exit * .7),
+          scale: entry * (1 + exit * .5),
           child: Text(_event.emoji, style: TextStyle(fontSize: size)),
         ),
       ),
@@ -272,7 +326,7 @@ class _BurstPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2 - 40);
+    final center = Offset(size.width / 2, size.height / 2);
     final maxRadius = size.shortestSide * .46;
     _wave(canvas, center, maxRadius, _window(progress, .06, .78), seed);
     if (secondWave) {
@@ -339,7 +393,7 @@ class _ShockwavePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2 - 40);
+    final center = Offset(size.width / 2, size.height / 2);
     for (var i = 0; i < rings; i++) {
       final t = _window(progress, .04 + i * .09, .6 + i * .12);
       if (t <= 0 || t >= 1) continue;
@@ -368,7 +422,7 @@ class _SunburstPainter extends CustomPainter {
     final visibility =
         _window(progress, .04, .22) * (1 - _window(progress, .72, .95));
     if (visibility <= 0) return;
-    final center = Offset(size.width / 2, size.height / 2 - 40);
+    final center = Offset(size.width / 2, size.height / 2);
     final length = size.shortestSide * .62;
     final paint = Paint()
       ..color = AppColors.gold500.withValues(alpha: .14 * visibility);
