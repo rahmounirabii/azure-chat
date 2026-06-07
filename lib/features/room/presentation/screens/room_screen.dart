@@ -21,6 +21,7 @@ import 'package:azure_chat/features/room/presentation/widgets/room_chat.dart';
 import 'package:azure_chat/features/room/presentation/widgets/room_overlays.dart';
 import 'package:azure_chat/features/room/presentation/widgets/seat_grid.dart';
 import 'package:azure_chat/features/room/presentation/widgets/user_mini_card.dart';
+import 'package:azure_chat/features/safety/presentation/state/teen_mode_provider.dart';
 import 'package:azure_chat/features/wallet/presentation/state/wallet_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -74,6 +75,13 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
     final session = ref.read(roomSessionProvider);
     if (session == null) return;
     final l10n = AppLocalizations.of(context);
+    // Mode mineurs (9.4) : l'envoi de cadeaux est désactivé.
+    if (ref.read(teenModeProvider)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.teenModeBlocked)),
+      );
+      return;
+    }
 
     final request = await showGiftDrawer(context, seats: session.seats);
     if (request == null || !mounted) return;

@@ -572,6 +572,18 @@ abstract class AppLocalizations {
   /// **'الدولة'**
   String get countryLabel;
 
+  /// No description provided for @adultOnlyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزور شات متاح لمن هم بعمر 18 عاماً فما فوق'**
+  String get adultOnlyNote;
+
+  /// No description provided for @teenModeBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع المراهقين مفعّل — ميزات الشراء والهدايا معطلة 🛡️'**
+  String get teenModeBlocked;
+
   /// No description provided for @permissionsTitle.
   ///
   /// In ar, this message translates to:

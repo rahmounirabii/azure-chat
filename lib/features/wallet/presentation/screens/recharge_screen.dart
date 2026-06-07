@@ -5,6 +5,7 @@ import 'package:azure_chat/core/theme/app_spacing.dart';
 import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
 import 'package:azure_chat/core/utils/format_compact.dart';
+import 'package:azure_chat/features/safety/presentation/state/teen_mode_provider.dart';
 import 'package:azure_chat/features/wallet/domain/shop_item.dart';
 import 'package:azure_chat/features/wallet/presentation/state/wallet_providers.dart';
 import 'package:azure_chat/features/wallet/presentation/widgets/purchase_celebration.dart';
@@ -128,6 +129,16 @@ class _PackCard extends ConsumerWidget {
       borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
         onTap: () async {
+          // Mode mineurs (9.4) : aucune dépense possible.
+          if (ref.read(teenModeProvider)) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content:
+                    Text(AppLocalizations.of(context).teenModeBlocked),
+              ),
+            );
+            return;
+          }
           final iap = ref.read(iapServiceProvider);
           var total = pack.coins + pack.bonusCoins;
           if (iap == null) {

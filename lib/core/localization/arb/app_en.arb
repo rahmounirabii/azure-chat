@@ -79,6 +79,8 @@
   "birthDateLabel": "Birth date",
   "birthDatePick": "Pick your birth date",
   "countryLabel": "Country",
+  "adultOnlyNote": "Azure Chat is for users aged 18 and over",
+  "teenModeBlocked": "Teen mode is on — purchases and gifts are disabled 🛡️",
   "permissionsTitle": "Before we start",
   "permissionsSubtitle": "We need a few permissions for the full experience",
   "permissionMicTitle": "Microphone",

@@ -40,10 +40,12 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      // Adulte par défaut ; bornes raisonnables pour le contrôle d'âge.
-      initialDate: DateTime(now.year - 20),
+      // Vérification d'âge (9.4) : l'app est 18+ (économie de cadeaux,
+      // salons vocaux publics — docs/TRUST_SAFETY.md) ; le sélecteur ne
+      // peut tout simplement pas désigner un mineur.
+      initialDate: DateTime(now.year - 25),
       firstDate: DateTime(now.year - 90),
-      lastDate: DateTime(now.year - 13, now.month, now.day),
+      lastDate: DateTime(now.year - 18, now.month, now.day),
     );
     if (picked != null) {
       ref.read(profileDraftProvider.notifier).update(birthDate: picked);
@@ -188,6 +190,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       : l10n.birthDatePick,
                   onTap: () => unawaited(_pickBirthDate()),
                 ),
+                const SizedBox(height: AppSpacing.xs),
+                // Politique d'âge affichée, pas seulement appliquée.
+                Text(l10n.adultOnlyNote, style: AppTypography.caption),
                 const SizedBox(height: AppSpacing.lg),
 
                 // Pays.

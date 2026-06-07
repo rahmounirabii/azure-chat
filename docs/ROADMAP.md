@@ -346,8 +346,17 @@
       humaine ensuite) ; endpoints admin infliger/lever/consulter
       (x-admin-key, prêts pour le panneau) — **vérifié en prod 6/6 :
       mute→403 مكتوم, levée→201, ban→403 محظور partout, journal exact**
-- [ ] 9.2b images (avatars/moments) quand l'upload réel existera ;
-      9.4 sécurité mineurs (âge, restrictions) — voir docs/TRUST_SAFETY.md
+- [x] 9.4 (07/06/2026) **Sécurité des mineurs** : app **18+** — le
+      sélecteur de date d'inscription ne peut plus désigner un mineur
+      (borne année-18) + mention « متاح لمن هم بعمر 18 عاماً فما فوق »
+      affichée ; **وضع المراهقين réel** (teenModeProvider) : recharge,
+      boutique et envoi de cadeaux **bloqués** avec toast 🛡️ (3 portes :
+      recharge_screen, shop_screen, gift drawer) — persistance et
+      verrouillage par l'âge serveur viendront avec le backend de
+      profils ; **à vérifier à l'œil** : réglages → وضع المراهقين →
+      tenter un cadeau → toast
+- [ ] 9.2b images (avatars/moments) quand l'upload réel existera —
+      voir docs/TRUST_SAFETY.md
 
 ## Phase 10 — Payouts & agences
 - [ ] KYC/AML, flux de retrait, fiscalité

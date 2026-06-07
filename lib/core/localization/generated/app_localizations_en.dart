@@ -256,6 +256,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countryLabel => 'Country';
 
   @override
+  String get adultOnlyNote => 'Azure Chat is for users aged 18 and over';
+
+  @override
+  String get teenModeBlocked =>
+      'Teen mode is on — purchases and gifts are disabled 🛡️';
+
+  @override
   String get permissionsTitle => 'Before we start';
 
   @override

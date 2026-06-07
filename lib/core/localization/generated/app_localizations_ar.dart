@@ -256,6 +256,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get countryLabel => 'الدولة';
 
   @override
+  String get adultOnlyNote => 'أزور شات متاح لمن هم بعمر 18 عاماً فما فوق';
+
+  @override
+  String get teenModeBlocked =>
+      'وضع المراهقين مفعّل — ميزات الشراء والهدايا معطلة 🛡️';
+
+  @override
   String get permissionsTitle => 'قبل أن نبدأ';
 
   @override

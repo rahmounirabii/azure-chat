@@ -14,6 +14,7 @@ import 'package:azure_chat/core/widgets/az_button.dart';
 import 'package:azure_chat/core/widgets/state_views.dart';
 import 'package:azure_chat/features/auth/presentation/state/auth_session_provider.dart';
 import 'package:azure_chat/features/room/domain/mini_user.dart';
+import 'package:azure_chat/features/safety/presentation/state/teen_mode_provider.dart';
 import 'package:azure_chat/mock/mock_users.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,7 +32,6 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   var _invisible = false;
-  var _teenMode = false;
   var _notifRooms = true;
   var _notifMessages = true;
   var _notifEvents = false;
@@ -129,8 +129,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             _SwitchTile(
               icon: Icons.family_restroom,
               label: l10n.settingsTeenMode,
-              value: _teenMode,
-              onChanged: (v) => setState(() => _teenMode = v),
+              // Mode mineurs réel (9.4) : bloque recharge, boutique et
+              // envoi de cadeaux tant qu'il est actif.
+              value: ref.watch(teenModeProvider),
+              onChanged: (v) =>
+                  ref.read(teenModeProvider.notifier).set(v),
             ),
 
             // ─── Aide ───

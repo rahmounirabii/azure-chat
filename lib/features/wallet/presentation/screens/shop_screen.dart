@@ -9,6 +9,7 @@ import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
 import 'package:azure_chat/core/utils/format_compact.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
+import 'package:azure_chat/features/safety/presentation/state/teen_mode_provider.dart';
 import 'package:azure_chat/features/wallet/domain/shop_item.dart';
 import 'package:azure_chat/features/wallet/presentation/state/wallet_providers.dart';
 import 'package:azure_chat/features/wallet/presentation/widgets/purchase_celebration.dart';
@@ -138,6 +139,15 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
   }
 
   Future<void> _buy(ShopItem item) async {
+    // Mode mineurs (9.4) : aucune dépense possible.
+    if (ref.read(teenModeProvider)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).teenModeBlocked),
+        ),
+      );
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final ok = ref.read(coinsBalanceProvider.notifier).spend(item.priceCoins);
     if (!ok) {

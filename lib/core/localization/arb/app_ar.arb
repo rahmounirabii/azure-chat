@@ -107,6 +107,8 @@
   "birthDateLabel": "تاريخ الميلاد",
   "birthDatePick": "اختر تاريخ ميلادك",
   "countryLabel": "الدولة",
+  "adultOnlyNote": "أزور شات متاح لمن هم بعمر 18 عاماً فما فوق",
+  "teenModeBlocked": "وضع المراهقين مفعّل — ميزات الشراء والهدايا معطلة 🛡️",
   "permissionsTitle": "قبل أن نبدأ",
   "permissionsSubtitle": "نحتاج بعض الأذونات لتجربة كاملة",
   "permissionMicTitle": "الميكروفون",
