@@ -610,6 +610,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exchangeNow => 'تبديل الآن';
 
   @override
+  String get withdrawTitle => 'طلب سحب';
+
+  @override
+  String get withdrawBalanceLabel => 'رصيدك من الماس';
+
+  @override
+  String withdrawRateLabel(String usd) {
+    return '1000 ماسة = $usd دولار';
+  }
+
+  @override
+  String withdrawMinLabel(int n) {
+    return 'الحد الأدنى للسحب: $n ماسة';
+  }
+
+  @override
+  String get withdrawAmountHint => 'عدد الماس';
+
+  @override
+  String get withdrawSubmit => 'إرسال الطلب';
+
+  @override
+  String get withdrawSuccess => 'تم استلام طلبك وهو قيد المراجعة 🕐';
+
+  @override
+  String get withdrawKycNeeded =>
+      'التحقق من الهوية مطلوب قبل السحب — تواصل مع وكالتك';
+
+  @override
+  String get withdrawErrorMin => 'المبلغ أقل من الحد الأدنى';
+
+  @override
+  String get withdrawErrorBalance => 'رصيد الماس لا يكفي';
+
+  @override
+  String get withdrawMyRequests => 'طلباتي';
+
+  @override
+  String get withdrawStatusPending => 'قيد المراجعة';
+
+  @override
+  String get withdrawStatusApproved => 'مقبول';
+
+  @override
+  String get withdrawStatusPaid => 'مدفوع ✅';
+
+  @override
+  String get withdrawStatusRejected => 'مرفوض (تم رد الماس)';
+
+  @override
   String get withdrawNote =>
       'السحب متاح للمضيفين الموثّقين عبر الوكالة — قريباً';
 

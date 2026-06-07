@@ -613,6 +613,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exchangeNow => 'Exchange now';
 
   @override
+  String get withdrawTitle => 'Withdrawal request';
+
+  @override
+  String get withdrawBalanceLabel => 'Your diamond balance';
+
+  @override
+  String withdrawRateLabel(String usd) {
+    return '1000 diamonds = $usd USD';
+  }
+
+  @override
+  String withdrawMinLabel(int n) {
+    return 'Minimum withdrawal: $n diamonds';
+  }
+
+  @override
+  String get withdrawAmountHint => 'Diamonds amount';
+
+  @override
+  String get withdrawSubmit => 'Submit request';
+
+  @override
+  String get withdrawSuccess => 'Request received — under review 🕐';
+
+  @override
+  String get withdrawKycNeeded =>
+      'Identity verification required — contact your agency';
+
+  @override
+  String get withdrawErrorMin => 'Below the minimum amount';
+
+  @override
+  String get withdrawErrorBalance => 'Not enough diamonds';
+
+  @override
+  String get withdrawMyRequests => 'My requests';
+
+  @override
+  String get withdrawStatusPending => 'Under review';
+
+  @override
+  String get withdrawStatusApproved => 'Approved';
+
+  @override
+  String get withdrawStatusPaid => 'Paid ✅';
+
+  @override
+  String get withdrawStatusRejected => 'Rejected (diamonds refunded)';
+
+  @override
   String get withdrawNote =>
       'Withdrawals are for verified hosts via agencies — coming soon';
 

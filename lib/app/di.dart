@@ -10,6 +10,7 @@ library;
 
 import 'package:azure_chat/core/config/app_config.dart';
 import 'package:azure_chat/core/network/api_client.dart';
+import 'package:azure_chat/features/agency/data/agency_api.dart';
 import 'package:azure_chat/features/auth/data/mock_auth_repository.dart';
 import 'package:azure_chat/features/auth/data/remote_auth_repository.dart';
 import 'package:azure_chat/features/auth/domain/auth_repository.dart';
@@ -124,6 +125,14 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     },
   );
 });
+
+/// Agences & retraits (`null` hors mode API → note de démo) : statut
+/// hôte, barème et demandes viennent du serveur (Phase 10).
+final agencyApiProvider = Provider<AgencyApi?>(
+  (ref) => AppConfig.apiConfigured
+      ? AgencyApi(ref.watch(apiClientProvider))
+      : null,
+);
 
 /// Trust & Safety serveur (`null` hors mode API → comportement local
 /// de la maquette) : signalements journalisés + blocages appliqués par

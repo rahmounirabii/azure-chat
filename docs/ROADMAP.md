@@ -359,7 +359,23 @@
       voir docs/TRUST_SAFETY.md
 
 ## Phase 10 — Payouts & agences
-- [ ] KYC/AML, flux de retrait, fiscalité
+- [x] 10.1 (07/06/2026) **Agences + flux de retrait complet**
+      (blueprint : docs/PAYOUTS_AGENCIES.md) : tables agencies/
+      agency_hosts/withdrawals ; barème serveur (`DIAMOND_USD_CENTS_
+      PER_1000`, déf. 5 $/1000), minimum 10 000 💎, **KYC requis** ;
+      demande = **débit conditionnel du ledger** (pas de double
+      dépense), rejet = **remboursement** lié `wd:<id>`, transitions
+      pending→approved→paid / rejected gardées (409 sinon) ; endpoints
+      Bearer (statut hôte, demander, historique) + admin (créer agence,
+      rattacher hôte+KYC, file, décision) — contrat du futur panneau ;
+      app : panneau « سحب » réel (agence, barème, saisie, confirmation
+      à clic, historique à statuts colorés) — **vérifié en prod 10/10 :
+      cadeaux→20k 💎, demande 15k figée à 75 $, double dépense 402,
+      approve→paid avec notes d'audit, rejet remboursé (1000→15000),
+      transition invalide 409**
+- [ ] 10.2 Bloquants externes client : entité légale + processeur de
+      virement + prestataire KYC + fiscalité (PAYOUTS_AGENCIES.md §6) ;
+      10.3 espace agence dans l'app (liste d'hôtes, perfs)
 
 ## Phase 11 — Publication
 - [ ] Conformité paiement + modération + confidentialité, fiches stores, revues

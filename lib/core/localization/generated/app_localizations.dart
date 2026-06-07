@@ -1262,6 +1262,96 @@ abstract class AppLocalizations {
   /// **'تبديل الآن'**
   String get exchangeNow;
 
+  /// No description provided for @withdrawTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب سحب'**
+  String get withdrawTitle;
+
+  /// No description provided for @withdrawBalanceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك من الماس'**
+  String get withdrawBalanceLabel;
+
+  /// No description provided for @withdrawRateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'1000 ماسة = {usd} دولار'**
+  String withdrawRateLabel(String usd);
+
+  /// No description provided for @withdrawMinLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأدنى للسحب: {n} ماسة'**
+  String withdrawMinLabel(int n);
+
+  /// No description provided for @withdrawAmountHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الماس'**
+  String get withdrawAmountHint;
+
+  /// No description provided for @withdrawSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الطلب'**
+  String get withdrawSubmit;
+
+  /// No description provided for @withdrawSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استلام طلبك وهو قيد المراجعة 🕐'**
+  String get withdrawSuccess;
+
+  /// No description provided for @withdrawKycNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحقق من الهوية مطلوب قبل السحب — تواصل مع وكالتك'**
+  String get withdrawKycNeeded;
+
+  /// No description provided for @withdrawErrorMin.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ أقل من الحد الأدنى'**
+  String get withdrawErrorMin;
+
+  /// No description provided for @withdrawErrorBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد الماس لا يكفي'**
+  String get withdrawErrorBalance;
+
+  /// No description provided for @withdrawMyRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي'**
+  String get withdrawMyRequests;
+
+  /// No description provided for @withdrawStatusPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get withdrawStatusPending;
+
+  /// No description provided for @withdrawStatusApproved.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبول'**
+  String get withdrawStatusApproved;
+
+  /// No description provided for @withdrawStatusPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع ✅'**
+  String get withdrawStatusPaid;
+
+  /// No description provided for @withdrawStatusRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض (تم رد الماس)'**
+  String get withdrawStatusRejected;
+
   /// No description provided for @withdrawNote.
   ///
   /// In ar, this message translates to:

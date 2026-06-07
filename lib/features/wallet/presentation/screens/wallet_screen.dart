@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:azure_chat/app/di.dart';
 import 'package:azure_chat/app/router.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/theme/app_colors.dart';
@@ -8,6 +9,7 @@ import 'package:azure_chat/core/theme/app_typography.dart';
 import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
 import 'package:azure_chat/core/utils/format_compact.dart';
 import 'package:azure_chat/core/widgets/az_button.dart';
+import 'package:azure_chat/features/agency/presentation/widgets/withdraw_sheet.dart';
 import 'package:azure_chat/features/wallet/presentation/state/wallet_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -101,10 +103,20 @@ class WalletScreen extends ConsumerWidget {
                     label: l10n.withdraw,
                     variant: AzButtonVariant.ghost,
                     expand: true,
-                    onPressed: () =>
+                    // Phase 10 : panneau de retrait réel en mode API
+                    // (statut hôte/KYC/barème serveur) ; note en démo.
+                    onPressed: () {
+                      final agency = ref.read(agencyApiProvider);
+                      if (agency == null) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.withdrawNote)),
-                    ),
+                          SnackBar(content: Text(l10n.withdrawNote)),
+                        );
+                        return;
+                      }
+                      unawaited(
+                        showWithdrawSheet(context, api: agency),
+                      );
+                    },
                   ),
                 ),
               ],

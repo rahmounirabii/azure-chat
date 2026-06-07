@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { AgencyController } from './agency/agency.controller';
+import { AgencyService } from './agency/agency.service';
 import { BearerGuard } from './auth/bearer.guard';
 import { CatalogController } from './catalog/catalog.controller';
 import { ChatController } from './chat/chat.controller';
@@ -43,6 +45,7 @@ import { StatsService } from './stats/stats.service';
     RoomsController,
     GamesController,
     SafetyController,
+    AgencyController,
   ],
   providers: [
     LedgerService,
@@ -51,6 +54,7 @@ import { StatsService } from './stats/stats.service';
     StatsService,
     IapService,
     RoomsService,
+    AgencyService,
     SafetyService,
     ModerationService,
     BearerGuard,
