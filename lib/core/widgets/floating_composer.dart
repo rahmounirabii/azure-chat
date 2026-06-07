@@ -138,7 +138,10 @@ class _ComposerState extends State<_Composer> {
                   minLines: 1,
                   maxLines: 4,
                   style: AppTypography.body,
-                  textInputAction: TextInputAction.send,
+                  // Champ multiligne : la touche clavier fait (et
+                  // AFFICHE) un retour à la ligne — l'envoi, c'est le
+                  // bouton or, sans ambiguïté (retour UX client).
+                  textInputAction: TextInputAction.newline,
                   decoration: InputDecoration(
                     hintText: widget.hint,
                     border: InputBorder.none,
@@ -147,7 +150,8 @@ class _ComposerState extends State<_Composer> {
                     filled: false,
                   ),
                   onChanged: (_) => setState(() {}),
-                  onSubmitted: (_) => _send(),
+                  // Pas d'onSubmitted : la touche clavier ne fait que
+                  // le retour à la ligne, l'envoi passe par le bouton.
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
