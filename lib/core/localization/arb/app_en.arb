@@ -229,6 +229,7 @@
   "inviteCp": "Invite CP",
   "block": "Block",
   "blockedToast": "Blocked 🚫",
+  "contentBlocked": "Content violates community guidelines 🛡️",
   "reportedToast": "Report sent, thank you 🛡️",
   "cpLinked": "Congrats! You are now a CP couple 💞",
   "momentsTab": "Moments",

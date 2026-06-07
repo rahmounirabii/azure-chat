@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AuthedRequest, BearerGuard } from '../auth/bearer.guard';
+import { ModerationService } from '../safety/moderation.service';
 import {
   CommentDto,
   MomentDto,
@@ -23,7 +24,9 @@ import {
 @Controller('moments')
 @UseGuards(BearerGuard)
 export class MomentsController {
-  constructor(private readonly moments: MomentsService) {}
+  constructor(private readonly moments: MomentsService,
+    private readonly moderation: ModerationService,
+  ) {}
 
   private ensureConfigured(): void {
     if (!this.moments.configured) {
@@ -49,6 +52,13 @@ export class MomentsController {
     const text = (body.text ?? '').trim();
     if (text.length === 0 || text.length > 1000) {
       throw new HttpException('text invalide.', HttpStatus.BAD_REQUEST);
+    }
+    // Modération temps réel (9.2) : refus net si sévérité ≥ 4.
+    if (!(await this.moderation.checkText(text)).allowed) {
+      throw new HttpException(
+        'محتوى مخالف لإرشادات المجتمع.',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
     }
     return this.moments.publish(
       request.userId,
@@ -83,6 +93,13 @@ export class MomentsController {
     const text = (body.text ?? '').trim();
     if (text.length === 0 || text.length > 500) {
       throw new HttpException('text invalide.', HttpStatus.BAD_REQUEST);
+    }
+    // Modération temps réel (9.2) : refus net si sévérité ≥ 4.
+    if (!(await this.moderation.checkText(text)).allowed) {
+      throw new HttpException(
+        'محتوى مخالف لإرشادات المجتمع.',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
     }
     await this.moments.addComment(
       id,

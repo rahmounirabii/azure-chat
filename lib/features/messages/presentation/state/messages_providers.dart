@@ -89,10 +89,41 @@ class DmNotifier extends Notifier<Map<String, List<DmMessage>>> {
     );
     _append(conversationId, message);
     unawaited(
-      ref.read(chatRepositoryProvider).send(conversationId, message),
+      ref
+          .read(chatRepositoryProvider)
+          .send(conversationId, message)
+          .catchError((Object error) {
+        // Modération serveur (9.2) : message refusé → on le retire et
+        // l'écran affiche l'avertissement (l10n.contentBlocked).
+        if ('$error'.contains('422')) {
+          final s = state;
+          state = {
+            ...s,
+            conversationId: [
+              for (final m in s[conversationId] ?? <DmMessage>[])
+                if (m.id != message.id) m,
+            ],
+          };
+          ref.read(dmModerationTickProvider.notifier).bump();
+        }
+      }),
     );
   }
 }
+
+/// Compteur d'envois refusés par la modération.
+class DmModerationTick extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  /// Incrémente (un refus de plus).
+  void bump() => state++;
+}
+
+/// Compteur d'envois refusés par la modération — les écrans l'écoutent
+/// pour afficher l'avertissement (le message a déjà été retiré du fil).
+final dmModerationTickProvider =
+    NotifierProvider<DmModerationTick, int>(DmModerationTick.new);
 
 /// Messages par conversation.
 final dmProvider =

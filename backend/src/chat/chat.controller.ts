@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AuthedRequest, BearerGuard } from '../auth/bearer.guard';
+import { ModerationService } from '../safety/moderation.service';
 import {
   ChatService,
   ConversationDto,
@@ -28,7 +29,9 @@ const PEER_ID = /^[\w-]{1,64}$/;
 @Controller('chat')
 @UseGuards(BearerGuard)
 export class ChatController {
-  constructor(private readonly chat: ChatService) {}
+  constructor(private readonly chat: ChatService,
+    private readonly moderation: ModerationService,
+  ) {}
 
   private ensureConfigured(): void {
     if (!this.chat.configured) {
@@ -84,6 +87,13 @@ export class ChatController {
     }
     if (body.type === 'text' && text.length === 0) {
       throw new HttpException('text requis.', HttpStatus.BAD_REQUEST);
+    }
+    // Modération temps réel (9.2) : refus net si sévérité ≥ 4.
+    if (!(await this.moderation.checkText(text)).allowed) {
+      throw new HttpException(
+        'محتوى مخالف لإرشادات المجتمع.',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
     }
     return this.chat.send(
       request.userId,

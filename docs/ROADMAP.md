@@ -328,10 +328,18 @@
       profil et la mini-carte du salon, bloquer depuis le profil,
       liste des bloqués branchée serveur (déblocage réel) — mock
       intact en mode démo
-- [ ] 9.2 Modération de contenu (Azure AI Content Safety : texte chat/
-      pseudos/bios, images avatars/moments) ; 9.3 sanctions
-      (mute/kick/ban journalisés) ; 9.4 sécurité mineurs (âge,
-      restrictions) — voir docs/TRUST_SAFETY.md
+- [x] 9.2 (07/06/2026) **Modération de texte temps réel** : ressource
+      Azure AI Content Safety `azurechat-safety` (westeurope, **F0
+      gratuit** — 5 req/s, passer S0 en prod), `ModerationService`
+      (Hate/SelfHarm/Sexual/Violence, **seuil sévérité ≥ 4**,
+      fail-open 2,5 s : la messagerie ne tombe jamais à cause de la
+      modération) branché sur **DM + publications + commentaires
+      Moments** (422 « محتوى مخالف ») ; app : message refusé retiré du
+      fil + toast « المحتوى يخالف إرشادات المجتمع 🛡️ » — **vérifié en
+      prod sur 4 cas arabes : violent→422, normal→201 (DM et moment)**
+- [ ] 9.2b images (avatars/moments) quand l'upload réel existera ;
+      9.3 sanctions (mute/kick/ban journalisés) ; 9.4 sécurité mineurs
+      (âge, restrictions) — voir docs/TRUST_SAFETY.md
 
 ## Phase 10 — Payouts & agences
 - [ ] KYC/AML, flux de retrait, fiscalité

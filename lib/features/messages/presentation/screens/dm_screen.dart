@@ -50,6 +50,15 @@ class _DmScreenState extends ConsumerState<DmScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final skin = Theme.of(context).extension<SeasonalSkin>()!;
+    // Modération serveur (9.2) : envoi refusé → avertissement clair
+    // (le message a déjà été retiré du fil par le notifier).
+    ref.listen(dmModerationTickProvider, (previous, next) {
+      if (previous != null && next > previous) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.contentBlocked)),
+        );
+      }
+    });
     final messages =
         ref.watch(dmProvider)[widget.conversation.id] ?? const [];
     final notifier = ref.read(dmProvider.notifier);
