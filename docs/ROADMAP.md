@@ -271,9 +271,11 @@
       `ZEGO_SERVER_SECRET` posés sur l'App Service ; `/rtc/token` frappe
       des token04 (`uid: me`) ; **vérifié sur device :
       `loginRoom(66400, token serveur) → 0`** (connexion au canal réussie)
-- [ ] 8b.3 Test humain : parler dans un salon assis au micro (onde du
-      siège = vraie voix), 2ᵉ client en écoute croisée, arrivées/départs
-      🎧 dans le chat — à juger à l'oreille sur device
+- [x] 8b.3 (07/06/2026) **Duplex audio à 2 vrais téléphones** :
+      S21 (me/أنا) et A40 (u2/نور) dans le salon 66400 — A publie
+      `azc_me` et joue `azc_u2`, B publie `azc_u2` et joue `azc_me`
+      (croisement exact dans les 2 logcats, jetons serveur distincts) ;
+      écho croisé audible — qualité/latence à juger à l'oreille
 
 ## Phase 8 — Social réel
 - [x] 8.1 (06/06/2026) **Moments réels** : tables moments/likes/comments
@@ -390,6 +392,16 @@
 ---
 
 ### Où on en est (mis à jour chaque fin de session)
+- **07/06/2026 — GRAND TOUR À 2 VRAIS TÉLÉPHONES** (S21 = me/أنا,
+  A40 = u2/نور via `DEV_USER_ID`) — tout vérifié en direct :
+  **duplex audio réel** (flux croisés exacts), **sièges live** (B voit
+  أنا s'asseoir à l'instant), **cadeau UI→UI** (نور envoie وردة depuis
+  son tiroir → spectacle chez A), **Ludo à 2 humains + 2 IA** (même
+  table SUD, partie jouée à la main sur les 2 écrans, règlement
+  identique : ريم 🥇), **présence on/off** (force-stop → webhook →
+  hors-ligne en 12 s), libération automatique des sièges à la
+  déconnexion re-confirmée. Phases 9 (T&S complète) et 10.1 (payouts)
+  livrées le même jour — voir entrées ci-dessus.
 - **06/06/2026 — Phase 0 terminée et validée.**
 - **06/06/2026 — Phase 1 validée** (revue visuelle sur Galaxy S21 ✅).
 - **06/06/2026 — Phase 2.1 validée** (coquille + accueil, revue device ✅).
