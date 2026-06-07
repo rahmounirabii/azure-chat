@@ -53,6 +53,17 @@ export class SafetyService implements OnModuleInit {
           created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
           PRIMARY KEY (user_id, blocked_id)
         );
+      IF OBJECT_ID('dbo.sanctions') IS NULL
+        CREATE TABLE dbo.sanctions (
+          id BIGINT IDENTITY PRIMARY KEY,
+          user_id NVARCHAR(64) NOT NULL,
+          type NVARCHAR(16) NOT NULL,
+          reason NVARCHAR(200) NOT NULL,
+          issued_by NVARCHAR(64) NOT NULL,
+          expires_at DATETIME2 NULL,
+          lifted_at DATETIME2 NULL,
+          created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+        );
     `);
     this.logger.log('Safety connecté (reports + blocks).');
   }
@@ -112,6 +123,126 @@ export class SafetyService implements OnModuleInit {
     return result.recordset.map(
       (row: { blocked_id: string }) => row.blocked_id,
     );
+  }
+
+  // ─── Sanctions (9.3) : journalisées, datées, applicables ───
+
+  /**
+   * Inflige une sanction (`mute` ou `ban`), journalisée.
+   * [minutes] absent = permanente (levable par `lift`).
+   */
+  async sanction(input: {
+    userId: string;
+    type: 'mute' | 'ban';
+    reason: string;
+    issuedBy: string;
+    minutes?: number;
+  }): Promise<void> {
+    await this.pool!.request()
+      .input('u', sql.NVarChar, input.userId)
+      .input('t', sql.NVarChar, input.type)
+      .input('r', sql.NVarChar, input.reason.slice(0, 200))
+      .input('b', sql.NVarChar, input.issuedBy)
+      .input('m', sql.Int, input.minutes ?? null)
+      .query(`
+        INSERT INTO dbo.sanctions
+          (user_id, type, reason, issued_by, expires_at)
+        VALUES (@u, @t, @r, @b,
+          CASE WHEN @m IS NULL THEN NULL
+               ELSE DATEADD(minute, @m, SYSUTCDATETIME()) END);
+      `);
+    this.sanctionCache.delete(input.userId);
+  }
+
+  /** Lève toutes les sanctions actives de [type] pour [userId]. */
+  async lift(userId: string, type: string): Promise<void> {
+    await this.pool!.request()
+      .input('u', sql.NVarChar, userId)
+      .input('t', sql.NVarChar, type)
+      .query(`
+        UPDATE dbo.sanctions SET lifted_at = SYSUTCDATETIME()
+        WHERE user_id = @u AND type = @t AND lifted_at IS NULL
+          AND (expires_at IS NULL OR expires_at > SYSUTCDATETIME());
+      `);
+    this.sanctionCache.delete(userId);
+  }
+
+  /** Sanctions d'un utilisateur (journal complet, récentes d'abord). */
+  async sanctions(userId: string): Promise<Record<string, unknown>[]> {
+    const result = await this.pool!.request()
+      .input('u', sql.NVarChar, userId)
+      .query(`
+        SELECT TOP 50 id, type, reason, issued_by AS issuedBy,
+               expires_at AS expiresAt, lifted_at AS liftedAt,
+               created_at AS createdAt
+        FROM dbo.sanctions WHERE user_id = @u ORDER BY id DESC;
+      `);
+    return result.recordset as Record<string, unknown>[];
+  }
+
+  /** Cache 30 s des sanctions actives (le ban est vérifié par requête). */
+  private readonly sanctionCache = new Map<
+    string,
+    { types: Set<string>; at: number }
+  >();
+
+  /** Vrai si [userId] subit une sanction active de [type]. */
+  async hasActiveSanction(userId: string, type: string): Promise<boolean> {
+    if (!this.pool) return false;
+    const cached = this.sanctionCache.get(userId);
+    if (cached && Date.now() - cached.at < 30000) {
+      return cached.types.has(type);
+    }
+    const result = await this.pool
+      .request()
+      .input('u', sql.NVarChar, userId)
+      .query(`
+        SELECT DISTINCT type FROM dbo.sanctions
+        WHERE user_id = @u AND lifted_at IS NULL
+          AND (expires_at IS NULL OR expires_at > SYSUTCDATETIME());
+      `);
+    const types = new Set<string>(
+      result.recordset.map((row: { type: string }) => row.type),
+    );
+    this.sanctionCache.set(userId, { types, at: Date.now() });
+    return types.has(type);
+  }
+
+  /**
+   * Strike de modération (9.2 → 9.3) : journalise le refus, et au
+   * **5ᵉ refus en 24 h** inflige un **auto-mute 30 min** (revue humaine
+   * ensuite via la file des reports — TRUST_SAFETY.md).
+   */
+  async moderationStrike(userId: string): Promise<void> {
+    try {
+      await this.report({
+        fromUser: 'system',
+        targetType: 'user',
+        targetId: userId,
+        reason: 'auto_moderation',
+      });
+      const result = await this.pool!.request()
+        .input('u', sql.NVarChar, userId)
+        .query(`
+          SELECT COUNT(*) AS n FROM dbo.reports
+          WHERE from_user = 'system' AND target_id = @u
+            AND reason = 'auto_moderation'
+            AND created_at > DATEADD(hour, -24, SYSUTCDATETIME());
+        `);
+      const strikes = Number(result.recordset[0]?.n ?? 0);
+      if (strikes === 5) {
+        await this.sanction({
+          userId,
+          type: 'mute',
+          reason: 'auto: 5 refus de modération en 24 h',
+          issuedBy: 'system',
+          minutes: 30,
+        });
+        this.logger.warn(`Auto-mute 30 min : ${userId}`);
+      }
+    } catch (error) {
+      this.logger.warn(`strike ${userId} : ${String(error)}`);
+    }
   }
 
   /** Vrai si [userId] a bloqué [otherId] — consulté par la messagerie. */

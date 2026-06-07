@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { AuthedRequest, BearerGuard } from '../auth/bearer.guard';
 import { ModerationService } from '../safety/moderation.service';
+import { SafetyService } from '../safety/safety.service';
 import {
   CommentDto,
   MomentDto,
@@ -26,6 +27,7 @@ import {
 export class MomentsController {
   constructor(private readonly moments: MomentsService,
     private readonly moderation: ModerationService,
+    private readonly safety: SafetyService,
   ) {}
 
   private ensureConfigured(): void {
@@ -53,8 +55,17 @@ export class MomentsController {
     if (text.length === 0 || text.length > 1000) {
       throw new HttpException('text invalide.', HttpStatus.BAD_REQUEST);
     }
-    // Modération temps réel (9.2) : refus net si sévérité ≥ 4.
+    // Mute (9.3) : un compte mis en sourdine n'émet plus de texte.
+    if (await this.safety.hasActiveSanction(request.userId, 'mute')) {
+      throw new HttpException(
+        'تم كتم حسابك مؤقتاً.',
+        HttpStatus.FORBIDDEN,
+      );
+    }
+    // Modération temps réel (9.2) : refus net si sévérité ≥ 4 ; chaque
+    // refus est un strike (5 en 24 h → auto-mute 30 min — 9.3).
     if (!(await this.moderation.checkText(text)).allowed) {
+      void this.safety.moderationStrike(request.userId);
       throw new HttpException(
         'محتوى مخالف لإرشادات المجتمع.',
         HttpStatus.UNPROCESSABLE_ENTITY,
@@ -94,8 +105,17 @@ export class MomentsController {
     if (text.length === 0 || text.length > 500) {
       throw new HttpException('text invalide.', HttpStatus.BAD_REQUEST);
     }
-    // Modération temps réel (9.2) : refus net si sévérité ≥ 4.
+    // Mute (9.3) : un compte mis en sourdine n'émet plus de texte.
+    if (await this.safety.hasActiveSanction(request.userId, 'mute')) {
+      throw new HttpException(
+        'تم كتم حسابك مؤقتاً.',
+        HttpStatus.FORBIDDEN,
+      );
+    }
+    // Modération temps réel (9.2) : refus net si sévérité ≥ 4 ; chaque
+    // refus est un strike (5 en 24 h → auto-mute 30 min — 9.3).
     if (!(await this.moderation.checkText(text)).allowed) {
+      void this.safety.moderationStrike(request.userId);
       throw new HttpException(
         'محتوى مخالف لإرشادات المجتمع.',
         HttpStatus.UNPROCESSABLE_ENTITY,

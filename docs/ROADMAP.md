@@ -337,9 +337,17 @@
       Moments** (422 « محتوى مخالف ») ; app : message refusé retiré du
       fil + toast « المحتوى يخالف إرشادات المجتمع 🛡️ » — **vérifié en
       prod sur 4 cas arabes : violent→422, normal→201 (DM et moment)**
+- [x] 9.3 (07/06/2026) **Sanctions journalisées et appliquées** : table
+      `sanctions` (type/raison/émetteur/expiration/levée) ; **ban
+      global** appliqué dans la garde Bearer (un banni n'accède à rien
+      — cache 30 s) ; **mute** sur les 3 chemins de texte (DM,
+      publication, commentaire) ; **auto-mute 30 min au 5ᵉ refus de
+      modération en 24 h** (strikes journalisés dans reports, revue
+      humaine ensuite) ; endpoints admin infliger/lever/consulter
+      (x-admin-key, prêts pour le panneau) — **vérifié en prod 6/6 :
+      mute→403 مكتوم, levée→201, ban→403 محظور partout, journal exact**
 - [ ] 9.2b images (avatars/moments) quand l'upload réel existera ;
-      9.3 sanctions (mute/kick/ban journalisés) ; 9.4 sécurité mineurs
-      (âge, restrictions) — voir docs/TRUST_SAFETY.md
+      9.4 sécurité mineurs (âge, restrictions) — voir docs/TRUST_SAFETY.md
 
 ## Phase 10 — Payouts & agences
 - [ ] KYC/AML, flux de retrait, fiscalité

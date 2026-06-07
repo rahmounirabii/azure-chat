@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import { SafetyService } from '../safety/safety.service';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 /** Requête enrichie par la garde. */
@@ -27,6 +28,8 @@ export interface AuthedRequest extends Request {
  */
 @Injectable()
 export class BearerGuard implements CanActivate {
+  constructor(private readonly safety: SafetyService) {}
+
   private readonly logger = new Logger(BearerGuard.name);
   private jwks: ReturnType<typeof createRemoteJWKSet> | null = null;
 
@@ -48,6 +51,16 @@ export class BearerGuard implements CanActivate {
     return this.jwks;
   }
 
+  /** Ban global (9.3) : un banni n'accède à RIEN (cache 30 s). */
+  private async ensureNotBanned(userId: string): Promise<void> {
+    if (await this.safety.hasActiveSanction(userId, 'ban')) {
+      throw new HttpException(
+        'هذا الحساب محظور.',
+        HttpStatus.FORBIDDEN,
+      );
+    }
+  }
+
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthedRequest>();
     const header = request.headers.authorization ?? '';
@@ -59,6 +72,7 @@ export class BearerGuard implements CanActivate {
         // seul device) — ignoré dès que DEV_ALLOW_ANON est désactivé.
         const devUser = String(request.headers['x-dev-user'] ?? '');
         request.userId = /^[\w-]{1,64}$/.test(devUser) ? devUser : 'me';
+        await this.ensureNotBanned(request.userId);
         return true;
       }
       throw new HttpException(
@@ -85,8 +99,11 @@ export class BearerGuard implements CanActivate {
         throw new Error('claim sub absent');
       }
       request.userId = payload.sub;
+      await this.ensureNotBanned(request.userId);
       return true;
     } catch (error) {
+      // Le 403 du ban doit ressortir tel quel (pas un faux 401).
+      if (error instanceof HttpException) throw error;
       this.logger.warn(`Jeton refusé : ${(error as Error).message}`);
       throw new HttpException(
         'Jeton invalide.',
