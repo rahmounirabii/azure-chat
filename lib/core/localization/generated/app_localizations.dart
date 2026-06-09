@@ -1574,6 +1574,12 @@ abstract class AppLocalizations {
   /// **'تم الحظر 🚫'**
   String get blockedToast;
 
+  /// No description provided for @messagesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا محادثات بعد — اسحب للتحديث'**
+  String get messagesEmpty;
+
   /// No description provided for @contentBlocked.
   ///
   /// In ar, this message translates to:

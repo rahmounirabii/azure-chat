@@ -779,6 +779,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get blockedToast => 'تم الحظر 🚫';
 
   @override
+  String get messagesEmpty => 'لا محادثات بعد — اسحب للتحديث';
+
+  @override
   String get contentBlocked => 'المحتوى يخالف إرشادات المجتمع 🛡️';
 
   @override

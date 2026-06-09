@@ -84,7 +84,25 @@ class _ConversationsTab extends ConsumerWidget {
         retryLabel: l10n.retry,
         onRetry: () => ref.invalidate(conversationsProvider),
       ),
-      data: (list) => ListView.separated(
+      data: (list) => RefreshIndicator(
+        // Best practice : tirer pour rafraîchir la liste (et lever tout
+        // cache obsolète du FutureProvider).
+        color: AppColors.gold400,
+        onRefresh: () async => ref.invalidate(conversationsProvider),
+        child: list.isEmpty
+            ? ListView(
+                // Doit défiler pour permettre le pull-to-refresh même vide.
+                children: [
+                  SizedBox(height: MediaQuery.sizeOf(context).height * 0.3),
+                  Center(
+                    child: Text(
+                      l10n.messagesEmpty,
+                      style: AppTypography.caption,
+                    ),
+                  ),
+                ],
+              )
+            : ListView.separated(
         padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
         itemCount: list.length,
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
@@ -163,6 +181,7 @@ class _ConversationsTab extends ConsumerWidget {
             ),
           );
         },
+      ),
       ),
     );
   }

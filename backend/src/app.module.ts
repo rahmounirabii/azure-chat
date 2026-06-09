@@ -8,6 +8,8 @@ import { ChatService } from './chat/chat.service';
 import { ChatEventsController } from './chat/chat_events.controller';
 import { GamesController } from './games/games.controller';
 import { HealthController } from './health.controller';
+import { MediaController } from './media/media.controller';
+import { MediaService } from './media/media.service';
 import { IapController } from './iap/iap.controller';
 import { IapService } from './iap/iap.service';
 import { GiftsController } from './ledger/gifts.controller';
@@ -46,6 +48,7 @@ import { StatsService } from './stats/stats.service';
     GamesController,
     SafetyController,
     AgencyController,
+    MediaController,
   ],
   providers: [
     LedgerService,
@@ -55,6 +58,7 @@ import { StatsService } from './stats/stats.service';
     IapService,
     RoomsService,
     AgencyService,
+    MediaService,
     SafetyService,
     ModerationService,
     BearerGuard,

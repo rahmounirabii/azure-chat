@@ -23,6 +23,7 @@ import 'package:azure_chat/features/gifts/data/remote_gift_repository.dart';
 import 'package:azure_chat/features/gifts/domain/gift_repository.dart';
 import 'package:azure_chat/features/home/data/mock_home_repository.dart';
 import 'package:azure_chat/features/home/domain/home_repository.dart';
+import 'package:azure_chat/features/messages/data/media_api.dart';
 import 'package:azure_chat/features/messages/data/mock_chat_repository.dart';
 import 'package:azure_chat/features/messages/data/remote_chat_repository.dart';
 import 'package:azure_chat/features/messages/domain/chat_repository.dart';
@@ -131,6 +132,14 @@ final apiClientProvider = Provider<ApiClient>((ref) {
 final agencyApiProvider = Provider<AgencyApi?>(
   (ref) => AppConfig.apiConfigured
       ? AgencyApi(ref.watch(apiClientProvider))
+      : null,
+);
+
+/// Upload de médias de chat (images, vocaux) — `null` hors mode API
+/// (en démo, les pièces jointes restent des placeholders).
+final mediaApiProvider = Provider<MediaApi?>(
+  (ref) => AppConfig.apiConfigured
+      ? MediaApi(ref.watch(apiClientProvider))
       : null,
 );
 

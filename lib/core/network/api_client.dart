@@ -24,6 +24,11 @@ class ApiClient {
   final Future<String?> Function()? _tokenProvider;
   static const _timeout = Duration(seconds: 12);
 
+  /// En-têtes d'authentification (Bearer ou identité de dev) — exposés
+  /// pour les requêtes multipart (upload média) qui n'utilisent pas les
+  /// helpers JSON.
+  Future<Map<String, String>> authHeaders() => _headers();
+
   Future<Map<String, String>> _headers({bool json = false}) async {
     final token = await _tokenProvider?.call();
     return {

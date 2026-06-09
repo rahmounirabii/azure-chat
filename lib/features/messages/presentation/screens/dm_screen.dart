@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:azure_chat/app/di.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
 import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
@@ -15,6 +16,7 @@ import 'package:azure_chat/features/messages/presentation/state/messages_provide
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// Conversation privée (D8-40) : texte, vocal, image, cadeau — avec
 /// réponse automatique simulée de l'interlocuteur.
@@ -30,6 +32,8 @@ class DmScreen extends ConsumerStatefulWidget {
 }
 
 class _DmScreenState extends ConsumerState<DmScreen> {
+  var _uploading = false;
+
   @override
   void initState() {
     super.initState();
@@ -44,6 +48,50 @@ class _DmScreenState extends ConsumerState<DmScreen> {
     ref
         .read(dmProvider.notifier)
         .send(widget.conversation.id, type: DmType.text, text: text);
+  }
+
+  /// Image **réelle** : galerie → compression (`image_picker`) → upload
+  /// Blob → message avec l'URL publique. En démo (sans API), placeholder.
+  Future<void> _pickAndSendImage() async {
+    final l10n = AppLocalizations.of(context);
+    final notifier = ref.read(dmProvider.notifier);
+    final media = ref.read(mediaApiProvider);
+    if (media == null) {
+      final count =
+          ref.read(dmProvider)[widget.conversation.id]?.length ?? 0;
+      notifier.send(
+        widget.conversation.id,
+        type: DmType.image,
+        text: l10n.imageMessage,
+        imageUrl: 'https://picsum.photos/seed/azdm$count/400/260',
+      );
+      return;
+    }
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1280,
+      maxHeight: 1280,
+      imageQuality: 80, // re-encode JPEG : compression côté client.
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _uploading = true);
+    try {
+      final bytes = await picked.readAsBytes();
+      final url = await media.upload(bytes, 'image/jpeg', 'chat.jpg');
+      notifier.send(
+        widget.conversation.id,
+        type: DmType.image,
+        imageUrl: url,
+      );
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.errorTitle)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
   }
 
   @override
@@ -99,6 +147,13 @@ class _DmScreenState extends ConsumerState<DmScreen> {
                     _DmBubble(message: messages[messages.length - 1 - i]),
               ),
             ),
+            // Upload média en cours (image/vocal) : fil de progression.
+            if (_uploading)
+              const LinearProgressIndicator(
+                minHeight: 2,
+                color: AppColors.gold400,
+                backgroundColor: Colors.transparent,
+              ),
             // Barre d'action : pièces jointes + déclencheur — la saisie
             // réelle se fait dans le composer flottant (même pattern que
             // le salon : anim d'ouverture, plein écran mobile, 560 dp
@@ -125,13 +180,7 @@ class _DmScreenState extends ConsumerState<DmScreen> {
                     _AttachAction(
                       icon: Icons.image,
                       color: AppColors.wealthCyan,
-                      onTap: () => notifier.send(
-                        widget.conversation.id,
-                        type: DmType.image,
-                        text: l10n.imageMessage,
-                        imageUrl:
-                            'https://picsum.photos/seed/azdm${messages.length}/400/260',
-                      ),
+                      onTap: () => unawaited(_pickAndSendImage()),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     _AttachAction(
@@ -206,6 +255,33 @@ class _AttachAction extends StatelessWidget {
   }
 }
 
+/// Visionneuse d'image plein écran : fond noir, zoom/pan, tap pour
+/// fermer (best practice — Hero depuis la bulle).
+class _ImageViewer extends StatelessWidget {
+  const _ImageViewer({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).pop(),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Center(
+          child: Hero(
+            tag: 'dm-img-$url',
+            child: InteractiveViewer(
+              maxScale: 4,
+              child: CachedNetworkImage(imageUrl: url),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Bulle d'un message privé, selon le type et l'émetteur.
 class _DmBubble extends StatelessWidget {
   const _DmBubble({required this.message});
@@ -247,22 +323,37 @@ class _DmBubble extends StatelessWidget {
             ),
           ],
         ),
-      DmType.image => ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: CachedNetworkImage(
-            imageUrl: message.imageUrl ?? '',
-            width: 180,
-            height: 120,
-            fit: BoxFit.cover,
-            placeholder: (_, _) =>
-                const SkeletonBox(width: 180, height: 120),
-            errorWidget: (_, _, _) => Container(
-              width: 180,
-              height: 120,
-              color: AppColors.bg800,
-              child: const Icon(
-                Icons.image,
-                color: AppColors.textDisabled,
+      DmType.image => GestureDetector(
+          onTap: message.imageUrl == null
+              ? null
+              : () => Navigator.of(context).push(
+                    PageRouteBuilder<void>(
+                      opaque: false,
+                      barrierColor: Colors.black,
+                      pageBuilder: (_, _, _) =>
+                          _ImageViewer(url: message.imageUrl!),
+                    ),
+                  ),
+          child: Hero(
+            tag: 'dm-img-${message.imageUrl}',
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              child: CachedNetworkImage(
+                imageUrl: message.imageUrl ?? '',
+                width: 180,
+                height: 120,
+                fit: BoxFit.cover,
+                placeholder: (_, _) =>
+                    const SkeletonBox(width: 180, height: 120),
+                errorWidget: (_, _, _) => Container(
+                  width: 180,
+                  height: 120,
+                  color: AppColors.bg800,
+                  child: const Icon(
+                    Icons.image,
+                    color: AppColors.textDisabled,
+                  ),
+                ),
               ),
             ),
           ),

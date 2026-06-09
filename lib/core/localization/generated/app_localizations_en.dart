@@ -783,6 +783,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blockedToast => 'Blocked 🚫';
 
   @override
+  String get messagesEmpty => 'No conversations yet — pull to refresh';
+
+  @override
   String get contentBlocked => 'Content violates community guidelines 🛡️';
 
   @override
