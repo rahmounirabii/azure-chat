@@ -83,11 +83,10 @@ class _VoiceBubbleState extends State<VoiceBubble> {
       if (mounted) setState(() => _position = p);
     });
     try {
-      // LockCachingAudioSource : stream + écrit le fichier en cache
-      // (replays instantanés). API stable en pratique chez just_audio.
-      // ignore: experimental_member_use
-      final source = LockCachingAudioSource(Uri.parse(widget.url!));
-      _total = await player.setAudioSource(source) ?? Duration.zero;
+      // setUrl pré-bufferise (preload par défaut) dès l'affichage : au
+      // tap, play() démarre sans attente. (Le cache disque via
+      // LockCachingAudioSource cassait la lecture — écarté.)
+      _total = await player.setUrl(widget.url!) ?? Duration.zero;
       if (mounted) setState(() {});
     } on Exception {
       _prepared = false; // réessayable au prochain tap.
