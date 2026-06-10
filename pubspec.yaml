@@ -45,6 +45,7 @@ dependencies:
   record: ^7.0.0
   rive: ^0.14.8
   riverpod_annotation: ^4.0.2
+  scrollable_positioned_list: ^0.3.8
   shimmer: ^3.0.0
   # Mini-jeux SUD GIP (Ludo, UMO…) — activé par dart-define GAME_APP_*.
   sud_gip_plugin: ^0.0.3

@@ -21,6 +21,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 /// Conversation privée (D8-40) : texte, vocal, image, cadeau — avec
 /// réponse automatique simulée de l'interlocuteur.
@@ -45,17 +46,54 @@ class _DmScreenState extends ConsumerState<DmScreen> {
   // Historique d'amplitude (0..1) pour le waveform vivant.
   final _levels = <double>[];
 
+  // Header de date flottant (façon WhatsApp) : positions visibles +
+  // jour du message en haut du viewport + estompage à l'arrêt.
+  final _positions = ItemPositionsListener.create();
+  DateTime? _floatingDay;
+  var _showFloating = false;
+  Timer? _floatingTimer;
+
   @override
   void initState() {
     super.initState();
     unawaited(
       ref.read(dmProvider.notifier).ensureLoaded(widget.conversation.id),
     );
+    _positions.itemPositions.addListener(_onPositions);
+  }
+
+  /// Recalcule le jour du message en HAUT du viewport et affiche le
+  /// header flottant (qui s'estompe ~1,2 s après l'arrêt du scroll).
+  void _onPositions() {
+    final positions = _positions.itemPositions.value;
+    if (positions.isEmpty) return;
+    final messages =
+        ref.read(dmProvider)[widget.conversation.id] ?? const [];
+    if (messages.isEmpty) return;
+    // Item le plus haut visible = plus petit itemTrailingEdge > 0.
+    final top = positions
+        .where((p) => p.itemTrailingEdge > 0)
+        .reduce((a, b) => a.itemTrailingEdge < b.itemTrailingEdge ? a : b);
+    // reverse:true → index d'affichage i ↔ message[len-1-i].
+    final mi = messages.length - 1 - top.index;
+    if (mi < 0 || mi >= messages.length) return;
+    final day = messages[mi].createdAt;
+    if (day == null) return;
+    setState(() {
+      _floatingDay = day;
+      _showFloating = true;
+    });
+    _floatingTimer?.cancel();
+    _floatingTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (mounted) setState(() => _showFloating = false);
+    });
   }
 
   @override
   void dispose() {
     _recTimer?.cancel();
+    _floatingTimer?.cancel();
+    _positions.itemPositions.removeListener(_onPositions);
     unawaited(_ampSub?.cancel());
     unawaited(_recorder.dispose());
     super.dispose();
@@ -253,36 +291,63 @@ class _DmScreenState extends ConsumerState<DmScreen> {
         child: Column(
           children: [
             Expanded(
-              child: ListView.separated(
-                reverse: true,
-                padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
-                itemCount: messages.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: AppSpacing.sm),
-                itemBuilder: (context, i) {
-                  final k = messages.length - 1 - i;
-                  final message = messages[k];
-                  // Séparateur de jour : au-dessus du 1er message du jour
-                  // (comparé au message plus ancien).
-                  final older = k > 0 ? messages[k - 1] : null;
-                  final showDay = message.createdAt != null &&
-                      (older?.createdAt == null ||
-                          !_sameDay(
-                            older!.createdAt!,
-                            message.createdAt!,
-                          ));
-                  // Clé stable par message : sans elle, la ListView
-                  // recycle l'état des bulles (et le lecteur audio déjà
-                  // chargé) vers un autre message → mauvais son joué.
-                  return Column(
-                    key: ValueKey(message.id),
-                    children: [
-                      if (showDay)
-                        _DaySeparator(date: message.createdAt!),
-                      _DmBubble(message: message),
-                    ],
-                  );
-                },
+              // Stack : la liste + le header de date FLOTTANT au-dessus
+              // (façon WhatsApp), visible pendant le scroll puis estompé.
+              child: Stack(
+                children: [
+                  ScrollablePositionedList.builder(
+                    reverse: true,
+                    itemPositionsListener: _positions,
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    itemCount: messages.length,
+                    itemBuilder: (context, i) {
+                      final k = messages.length - 1 - i;
+                      final message = messages[k];
+                      // Séparateur de jour inline : au-dessus du 1er
+                      // message du jour (comparé au plus ancien).
+                      final older = k > 0 ? messages[k - 1] : null;
+                      final showDay = message.createdAt != null &&
+                          (older?.createdAt == null ||
+                              !_sameDay(
+                                older!.createdAt!,
+                                message.createdAt!,
+                              ));
+                      // Clé stable par message : sinon la liste recycle
+                      // l'état des bulles (et le lecteur audio chargé)
+                      // vers un autre message → mauvais son joué.
+                      return Padding(
+                        key: ValueKey(message.id),
+                        padding: const EdgeInsetsDirectional.only(
+                          bottom: AppSpacing.sm,
+                        ),
+                        child: Column(
+                          children: [
+                            if (showDay)
+                              _DaySeparator(date: message.createdAt!),
+                            _DmBubble(message: message),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  // Header de date flottant.
+                  PositionedDirectional(
+                    top: AppSpacing.sm,
+                    start: 0,
+                    end: 0,
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        opacity: _showFloating && _floatingDay != null
+                            ? 1
+                            : 0,
+                        duration: const Duration(milliseconds: 250),
+                        child: _floatingDay == null
+                            ? const SizedBox.shrink()
+                            : _DaySeparator(date: _floatingDay!),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             // Upload média en cours (image/vocal) : fil de progression.
@@ -706,20 +771,6 @@ class _DaySeparator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
-    final now = DateTime.now();
-    final yesterday = now.subtract(const Duration(days: 1));
-    final String label;
-    if (_sameDay(date, now)) {
-      label = l10n.chatToday;
-    } else if (_sameDay(date, yesterday)) {
-      label = l10n.chatYesterday;
-    } else if (date.year == now.year) {
-      label = DateFormat.MMMMd(locale).format(date);
-    } else {
-      label = DateFormat.yMMMMd(locale).format(date);
-    }
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(
         vertical: AppSpacing.md,
@@ -735,12 +786,30 @@ class _DaySeparator extends StatelessWidget {
               horizontal: AppSpacing.md,
               vertical: AppSpacing.xs,
             ),
-            child: Text(label, style: AppTypography.overline),
+            child: Text(
+              _dayLabel(context, date),
+              style: AppTypography.overline,
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Libellé de jour localisé (Aujourd'hui / Hier / date) — partagé par le
+/// séparateur inline et le header flottant.
+String _dayLabel(BuildContext context, DateTime date) {
+  final l10n = AppLocalizations.of(context);
+  final locale = Localizations.localeOf(context).toString();
+  final now = DateTime.now();
+  if (_sameDay(date, now)) return l10n.chatToday;
+  if (_sameDay(date, now.subtract(const Duration(days: 1)))) {
+    return l10n.chatYesterday;
+  }
+  return date.year == now.year
+      ? DateFormat.MMMMd(locale).format(date)
+      : DateFormat.yMMMMd(locale).format(date);
 }
 
 /// Vrai si deux dates locales tombent le même jour calendaire.
