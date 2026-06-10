@@ -10,7 +10,6 @@ import 'package:azure_chat/core/theme/seasonal/seasonal_skin.dart';
 import 'package:azure_chat/core/utils/feel.dart';
 import 'package:azure_chat/core/widgets/app_avatar.dart';
 import 'package:azure_chat/core/widgets/floating_composer.dart';
-import 'package:azure_chat/core/widgets/sound_wave_bars.dart';
 import 'package:azure_chat/core/widgets/state_views.dart';
 import 'package:azure_chat/features/messages/domain/conversation.dart';
 import 'package:azure_chat/features/messages/presentation/state/messages_providers.dart';
@@ -41,6 +40,9 @@ class _DmScreenState extends ConsumerState<DmScreen> {
   var _recording = false;
   var _recSeconds = 0;
   Timer? _recTimer;
+  StreamSubscription<Amplitude>? _ampSub;
+  // Historique d'amplitude (0..1) pour le waveform vivant.
+  final _levels = <double>[];
 
   @override
   void initState() {
@@ -53,6 +55,7 @@ class _DmScreenState extends ConsumerState<DmScreen> {
   @override
   void dispose() {
     _recTimer?.cancel();
+    unawaited(_ampSub?.cancel());
     unawaited(_recorder.dispose());
     super.dispose();
   }
@@ -88,15 +91,28 @@ class _DmScreenState extends ConsumerState<DmScreen> {
     setState(() {
       _recording = true;
       _recSeconds = 0;
+      _levels.clear();
     });
     _recTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _recSeconds++);
+    });
+    // Waveform vivant : amplitude réelle du micro (dBFS → 0..1).
+    _ampSub = _recorder
+        .onAmplitudeChanged(const Duration(milliseconds: 90))
+        .listen((amp) {
+      if (!mounted) return;
+      final level = ((amp.current + 45) / 45).clamp(0.0, 1.0);
+      setState(() {
+        _levels.add(level);
+        if (_levels.length > 48) _levels.removeAt(0);
+      });
     });
   }
 
   /// Annule l'enregistrement (jette le fichier).
   Future<void> _cancelRecording() async {
     _recTimer?.cancel();
+    await _ampSub?.cancel();
     final path = await _recorder.stop();
     if (path != null) {
       try {
@@ -113,6 +129,7 @@ class _DmScreenState extends ConsumerState<DmScreen> {
     final l10n = AppLocalizations.of(context);
     final media = ref.read(mediaApiProvider);
     _recTimer?.cancel();
+    await _ampSub?.cancel();
     final seconds = _recSeconds;
     final path = await _recorder.stop();
     if (!mounted) return;
@@ -267,6 +284,7 @@ class _DmScreenState extends ConsumerState<DmScreen> {
                 child: _recording
                     ? _RecordingBar(
                         seconds: _recSeconds,
+                        levels: _levels,
                         onCancel: () => unawaited(_cancelRecording()),
                         onSend: () => unawaited(_stopAndSendRecording()),
                       )
@@ -323,11 +341,13 @@ class _DmScreenState extends ConsumerState<DmScreen> {
 class _RecordingBar extends StatelessWidget {
   const _RecordingBar({
     required this.seconds,
+    required this.levels,
     required this.onCancel,
     required this.onSend,
   });
 
   final int seconds;
+  final List<double> levels;
   final VoidCallback onCancel;
   final VoidCallback onSend;
 
@@ -348,7 +368,15 @@ class _RecordingBar extends StatelessWidget {
           style: AppTypography.bodyStrong,
         ),
         const SizedBox(width: AppSpacing.md),
-        const Expanded(child: SoundWaveBars(size: 16)),
+        // Waveform vivant : piloté par l'amplitude réelle du micro.
+        Expanded(
+          child: SizedBox(
+            height: 28,
+            child: CustomPaint(
+              painter: _LiveWaveformPainter(levels: levels),
+            ),
+          ),
+        ),
         const SizedBox(width: AppSpacing.sm),
         DecoratedBox(
           decoration: const BoxDecoration(
@@ -378,6 +406,53 @@ class _RecordingBar extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Waveform vivant : barres défilant de droite à gauche, hauteur =
+/// amplitude réelle du micro (les plus récentes à droite, en or vif).
+class _LiveWaveformPainter extends CustomPainter {
+  _LiveWaveformPainter({required this.levels});
+
+  final List<double> levels;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (levels.isEmpty) return;
+    const barW = 3.0;
+    const gap = 3.0;
+    const step = barW + gap;
+    final maxBars = (size.width / step).floor();
+    final shown = levels.length > maxBars
+        ? levels.sublist(levels.length - maxBars)
+        : levels;
+    final mid = size.height / 2;
+    for (var i = 0; i < shown.length; i++) {
+      // Les plus récentes (à droite) plus vives ; minimum visible.
+      final h = (4 + shown[i] * (size.height - 4)).clamp(4.0, size.height);
+      final x = size.width - (shown.length - i) * step;
+      final recent = i / shown.length; // 0 (ancien) → 1 (récent)
+      final paint = Paint()
+        ..color = Color.lerp(
+          AppColors.gold600,
+          AppColors.gold400,
+          recent,
+        )!
+        ..strokeWidth = barW
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(
+        Offset(x, mid - h / 2),
+        Offset(x, mid + h / 2),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LiveWaveformPainter oldDelegate) =>
+      oldDelegate.levels.length != levels.length ||
+      (levels.isNotEmpty &&
+          oldDelegate.levels.isNotEmpty &&
+          oldDelegate.levels.last != levels.last);
 }
 
 /// Pastille rouge clignotante (enregistrement actif).
