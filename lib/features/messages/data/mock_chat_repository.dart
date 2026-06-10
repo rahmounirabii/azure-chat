@@ -54,18 +54,23 @@ class MockChatRepository implements ChatRepository {
   @override
   Future<List<DmMessage>> fetchMessages(String conversationId) async {
     await Future<void>.delayed(const Duration(milliseconds: 350));
-    return const [
+    final now = DateTime.now();
+    // Horodatages réalistes : hier (séparateur de jour) puis aujourd'hui.
+    final yesterday = now.subtract(const Duration(days: 1));
+    return [
       DmMessage(
         id: 0,
         fromMe: false,
         type: DmType.text,
         text: 'أهلاً! كيف حالك؟ 😊',
+        createdAt: yesterday.subtract(const Duration(minutes: 6)),
       ),
       DmMessage(
         id: 1,
         fromMe: true,
         type: DmType.text,
         text: 'الحمد لله، كل شيء تمام 🙌',
+        createdAt: yesterday.subtract(const Duration(minutes: 5)),
       ),
       DmMessage(
         id: 2,
@@ -73,6 +78,7 @@ class MockChatRepository implements ChatRepository {
         type: DmType.voice,
         text: '',
         voiceSeconds: 12,
+        createdAt: now.subtract(const Duration(minutes: 14)),
       ),
       DmMessage(
         id: 3,
@@ -80,12 +86,14 @@ class MockChatRepository implements ChatRepository {
         type: DmType.gift,
         text: 'هدية لك',
         giftEmoji: '🌹',
+        createdAt: now.subtract(const Duration(minutes: 12)),
       ),
       DmMessage(
         id: 4,
         fromMe: false,
         type: DmType.text,
         text: 'تسلم يا غالي 🌹 تعال الغرفة الليلة',
+        createdAt: now.subtract(const Duration(minutes: 10)),
       ),
     ];
   }
@@ -103,6 +111,7 @@ class MockChatRepository implements ChatRepository {
             fromMe: false,
             type: DmType.text,
             text: _replies[_nextId % _replies.length],
+            createdAt: DateTime.now(),
           ),
         ),
       );

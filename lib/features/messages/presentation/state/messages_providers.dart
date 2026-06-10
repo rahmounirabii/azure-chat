@@ -88,6 +88,7 @@ class DmNotifier extends Notifier<Map<String, List<DmMessage>>> {
       voiceSeconds: voiceSeconds,
       voiceUrl: voiceUrl,
       imageUrl: imageUrl,
+      createdAt: DateTime.now(),
     );
     _append(conversationId, message);
     unawaited(

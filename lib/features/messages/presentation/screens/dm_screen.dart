@@ -18,6 +18,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
@@ -259,13 +260,27 @@ class _DmScreenState extends ConsumerState<DmScreen> {
                 separatorBuilder: (_, _) =>
                     const SizedBox(height: AppSpacing.sm),
                 itemBuilder: (context, i) {
-                  final message = messages[messages.length - 1 - i];
+                  final k = messages.length - 1 - i;
+                  final message = messages[k];
+                  // Séparateur de jour : au-dessus du 1er message du jour
+                  // (comparé au message plus ancien).
+                  final older = k > 0 ? messages[k - 1] : null;
+                  final showDay = message.createdAt != null &&
+                      (older?.createdAt == null ||
+                          !_sameDay(
+                            older!.createdAt!,
+                            message.createdAt!,
+                          ));
                   // Clé stable par message : sans elle, la ListView
                   // recycle l'état des bulles (et le lecteur audio déjà
                   // chargé) vers un autre message → mauvais son joué.
-                  return _DmBubble(
+                  return Column(
                     key: ValueKey(message.id),
-                    message: message,
+                    children: [
+                      if (showDay)
+                        _DaySeparator(date: message.createdAt!),
+                      _DmBubble(message: message),
+                    ],
                   );
                 },
               ),
@@ -562,7 +577,7 @@ class _ImageViewer extends StatelessWidget {
 
 /// Bulle d'un message privé, selon le type et l'émetteur.
 class _DmBubble extends StatelessWidget {
-  const _DmBubble({required this.message, super.key});
+  const _DmBubble({required this.message});
 
   final DmMessage message;
 
@@ -630,34 +645,104 @@ class _DmBubble extends StatelessWidget {
       alignment: mine
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 280),
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: mine ? null : AppColors.surface,
-          gradient: mine
-              ? const LinearGradient(
-                  colors: [Color(0xFF3A2F12), Color(0xFF4A3C16)],
-                )
-              : null,
-          border: mine
-              ? Border.all(
-                  color: AppColors.gold500.withValues(alpha: 0.5),
-                  width: 0.6,
-                )
-              : null,
-          borderRadius: BorderRadiusDirectional.only(
-            topStart: const Radius.circular(AppRadius.lg),
-            topEnd: const Radius.circular(AppRadius.lg),
-            bottomStart: Radius.circular(mine ? AppRadius.lg : 4.0),
-            bottomEnd: Radius.circular(mine ? 4.0 : AppRadius.lg),
+      child: Column(
+        crossAxisAlignment:
+            mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          Container(
+            constraints: const BoxConstraints(maxWidth: 280),
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              color: mine ? null : AppColors.surface,
+              gradient: mine
+                  ? const LinearGradient(
+                      colors: [Color(0xFF3A2F12), Color(0xFF4A3C16)],
+                    )
+                  : null,
+              border: mine
+                  ? Border.all(
+                      color: AppColors.gold500.withValues(alpha: 0.5),
+                      width: 0.6,
+                    )
+                  : null,
+              borderRadius: BorderRadiusDirectional.only(
+                topStart: const Radius.circular(AppRadius.lg),
+                topEnd: const Radius.circular(AppRadius.lg),
+                bottomStart: Radius.circular(mine ? AppRadius.lg : 4.0),
+                bottomEnd: Radius.circular(mine ? 4.0 : AppRadius.lg),
+              ),
+            ),
+            child: content,
           ),
-        ),
-        child: content,
+          // Heure d'envoi sous la bulle (HH:mm), côté de l'émetteur.
+          if (message.createdAt != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                top: 2,
+                start: AppSpacing.xs,
+                end: AppSpacing.xs,
+              ),
+              child: Text(
+                DateFormat.Hm().format(message.createdAt!),
+                style: AppTypography.overline
+                    .copyWith(color: AppColors.textDisabled),
+              ),
+            ),
+        ],
       ),
     );
   }
 }
+
+/// Sépare visuellement les jours dans le fil (Aujourd'hui / Hier / date),
+/// pastille centrée discrète — convention de toutes les messageries.
+class _DaySeparator extends StatelessWidget {
+  const _DaySeparator({required this.date});
+
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final now = DateTime.now();
+    final yesterday = now.subtract(const Duration(days: 1));
+    final String label;
+    if (_sameDay(date, now)) {
+      label = l10n.chatToday;
+    } else if (_sameDay(date, yesterday)) {
+      label = l10n.chatYesterday;
+    } else if (date.year == now.year) {
+      label = DateFormat.MMMMd(locale).format(date);
+    } else {
+      label = DateFormat.yMMMMd(locale).format(date);
+    }
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
+        vertical: AppSpacing.md,
+      ),
+      child: Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.bg900.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            child: Text(label, style: AppTypography.overline),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Vrai si deux dates locales tombent le même jour calendaire.
+bool _sameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;

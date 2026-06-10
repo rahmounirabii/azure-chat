@@ -37,6 +37,9 @@ _DmMessage _$DmMessageFromJson(Map<String, dynamic> json) => _DmMessage(
   voiceSeconds: (json['voiceSeconds'] as num?)?.toInt(),
   voiceUrl: json['voiceUrl'] as String?,
   imageUrl: json['imageUrl'] as String?,
+  createdAt: json['createdAt'] == null
+      ? null
+      : DateTime.parse(json['createdAt'] as String),
 );
 
 Map<String, dynamic> _$DmMessageToJson(_DmMessage instance) =>
@@ -49,6 +52,7 @@ Map<String, dynamic> _$DmMessageToJson(_DmMessage instance) =>
       'voiceSeconds': instance.voiceSeconds,
       'voiceUrl': instance.voiceUrl,
       'imageUrl': instance.imageUrl,
+      'createdAt': instance.createdAt?.toIso8601String(),
     };
 
 const _$DmTypeEnumMap = {

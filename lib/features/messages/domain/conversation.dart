@@ -79,6 +79,9 @@ abstract class DmMessage with _$DmMessage {
 
     /// URL d'image (type image).
     String? imageUrl,
+
+    /// Horodatage d'envoi (UTC). `null` en mock ancien → pas de date.
+    DateTime? createdAt,
   }) = _DmMessage;
 
   /// Désérialise depuis JSON.

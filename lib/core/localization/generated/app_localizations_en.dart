@@ -786,6 +786,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messagesEmpty => 'No conversations yet — pull to refresh';
 
   @override
+  String get chatToday => 'Today';
+
+  @override
+  String get chatYesterday => 'Yesterday';
+
+  @override
   String get contentBlocked => 'Content violates community guidelines 🛡️';
 
   @override

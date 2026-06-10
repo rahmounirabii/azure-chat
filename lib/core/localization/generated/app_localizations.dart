@@ -1580,6 +1580,18 @@ abstract class AppLocalizations {
   /// **'لا محادثات بعد — اسحب للتحديث'**
   String get messagesEmpty;
 
+  /// No description provided for @chatToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get chatToday;
+
+  /// No description provided for @chatYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get chatYesterday;
+
   /// No description provided for @contentBlocked.
   ///
   /// In ar, this message translates to:

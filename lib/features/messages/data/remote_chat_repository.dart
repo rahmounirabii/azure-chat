@@ -88,6 +88,9 @@ class RemoteChatRepository implements ChatRepository {
       voiceSeconds: (json['voiceSeconds'] as num?)?.toInt(),
       voiceUrl: json['voiceUrl'] as String?,
       imageUrl: json['imageUrl'] as String?,
+      createdAt: json['createdAt'] != null
+          ? DateTime.tryParse(json['createdAt'] as String)?.toLocal()
+          : null,
     );
   }
 

@@ -782,6 +782,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get messagesEmpty => 'لا محادثات بعد — اسحب للتحديث';
 
   @override
+  String get chatToday => 'اليوم';
+
+  @override
+  String get chatYesterday => 'أمس';
+
+  @override
   String get contentBlocked => 'المحتوى يخالف إرشادات المجتمع 🛡️';
 
   @override

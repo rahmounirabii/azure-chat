@@ -329,6 +329,8 @@
   "block": "حظر",
   "blockedToast": "تم الحظر 🚫",
   "messagesEmpty": "لا محادثات بعد — اسحب للتحديث",
+  "chatToday": "اليوم",
+  "chatYesterday": "أمس",
   "contentBlocked": "المحتوى يخالف إرشادات المجتمع 🛡️",
   "reportedToast": "تم إرسال البلاغ، شكراً لك 🛡️",
   "cpLinked": "تهانينا! أصبحتما ثنائي CP 💞",

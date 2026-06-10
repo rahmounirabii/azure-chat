@@ -249,6 +249,8 @@
   "block": "Block",
   "blockedToast": "Blocked 🚫",
   "messagesEmpty": "No conversations yet — pull to refresh",
+  "chatToday": "Today",
+  "chatYesterday": "Yesterday",
   "contentBlocked": "Content violates community guidelines 🛡️",
   "reportedToast": "Report sent, thank you 🛡️",
   "cpLinked": "Congrats! You are now a CP couple 💞",
