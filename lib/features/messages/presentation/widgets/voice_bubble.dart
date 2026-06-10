@@ -39,6 +39,8 @@ class _VoiceBubbleState extends State<VoiceBubble> {
   StreamSubscription<PlayerState>? _stateSub;
   StreamSubscription<Duration>? _posSub;
   var _playing = false;
+  var _buffering = false;
+  var _prepared = false;
   Duration _position = Duration.zero;
   Duration _total = Duration.zero;
 
@@ -50,6 +52,48 @@ class _VoiceBubbleState extends State<VoiceBubble> {
   );
 
   Color get _accent => widget.mine ? AppColors.gold400 : AppColors.gold500;
+
+  @override
+  void initState() {
+    super.initState();
+    // Pré-bufferisation dès l'affichage (comme WhatsApp pré-télécharge) :
+    // au tap, le son démarre sans attente. Cache disque → replays
+    // instantanés.
+    if (widget.url != null) unawaited(_prepare());
+  }
+
+  /// Prépare la source : cache disque + buffering anticipé. Idempotent.
+  Future<void> _prepare() async {
+    if (_prepared || widget.url == null) return;
+    _prepared = true;
+    final player = _player ??= AudioPlayer();
+    _stateSub = player.playerStateStream.listen((s) {
+      if (!mounted) return;
+      setState(() {
+        _playing = s.playing;
+        _buffering = s.processingState == ProcessingState.loading ||
+            s.processingState == ProcessingState.buffering;
+      });
+      if (s.processingState == ProcessingState.completed) {
+        unawaited(player.seek(Duration.zero));
+        unawaited(player.pause());
+      }
+    });
+    _posSub = player.positionStream.listen((p) {
+      if (mounted) setState(() => _position = p);
+    });
+    try {
+      // LockCachingAudioSource : stream + écrit le fichier en cache
+      // (replays instantanés). API stable en pratique chez just_audio.
+      // ignore: experimental_member_use
+      final source = LockCachingAudioSource(Uri.parse(widget.url!));
+      _total = await player.setAudioSource(source) ?? Duration.zero;
+      if (mounted) setState(() {});
+    } on Exception {
+      _prepared = false; // réessayable au prochain tap.
+      if (mounted) setState(() {});
+    }
+  }
 
   static List<double> _generateBars(int seed) {
     final random = Random(seed);
@@ -64,26 +108,9 @@ class _VoiceBubbleState extends State<VoiceBubble> {
   Future<void> _toggle() async {
     if (widget.url == null) return; // démo : pas de lecture.
     Feel.tap();
-    final player = _player ??= AudioPlayer();
-    if (_stateSub == null) {
-      try {
-        _total = await player.setUrl(widget.url!) ?? Duration.zero;
-      } on Exception {
-        if (mounted) setState(() {});
-        return;
-      }
-      _stateSub = player.playerStateStream.listen((s) {
-        if (!mounted) return;
-        setState(() => _playing = s.playing);
-        if (s.processingState == ProcessingState.completed) {
-          unawaited(player.seek(Duration.zero));
-          unawaited(player.pause());
-        }
-      });
-      _posSub = player.positionStream.listen((p) {
-        if (mounted) setState(() => _position = p);
-      });
-    }
+    if (!_prepared) await _prepare(); // au cas où le pré-buffer a échoué.
+    final player = _player;
+    if (player == null) return;
     await (player.playing ? player.pause() : player.play());
   }
 
@@ -122,11 +149,21 @@ class _VoiceBubbleState extends State<VoiceBubble> {
                 color: _accent.withValues(alpha: 0.16),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                color: _accent,
-                size: 26,
-              ),
+              child: _buffering
+                  ? Padding(
+                      padding: const EdgeInsetsDirectional.all(10),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: _accent,
+                      ),
+                    )
+                  : Icon(
+                      _playing
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
+                      color: _accent,
+                      size: 26,
+                    ),
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
