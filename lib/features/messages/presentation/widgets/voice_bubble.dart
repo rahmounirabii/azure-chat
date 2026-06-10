@@ -152,7 +152,13 @@ class _VoiceBubbleState extends State<VoiceBubble> {
                           bars: _bars,
                           progress: progress,
                           played: _accent,
-                          remaining: AppColors.outline,
+                          // Barres non jouées : on reste dans la
+                          // famille de couleur de la bulle. Sur la
+                          // bulle envoyée (chaude/or), un or atténué —
+                          // jamais le gris-bleu du thème qui jurait.
+                          remaining: widget.mine
+                              ? _accent.withValues(alpha: 0.30)
+                              : AppColors.outline,
                         ),
                       ),
                     ),
