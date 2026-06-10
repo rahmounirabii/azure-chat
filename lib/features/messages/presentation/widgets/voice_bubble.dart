@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:azure_chat/core/theme/app_colors.dart';
 import 'package:azure_chat/core/theme/app_spacing.dart';
@@ -7,9 +8,10 @@ import 'package:azure_chat/core/utils/feel.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
-/// Lecteur d'une **note vocale** dans une bulle de DM : bouton play/pause,
-/// barre de progression seekable, durée. Lecture réelle (just_audio)
-/// quand [url] est fourni ; sinon (démo mock) état décoratif statique.
+/// Lecteur d'une **note vocale** dans une bulle de DM, façon messagerie
+/// pro : bouton play/pause + **mini-waveform** (la portion jouée se
+/// colore en or, tap = chercher) + durée. Lecture réelle (just_audio)
+/// quand [url] est fourni ; sinon (démo) waveform décoratif statique.
 class VoiceBubble extends StatefulWidget {
   /// Crée le lecteur.
   const VoiceBubble({
@@ -35,18 +37,35 @@ class VoiceBubble extends StatefulWidget {
 class _VoiceBubbleState extends State<VoiceBubble> {
   AudioPlayer? _player;
   StreamSubscription<PlayerState>? _stateSub;
+  StreamSubscription<Duration>? _posSub;
   var _playing = false;
   Duration _position = Duration.zero;
   Duration _total = Duration.zero;
 
+  /// Empreinte stable du message → waveform reproductible (mêmes barres
+  /// pour les deux interlocuteurs). À défaut d'échantillons décodés,
+  /// c'est le procédé standard des messageries.
+  late final List<double> _bars = _generateBars(
+    widget.url?.hashCode ?? widget.seconds * 7919,
+  );
+
   Color get _accent => widget.mine ? AppColors.gold400 : AppColors.gold500;
+
+  static List<double> _generateBars(int seed) {
+    final random = Random(seed);
+    // Profil naturel : montée, corps dense, descente.
+    return List<double>.generate(26, (i) {
+      final envelope = sin((i / 25) * pi); // 0 aux bords, 1 au centre.
+      return (0.25 + random.nextDouble() * 0.75) *
+          (0.45 + envelope * 0.55);
+    });
+  }
 
   Future<void> _toggle() async {
     if (widget.url == null) return; // démo : pas de lecture.
     Feel.tap();
     final player = _player ??= AudioPlayer();
     if (_stateSub == null) {
-      // Première lecture : charge la source et écoute la progression.
       try {
         _total = await player.setUrl(widget.url!) ?? Duration.zero;
       } on Exception {
@@ -61,20 +80,17 @@ class _VoiceBubbleState extends State<VoiceBubble> {
           unawaited(player.pause());
         }
       });
-      player.positionStream.listen((p) {
+      _posSub = player.positionStream.listen((p) {
         if (mounted) setState(() => _position = p);
       });
     }
-    if (player.playing) {
-      await player.pause();
-    } else {
-      await player.play();
-    }
+    await (player.playing ? player.pause() : player.play());
   }
 
   @override
   void dispose() {
     unawaited(_stateSub?.cancel());
+    unawaited(_posSub?.cancel());
     unawaited(_player?.dispose());
     super.dispose();
   }
@@ -87,21 +103,30 @@ class _VoiceBubbleState extends State<VoiceBubble> {
     final progress = total.inMilliseconds == 0
         ? 0.0
         : (_position.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
-    final remaining = _playing
+    final shown = _playing
         ? total - _position
         : Duration(seconds: widget.seconds);
 
     return SizedBox(
-      width: 200,
+      width: 220,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Bouton play/pause en pastille or.
           GestureDetector(
             onTap: () => unawaited(_toggle()),
-            child: Icon(
-              _playing ? Icons.pause_circle : Icons.play_circle,
-              size: 32,
-              color: _accent,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: _accent.withValues(alpha: 0.16),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                color: _accent,
+                size: 26,
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -110,32 +135,31 @@ class _VoiceBubbleState extends State<VoiceBubble> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Barre de progression seekable (tap = chercher).
-                LayoutBuilder(
-                  builder: (context, c) => GestureDetector(
-                    onTapDown: (d) {
-                      final p = (d.localPosition.dx / c.maxWidth)
-                          .clamp(0.0, 1.0);
-                      unawaited(
-                        _player?.seek(total * p),
-                      );
-                    },
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 4,
-                        backgroundColor: AppColors.outline,
-                        color: _accent,
+                // Waveform seekable : la portion jouée est en or.
+                SizedBox(
+                  height: 28,
+                  child: LayoutBuilder(
+                    builder: (context, c) => GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (d) {
+                        final p = (d.localPosition.dx / c.maxWidth)
+                            .clamp(0.0, 1.0);
+                        unawaited(_player?.seek(total * p));
+                      },
+                      child: CustomPaint(
+                        size: Size(c.maxWidth, 28),
+                        painter: _WaveformPainter(
+                          bars: _bars,
+                          progress: progress,
+                          played: _accent,
+                          remaining: AppColors.outline,
+                        ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  _fmt(remaining),
-                  style: AppTypography.caption,
-                ),
+                const SizedBox(height: 2),
+                Text(_fmt(shown), style: AppTypography.caption),
               ],
             ),
           ),
@@ -148,4 +172,45 @@ class _VoiceBubbleState extends State<VoiceBubble> {
     final s = d.inSeconds;
     return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
   }
+}
+
+/// Waveform statique d'une note vocale : barres arrondies, partie jouée
+/// colorée, reste atténué (façon WhatsApp/Telegram).
+class _WaveformPainter extends CustomPainter {
+  _WaveformPainter({
+    required this.bars,
+    required this.progress,
+    required this.played,
+    required this.remaining,
+  });
+
+  final List<double> bars;
+  final double progress;
+  final Color played;
+  final Color remaining;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final step = size.width / bars.length;
+    final barW = (step * 0.5).clamp(2.0, 4.0);
+    final mid = size.height / 2;
+    final playedCount = (bars.length * progress).round();
+    for (var i = 0; i < bars.length; i++) {
+      final h = (bars[i] * size.height).clamp(4.0, size.height);
+      final x = i * step + step / 2;
+      final paint = Paint()
+        ..color = i < playedCount ? played : remaining
+        ..strokeWidth = barW
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(
+        Offset(x, mid - h / 2),
+        Offset(x, mid + h / 2),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WaveformPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
