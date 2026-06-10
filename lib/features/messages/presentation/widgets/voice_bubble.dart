@@ -62,6 +62,27 @@ class _VoiceBubbleState extends State<VoiceBubble> {
     if (widget.url != null) unawaited(_prepare());
   }
 
+  @override
+  void didUpdateWidget(VoiceBubble oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Défense : si l'état est réutilisé pour une autre note (URL
+    // différente), on repart d'un lecteur neuf sur la bonne source.
+    if (oldWidget.url != widget.url) {
+      unawaited(_stateSub?.cancel());
+      unawaited(_posSub?.cancel());
+      unawaited(_player?.dispose());
+      _player = null;
+      _stateSub = null;
+      _posSub = null;
+      _prepared = false;
+      _playing = false;
+      _buffering = false;
+      _position = Duration.zero;
+      _total = Duration.zero;
+      if (widget.url != null) unawaited(_prepare());
+    }
+  }
+
   /// Prépare la source : cache disque + buffering anticipé. Idempotent.
   Future<void> _prepare() async {
     if (_prepared || widget.url == null) return;

@@ -258,8 +258,16 @@ class _DmScreenState extends ConsumerState<DmScreen> {
                 itemCount: messages.length,
                 separatorBuilder: (_, _) =>
                     const SizedBox(height: AppSpacing.sm),
-                itemBuilder: (context, i) =>
-                    _DmBubble(message: messages[messages.length - 1 - i]),
+                itemBuilder: (context, i) {
+                  final message = messages[messages.length - 1 - i];
+                  // Clé stable par message : sans elle, la ListView
+                  // recycle l'état des bulles (et le lecteur audio déjà
+                  // chargé) vers un autre message → mauvais son joué.
+                  return _DmBubble(
+                    key: ValueKey(message.id),
+                    message: message,
+                  );
+                },
               ),
             ),
             // Upload média en cours (image/vocal) : fil de progression.
@@ -554,7 +562,7 @@ class _ImageViewer extends StatelessWidget {
 
 /// Bulle d'un message privé, selon le type et l'émetteur.
 class _DmBubble extends StatelessWidget {
-  const _DmBubble({required this.message});
+  const _DmBubble({required this.message, super.key});
 
   final DmMessage message;
 
@@ -576,6 +584,7 @@ class _DmBubble extends StatelessWidget {
           ],
         ),
       DmType.voice => VoiceBubble(
+          key: ValueKey('voice-${message.voiceUrl ?? message.id}'),
           url: message.voiceUrl,
           seconds: message.voiceSeconds ?? 0,
           mine: mine,
