@@ -92,7 +92,17 @@ class RemoteChatRepository implements ChatRepository {
 
   @override
   Future<List<Conversation>> fetchConversations() async {
-    final json = await _client.getList('/chat/conversations');
+    // Au démarrage à froid, la 1ʳᵉ requête part pendant que l'app
+    // charge tout (moteur, .so audio, négociation WebSocket) et peut
+    // dépasser le timeout. Un re-essai unique évite à l'utilisateur de
+    // tomber sur une liste en erreur (le pull-to-refresh reste le filet).
+    List<dynamic> json;
+    try {
+      json = await _client.getList('/chat/conversations');
+    } on Exception {
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      json = await _client.getList('/chat/conversations');
+    }
     return [
       for (final item in json.cast<Map<String, dynamic>>())
         Conversation(
