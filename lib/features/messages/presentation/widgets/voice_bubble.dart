@@ -39,7 +39,9 @@ class _VoiceBubbleState extends State<VoiceBubble> {
   StreamSubscription<PlayerState>? _stateSub;
   StreamSubscription<Duration>? _posSub;
   var _playing = false;
-  var _buffering = false;
+  // Vrai uniquement quand l'utilisateur a tapé play et qu'on attend le
+  // démarrage : le pré-buffer en arrière-plan ne montre AUCUN spinner.
+  var _wantPlay = false;
   var _prepared = false;
   Duration _position = Duration.zero;
   Duration _total = Duration.zero;
@@ -76,7 +78,7 @@ class _VoiceBubbleState extends State<VoiceBubble> {
       _posSub = null;
       _prepared = false;
       _playing = false;
-      _buffering = false;
+      _wantPlay = false;
       _position = Duration.zero;
       _total = Duration.zero;
       if (widget.url != null) unawaited(_prepare());
@@ -92,10 +94,11 @@ class _VoiceBubbleState extends State<VoiceBubble> {
       if (!mounted) return;
       setState(() {
         _playing = s.playing;
-        _buffering = s.processingState == ProcessingState.loading ||
-            s.processingState == ProcessingState.buffering;
+        // Dès que ça joue, on n'attend plus.
+        if (s.playing) _wantPlay = false;
       });
       if (s.processingState == ProcessingState.completed) {
+        _wantPlay = false;
         unawaited(player.seek(Duration.zero));
         unawaited(player.pause());
       }
@@ -128,10 +131,20 @@ class _VoiceBubbleState extends State<VoiceBubble> {
   Future<void> _toggle() async {
     if (widget.url == null) return; // démo : pas de lecture.
     Feel.tap();
+    if (_player?.playing ?? false) {
+      setState(() => _wantPlay = false);
+      await _player!.pause();
+      return;
+    }
+    // Lecture demandée : spinner seulement maintenant (pas au pré-buffer).
+    setState(() => _wantPlay = true);
     if (!_prepared) await _prepare(); // au cas où le pré-buffer a échoué.
     final player = _player;
-    if (player == null) return;
-    await (player.playing ? player.pause() : player.play());
+    if (player == null) {
+      if (mounted) setState(() => _wantPlay = false);
+      return;
+    }
+    await player.play();
   }
 
   @override
@@ -169,7 +182,7 @@ class _VoiceBubbleState extends State<VoiceBubble> {
                 color: _accent.withValues(alpha: 0.16),
                 shape: BoxShape.circle,
               ),
-              child: _buffering
+              child: _wantPlay && !_playing
                   ? Padding(
                       padding: const EdgeInsetsDirectional.all(10),
                       child: CircularProgressIndicator(
