@@ -76,6 +76,7 @@ class DmNotifier extends Notifier<Map<String, List<DmMessage>>> {
     String text = '',
     String? giftEmoji,
     int? voiceSeconds,
+    String? voiceUrl,
     String? imageUrl,
   }) {
     final message = DmMessage(
@@ -85,6 +86,7 @@ class DmNotifier extends Notifier<Map<String, List<DmMessage>>> {
       text: text,
       giftEmoji: giftEmoji,
       voiceSeconds: voiceSeconds,
+      voiceUrl: voiceUrl,
       imageUrl: imageUrl,
     );
     _append(conversationId, message);

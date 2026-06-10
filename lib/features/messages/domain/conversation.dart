@@ -74,6 +74,9 @@ abstract class DmMessage with _$DmMessage {
     /// Durée du vocal en secondes (type voice).
     int? voiceSeconds,
 
+    /// URL du fichier audio (type voice) — `null` en démo mock.
+    String? voiceUrl,
+
     /// URL d'image (type image).
     String? imageUrl,
   }) = _DmMessage;

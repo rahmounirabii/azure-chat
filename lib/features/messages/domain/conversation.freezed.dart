@@ -334,7 +334,8 @@ mixin _$DmMessage {
  DmType get type;/// Contenu texte (ou légende).
  String get text;/// Emoji du cadeau (type gift).
  String? get giftEmoji;/// Durée du vocal en secondes (type voice).
- int? get voiceSeconds;/// URL d'image (type image).
+ int? get voiceSeconds;/// URL du fichier audio (type voice) — `null` en démo mock.
+ String? get voiceUrl;/// URL d'image (type image).
  String? get imageUrl;
 /// Create a copy of DmMessage
 /// with the given fields replaced by the non-null parameter values.
@@ -348,16 +349,16 @@ $DmMessageCopyWith<DmMessage> get copyWith => _$DmMessageCopyWithImpl<DmMessage>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DmMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.fromMe, fromMe) || other.fromMe == fromMe)&&(identical(other.type, type) || other.type == type)&&(identical(other.text, text) || other.text == text)&&(identical(other.giftEmoji, giftEmoji) || other.giftEmoji == giftEmoji)&&(identical(other.voiceSeconds, voiceSeconds) || other.voiceSeconds == voiceSeconds)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DmMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.fromMe, fromMe) || other.fromMe == fromMe)&&(identical(other.type, type) || other.type == type)&&(identical(other.text, text) || other.text == text)&&(identical(other.giftEmoji, giftEmoji) || other.giftEmoji == giftEmoji)&&(identical(other.voiceSeconds, voiceSeconds) || other.voiceSeconds == voiceSeconds)&&(identical(other.voiceUrl, voiceUrl) || other.voiceUrl == voiceUrl)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,fromMe,type,text,giftEmoji,voiceSeconds,imageUrl);
+int get hashCode => Object.hash(runtimeType,id,fromMe,type,text,giftEmoji,voiceSeconds,voiceUrl,imageUrl);
 
 @override
 String toString() {
-  return 'DmMessage(id: $id, fromMe: $fromMe, type: $type, text: $text, giftEmoji: $giftEmoji, voiceSeconds: $voiceSeconds, imageUrl: $imageUrl)';
+  return 'DmMessage(id: $id, fromMe: $fromMe, type: $type, text: $text, giftEmoji: $giftEmoji, voiceSeconds: $voiceSeconds, voiceUrl: $voiceUrl, imageUrl: $imageUrl)';
 }
 
 
@@ -368,7 +369,7 @@ abstract mixin class $DmMessageCopyWith<$Res>  {
   factory $DmMessageCopyWith(DmMessage value, $Res Function(DmMessage) _then) = _$DmMessageCopyWithImpl;
 @useResult
 $Res call({
- int id, bool fromMe, DmType type, String text, String? giftEmoji, int? voiceSeconds, String? imageUrl
+ int id, bool fromMe, DmType type, String text, String? giftEmoji, int? voiceSeconds, String? voiceUrl, String? imageUrl
 });
 
 
@@ -385,7 +386,7 @@ class _$DmMessageCopyWithImpl<$Res>
 
 /// Create a copy of DmMessage
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fromMe = null,Object? type = null,Object? text = null,Object? giftEmoji = freezed,Object? voiceSeconds = freezed,Object? imageUrl = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fromMe = null,Object? type = null,Object? text = null,Object? giftEmoji = freezed,Object? voiceSeconds = freezed,Object? voiceUrl = freezed,Object? imageUrl = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,fromMe: null == fromMe ? _self.fromMe : fromMe // ignore: cast_nullable_to_non_nullable
@@ -393,7 +394,8 @@ as bool,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_n
 as DmType,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,giftEmoji: freezed == giftEmoji ? _self.giftEmoji : giftEmoji // ignore: cast_nullable_to_non_nullable
 as String?,voiceSeconds: freezed == voiceSeconds ? _self.voiceSeconds : voiceSeconds // ignore: cast_nullable_to_non_nullable
-as int?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as int?,voiceUrl: freezed == voiceUrl ? _self.voiceUrl : voiceUrl // ignore: cast_nullable_to_non_nullable
+as String?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -479,10 +481,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  bool fromMe,  DmType type,  String text,  String? giftEmoji,  int? voiceSeconds,  String? imageUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  bool fromMe,  DmType type,  String text,  String? giftEmoji,  int? voiceSeconds,  String? voiceUrl,  String? imageUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DmMessage() when $default != null:
-return $default(_that.id,_that.fromMe,_that.type,_that.text,_that.giftEmoji,_that.voiceSeconds,_that.imageUrl);case _:
+return $default(_that.id,_that.fromMe,_that.type,_that.text,_that.giftEmoji,_that.voiceSeconds,_that.voiceUrl,_that.imageUrl);case _:
   return orElse();
 
 }
@@ -500,10 +502,10 @@ return $default(_that.id,_that.fromMe,_that.type,_that.text,_that.giftEmoji,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  bool fromMe,  DmType type,  String text,  String? giftEmoji,  int? voiceSeconds,  String? imageUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  bool fromMe,  DmType type,  String text,  String? giftEmoji,  int? voiceSeconds,  String? voiceUrl,  String? imageUrl)  $default,) {final _that = this;
 switch (_that) {
 case _DmMessage():
-return $default(_that.id,_that.fromMe,_that.type,_that.text,_that.giftEmoji,_that.voiceSeconds,_that.imageUrl);case _:
+return $default(_that.id,_that.fromMe,_that.type,_that.text,_that.giftEmoji,_that.voiceSeconds,_that.voiceUrl,_that.imageUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -520,10 +522,10 @@ return $default(_that.id,_that.fromMe,_that.type,_that.text,_that.giftEmoji,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  bool fromMe,  DmType type,  String text,  String? giftEmoji,  int? voiceSeconds,  String? imageUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  bool fromMe,  DmType type,  String text,  String? giftEmoji,  int? voiceSeconds,  String? voiceUrl,  String? imageUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _DmMessage() when $default != null:
-return $default(_that.id,_that.fromMe,_that.type,_that.text,_that.giftEmoji,_that.voiceSeconds,_that.imageUrl);case _:
+return $default(_that.id,_that.fromMe,_that.type,_that.text,_that.giftEmoji,_that.voiceSeconds,_that.voiceUrl,_that.imageUrl);case _:
   return null;
 
 }
@@ -535,7 +537,7 @@ return $default(_that.id,_that.fromMe,_that.type,_that.text,_that.giftEmoji,_tha
 @JsonSerializable()
 
 class _DmMessage implements DmMessage {
-  const _DmMessage({required this.id, required this.fromMe, required this.type, required this.text, this.giftEmoji, this.voiceSeconds, this.imageUrl});
+  const _DmMessage({required this.id, required this.fromMe, required this.type, required this.text, this.giftEmoji, this.voiceSeconds, this.voiceUrl, this.imageUrl});
   factory _DmMessage.fromJson(Map<String, dynamic> json) => _$DmMessageFromJson(json);
 
 /// Identifiant croissant.
@@ -550,6 +552,8 @@ class _DmMessage implements DmMessage {
 @override final  String? giftEmoji;
 /// Durée du vocal en secondes (type voice).
 @override final  int? voiceSeconds;
+/// URL du fichier audio (type voice) — `null` en démo mock.
+@override final  String? voiceUrl;
 /// URL d'image (type image).
 @override final  String? imageUrl;
 
@@ -566,16 +570,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DmMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.fromMe, fromMe) || other.fromMe == fromMe)&&(identical(other.type, type) || other.type == type)&&(identical(other.text, text) || other.text == text)&&(identical(other.giftEmoji, giftEmoji) || other.giftEmoji == giftEmoji)&&(identical(other.voiceSeconds, voiceSeconds) || other.voiceSeconds == voiceSeconds)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DmMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.fromMe, fromMe) || other.fromMe == fromMe)&&(identical(other.type, type) || other.type == type)&&(identical(other.text, text) || other.text == text)&&(identical(other.giftEmoji, giftEmoji) || other.giftEmoji == giftEmoji)&&(identical(other.voiceSeconds, voiceSeconds) || other.voiceSeconds == voiceSeconds)&&(identical(other.voiceUrl, voiceUrl) || other.voiceUrl == voiceUrl)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,fromMe,type,text,giftEmoji,voiceSeconds,imageUrl);
+int get hashCode => Object.hash(runtimeType,id,fromMe,type,text,giftEmoji,voiceSeconds,voiceUrl,imageUrl);
 
 @override
 String toString() {
-  return 'DmMessage(id: $id, fromMe: $fromMe, type: $type, text: $text, giftEmoji: $giftEmoji, voiceSeconds: $voiceSeconds, imageUrl: $imageUrl)';
+  return 'DmMessage(id: $id, fromMe: $fromMe, type: $type, text: $text, giftEmoji: $giftEmoji, voiceSeconds: $voiceSeconds, voiceUrl: $voiceUrl, imageUrl: $imageUrl)';
 }
 
 
@@ -586,7 +590,7 @@ abstract mixin class _$DmMessageCopyWith<$Res> implements $DmMessageCopyWith<$Re
   factory _$DmMessageCopyWith(_DmMessage value, $Res Function(_DmMessage) _then) = __$DmMessageCopyWithImpl;
 @override @useResult
 $Res call({
- int id, bool fromMe, DmType type, String text, String? giftEmoji, int? voiceSeconds, String? imageUrl
+ int id, bool fromMe, DmType type, String text, String? giftEmoji, int? voiceSeconds, String? voiceUrl, String? imageUrl
 });
 
 
@@ -603,7 +607,7 @@ class __$DmMessageCopyWithImpl<$Res>
 
 /// Create a copy of DmMessage
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? fromMe = null,Object? type = null,Object? text = null,Object? giftEmoji = freezed,Object? voiceSeconds = freezed,Object? imageUrl = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? fromMe = null,Object? type = null,Object? text = null,Object? giftEmoji = freezed,Object? voiceSeconds = freezed,Object? voiceUrl = freezed,Object? imageUrl = freezed,}) {
   return _then(_DmMessage(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,fromMe: null == fromMe ? _self.fromMe : fromMe // ignore: cast_nullable_to_non_nullable
@@ -611,7 +615,8 @@ as bool,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_n
 as DmType,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,giftEmoji: freezed == giftEmoji ? _self.giftEmoji : giftEmoji // ignore: cast_nullable_to_non_nullable
 as String?,voiceSeconds: freezed == voiceSeconds ? _self.voiceSeconds : voiceSeconds // ignore: cast_nullable_to_non_nullable
-as int?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as int?,voiceUrl: freezed == voiceUrl ? _self.voiceUrl : voiceUrl // ignore: cast_nullable_to_non_nullable
+as String?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

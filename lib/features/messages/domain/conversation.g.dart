@@ -35,6 +35,7 @@ _DmMessage _$DmMessageFromJson(Map<String, dynamic> json) => _DmMessage(
   text: json['text'] as String,
   giftEmoji: json['giftEmoji'] as String?,
   voiceSeconds: (json['voiceSeconds'] as num?)?.toInt(),
+  voiceUrl: json['voiceUrl'] as String?,
   imageUrl: json['imageUrl'] as String?,
 );
 
@@ -46,6 +47,7 @@ Map<String, dynamic> _$DmMessageToJson(_DmMessage instance) =>
       'text': instance.text,
       'giftEmoji': instance.giftEmoji,
       'voiceSeconds': instance.voiceSeconds,
+      'voiceUrl': instance.voiceUrl,
       'imageUrl': instance.imageUrl,
     };
 

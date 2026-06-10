@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:azure_chat/app/di.dart';
 import 'package:azure_chat/core/localization/generated/app_localizations.dart';
@@ -13,10 +14,13 @@ import 'package:azure_chat/core/widgets/sound_wave_bars.dart';
 import 'package:azure_chat/core/widgets/state_views.dart';
 import 'package:azure_chat/features/messages/domain/conversation.dart';
 import 'package:azure_chat/features/messages/presentation/state/messages_providers.dart';
+import 'package:azure_chat/features/messages/presentation/widgets/voice_bubble.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:record/record.dart';
 
 /// Conversation privée (D8-40) : texte, vocal, image, cadeau — avec
 /// réponse automatique simulée de l'interlocuteur.
@@ -33,6 +37,10 @@ class DmScreen extends ConsumerStatefulWidget {
 
 class _DmScreenState extends ConsumerState<DmScreen> {
   var _uploading = false;
+  final _recorder = AudioRecorder();
+  var _recording = false;
+  var _recSeconds = 0;
+  Timer? _recTimer;
 
   @override
   void initState() {
@@ -40,6 +48,96 @@ class _DmScreenState extends ConsumerState<DmScreen> {
     unawaited(
       ref.read(dmProvider.notifier).ensureLoaded(widget.conversation.id),
     );
+  }
+
+  @override
+  void dispose() {
+    _recTimer?.cancel();
+    unawaited(_recorder.dispose());
+    super.dispose();
+  }
+
+  /// Démarre l'enregistrement d'une note vocale (best practice :
+  /// barre dédiée avec minuterie, annuler, envoyer). Sans micro
+  /// autorisé ou hors mode API → vocal de démo (durée seule).
+  Future<void> _startRecording() async {
+    final l10n = AppLocalizations.of(context);
+    final media = ref.read(mediaApiProvider);
+    if (media == null) {
+      // Démo : message vocal décoratif (pas de fichier).
+      ref.read(dmProvider.notifier).send(
+            widget.conversation.id,
+            type: DmType.voice,
+            voiceSeconds: 5 + DateTime.now().second % 20,
+          );
+      return;
+    }
+    if (!await _recorder.hasPermission()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.permissionMicTitle)),
+        );
+      }
+      return;
+    }
+    final dir = await getTemporaryDirectory();
+    final path =
+        '${dir.path}/voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+    await _recorder.start(const RecordConfig(), path: path);
+    if (!mounted) return;
+    setState(() {
+      _recording = true;
+      _recSeconds = 0;
+    });
+    _recTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _recSeconds++);
+    });
+  }
+
+  /// Annule l'enregistrement (jette le fichier).
+  Future<void> _cancelRecording() async {
+    _recTimer?.cancel();
+    final path = await _recorder.stop();
+    if (path != null) {
+      try {
+        await File(path).delete();
+      } on FileSystemException {
+        // Fichier déjà absent : sans conséquence.
+      }
+    }
+    if (mounted) setState(() => _recording = false);
+  }
+
+  /// Arrête, téléverse et envoie la note vocale.
+  Future<void> _stopAndSendRecording() async {
+    final l10n = AppLocalizations.of(context);
+    final media = ref.read(mediaApiProvider);
+    _recTimer?.cancel();
+    final seconds = _recSeconds;
+    final path = await _recorder.stop();
+    if (!mounted) return;
+    setState(() => _recording = false);
+    if (path == null || media == null || seconds < 1) return;
+    setState(() => _uploading = true);
+    try {
+      final bytes = await File(path).readAsBytes();
+      final url = await media.upload(bytes, 'audio/mp4', 'voice.m4a');
+      ref.read(dmProvider.notifier).send(
+            widget.conversation.id,
+            type: DmType.voice,
+            voiceSeconds: seconds,
+            voiceUrl: url,
+          );
+      await File(path).delete().catchError((_) => File(path));
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.errorTitle)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
   }
 
   void _sendText(String raw) {
@@ -164,54 +262,151 @@ class _DmScreenState extends ConsumerState<DmScreen> {
                   horizontal: AppSpacing.md,
                   vertical: AppSpacing.sm,
                 ),
-                child: Row(
-                  children: [
-                    _AttachAction(
-                      icon: Icons.card_giftcard,
-                      color: AppColors.gold400,
-                      onTap: () => notifier.send(
-                        widget.conversation.id,
-                        type: DmType.gift,
-                        text: l10n.giftDmText,
-                        giftEmoji: '🌹',
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    _AttachAction(
-                      icon: Icons.image,
-                      color: AppColors.wealthCyan,
-                      onTap: () => unawaited(_pickAndSendImage()),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    _AttachAction(
-                      icon: Icons.mic,
-                      color: AppColors.cpMagenta,
-                      onTap: () => notifier.send(
-                        widget.conversation.id,
-                        type: DmType.voice,
-                        voiceSeconds: 5 + messages.length % 20,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: ComposerTrigger(
-                        hint: l10n.chatHint,
-                        onTap: () => unawaited(
-                          showFloatingComposer(
-                            context,
-                            hint: l10n.chatHint,
-                            onSend: _sendText,
+                // Enregistrement en cours → barre dédiée ; sinon barre
+                // d'action normale.
+                child: _recording
+                    ? _RecordingBar(
+                        seconds: _recSeconds,
+                        onCancel: () => unawaited(_cancelRecording()),
+                        onSend: () => unawaited(_stopAndSendRecording()),
+                      )
+                    : Row(
+                        children: [
+                          _AttachAction(
+                            icon: Icons.card_giftcard,
+                            color: AppColors.gold400,
+                            onTap: () => notifier.send(
+                              widget.conversation.id,
+                              type: DmType.gift,
+                              text: l10n.giftDmText,
+                              giftEmoji: '🌹',
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: AppSpacing.sm),
+                          _AttachAction(
+                            icon: Icons.image,
+                            color: AppColors.wealthCyan,
+                            onTap: () => unawaited(_pickAndSendImage()),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          _AttachAction(
+                            icon: Icons.mic,
+                            color: AppColors.cpMagenta,
+                            onTap: () => unawaited(_startRecording()),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: ComposerTrigger(
+                              hint: l10n.chatHint,
+                              onTap: () => unawaited(
+                                showFloatingComposer(
+                                  context,
+                                  hint: l10n.chatHint,
+                                  onSend: _sendText,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Barre d'enregistrement vocal : point rouge vivant, minuterie, onde,
+/// annuler (✕) et envoyer (➤). Affichée pendant la capture.
+class _RecordingBar extends StatelessWidget {
+  const _RecordingBar({
+    required this.seconds,
+    required this.onCancel,
+    required this.onSend,
+  });
+
+  final int seconds;
+  final VoidCallback onCancel;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        IconButton(
+          icon: const Icon(Icons.delete_outline, color: AppColors.error),
+          onPressed: onCancel,
+          tooltip: l10n.cancel,
+        ),
+        const _RecordingDot(),
+        const SizedBox(width: AppSpacing.sm),
+        Text(
+          '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}',
+          style: AppTypography.bodyStrong,
+        ),
+        const SizedBox(width: AppSpacing.md),
+        const Expanded(child: SoundWaveBars(size: 16)),
+        const SizedBox(width: AppSpacing.sm),
+        DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: AppGradients.gold,
+            shape: BoxShape.circle,
+            boxShadow: AppShadows.goldGlow,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: () {
+                Feel.success();
+                onSend();
+              },
+              customBorder: const CircleBorder(),
+              child: const SizedBox(
+                width: 44,
+                height: 44,
+                child: Icon(
+                  Icons.send_rounded,
+                  color: Color(0xFF231A05),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Pastille rouge clignotante (enregistrement actif).
+class _RecordingDot extends StatefulWidget {
+  const _RecordingDot();
+
+  @override
+  State<_RecordingDot> createState() => _RecordingDotState();
+}
+
+class _RecordingDotState extends State<_RecordingDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _c.drive(Tween(begin: 0.3, end: 1)),
+      child: const Icon(Icons.fiber_manual_record,
+          color: AppColors.error, size: 14),
     );
   }
 }
@@ -290,7 +485,6 @@ class _DmBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final mine = message.fromMe;
 
     final content = switch (message.type) {
@@ -306,22 +500,10 @@ class _DmBubble extends StatelessWidget {
             Text(message.text, style: AppTypography.body),
           ],
         ),
-      DmType.voice => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.play_circle,
-              size: 22,
-              color: AppColors.gold400,
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            const SoundWaveBars(size: 12),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              '${message.voiceSeconds ?? 0}″ · ${l10n.voiceMessage}',
-              style: AppTypography.caption,
-            ),
-          ],
+      DmType.voice => VoiceBubble(
+          url: message.voiceUrl,
+          seconds: message.voiceSeconds ?? 0,
+          mine: mine,
         ),
       DmType.image => GestureDetector(
           onTap: message.imageUrl == null

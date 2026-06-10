@@ -11,6 +11,7 @@ export interface DmMessageDto {
   text: string;
   giftEmoji: string | null;
   voiceSeconds: number | null;
+  voiceUrl: string | null;
   imageUrl: string | null;
   createdAt: string;
 }
@@ -30,6 +31,7 @@ export interface SendBody {
   text?: string;
   giftEmoji?: string;
   voiceSeconds?: number;
+  voiceUrl?: string;
   imageUrl?: string;
 }
 
@@ -113,12 +115,15 @@ export class ChatService implements OnModuleInit {
           text NVARCHAR(1000) NOT NULL DEFAULT N'',
           gift_emoji NVARCHAR(8) NULL,
           voice_seconds INT NULL,
+          voice_url NVARCHAR(400) NULL,
           image_url NVARCHAR(400) NULL,
           created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
         );
         CREATE INDEX ix_dm_recipient ON dbo.dm_messages (recipient_id, id);
         CREATE INDEX ix_dm_sender ON dbo.dm_messages (sender_id, id);
       END;
+      IF COL_LENGTH('dbo.dm_messages','voice_url') IS NULL
+        ALTER TABLE dbo.dm_messages ADD voice_url NVARCHAR(400) NULL;
       IF OBJECT_ID('dbo.presence') IS NULL
         CREATE TABLE dbo.presence (
           user_id NVARCHAR(64) PRIMARY KEY,
@@ -226,7 +231,8 @@ export class ChatService implements OnModuleInit {
       .input('u', sql.NVarChar, userId)
       .input('p', sql.NVarChar, peerId).query(`
         SELECT id, sender_id, type, text, gift_emoji AS giftEmoji,
-               voice_seconds AS voiceSeconds, image_url AS imageUrl,
+               voice_seconds AS voiceSeconds, voice_url AS voiceUrl,
+               image_url AS imageUrl,
                created_at AS createdAt
         FROM dbo.dm_messages
         WHERE (sender_id = @u AND recipient_id = @p)
@@ -300,17 +306,19 @@ export class ChatService implements OnModuleInit {
       .input('x', sql.NVarChar, (body.text ?? '').slice(0, 1000))
       .input('g', sql.NVarChar, body.giftEmoji?.slice(0, 8) ?? null)
       .input('v', sql.Int, body.voiceSeconds ?? null)
+      .input('vu', sql.NVarChar, body.voiceUrl?.slice(0, 400) ?? null)
       .input('i', sql.NVarChar, body.imageUrl?.slice(0, 400) ?? null)
       .query(`
         INSERT INTO dbo.dm_messages
           (sender_id, sender_name, recipient_id, type, text,
-           gift_emoji, voice_seconds, image_url)
+           gift_emoji, voice_seconds, voice_url, image_url)
         OUTPUT INSERTED.id, INSERTED.sender_id, INSERTED.type,
                INSERTED.text, INSERTED.gift_emoji AS giftEmoji,
                INSERTED.voice_seconds AS voiceSeconds,
+               INSERTED.voice_url AS voiceUrl,
                INSERTED.image_url AS imageUrl,
                INSERTED.created_at AS createdAt
-        VALUES (@s, @n, @r, @t, @x, @g, @v, @i)`);
+        VALUES (@s, @n, @r, @t, @x, @g, @v, @vu, @i)`);
     return result.recordset[0] as Record<string, unknown>;
   }
 
@@ -361,6 +369,7 @@ export class ChatService implements OnModuleInit {
       text: (row.text as string) ?? '',
       giftEmoji: (row.giftEmoji as string | null) ?? null,
       voiceSeconds: (row.voiceSeconds as number | null) ?? null,
+      voiceUrl: (row.voiceUrl as string | null) ?? null,
       imageUrl: (row.imageUrl as string | null) ?? null,
       createdAt: (row.createdAt as Date).toISOString(),
     };

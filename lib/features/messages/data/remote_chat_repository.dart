@@ -86,6 +86,7 @@ class RemoteChatRepository implements ChatRepository {
       text: (json['text'] as String?) ?? '',
       giftEmoji: json['giftEmoji'] as String?,
       voiceSeconds: (json['voiceSeconds'] as num?)?.toInt(),
+      voiceUrl: json['voiceUrl'] as String?,
       imageUrl: json['imageUrl'] as String?,
     );
   }
@@ -141,6 +142,7 @@ class RemoteChatRepository implements ChatRepository {
       if (message.giftEmoji != null) 'giftEmoji': message.giftEmoji,
       if (message.voiceSeconds != null)
         'voiceSeconds': message.voiceSeconds,
+      if (message.voiceUrl != null) 'voiceUrl': message.voiceUrl,
       if (message.imageUrl != null) 'imageUrl': message.imageUrl,
     });
     if (status != 200 && status != 201) {
