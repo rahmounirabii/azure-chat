@@ -751,7 +751,7 @@ class _DmBubble extends StatelessWidget {
                 end: AppSpacing.xs,
               ),
               child: Text(
-                DateFormat.Hm().format(message.createdAt!),
+                _bubbleStamp(context, message.createdAt!),
                 style: AppTypography.overline
                     .copyWith(color: AppColors.textDisabled),
               ),
@@ -795,6 +795,16 @@ class _DaySeparator extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Estampille sous une bulle : heure seule si le message est
+/// d'aujourd'hui, sinon « jour · heure » (« أمس · 14:30 », « 7 juin ·
+/// 14:30 ») — une bulle ancienne reste toujours datée sans surcharger
+/// les messages du jour.
+String _bubbleStamp(BuildContext context, DateTime date) {
+  final time = DateFormat.Hm().format(date);
+  if (_sameDay(date, DateTime.now())) return time;
+  return '${_dayLabel(context, date)} · $time';
 }
 
 /// Libellé de jour localisé (Aujourd'hui / Hier / date) — partagé par le
